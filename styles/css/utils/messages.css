@@ -141,7 +141,7 @@
 .chat-message .chat-desc .summary,
 .chat-message.whisper .chat-desc .summary {
 	margin: 0 0 0.188rem 0.625rem;
-	font-family: 'EB Garamond', sans-serif;
+	font-family: var(--font-quote);
 	font-weight: 700;
 	font-style: italic;
 	font-size: 1rem;
@@ -195,7 +195,7 @@
 	-ms-flex-align: stretch;
 	align-items: stretch;
 	margin: 2px auto 5px;
-	font-family: 'PT Sans';
+	font-family: var(--font-primary);
 	font-size: 20px;
 
 	& .summary {
@@ -208,7 +208,7 @@
 	}
 
 	& label.title {
-		font-family: 'PT Sans Caption' !important;
+		font-family: var(--font-primary) !important;
 		font-weight: 700;
 		font-size: 0.75rem;
 		font-variant: small-caps;
@@ -233,14 +233,14 @@
 }
 
 .detail-desc label.detail {
-	font-family: 'PT Sans';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	font-size: 1.1rem;
 	font-variant: small-caps;
 }
 
 .detail-desc label.total {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#7da0ca), to(#004f89));
@@ -300,7 +300,7 @@
 }
 
 .detail-desc label.total.success {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#91c469), to(#228c22));
@@ -360,7 +360,7 @@
 }
 
 .detail-desc label.total.failure {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#edb7aa), to(#880012));
@@ -420,7 +420,7 @@
 }
 
 .detail-desc label.total.critical {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#f7c754), to(#d17f10));
@@ -510,7 +510,7 @@
 }
 
 .detail-desc label.total.fumble {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#b087a6), to(#15031e));
@@ -600,7 +600,7 @@
 }
 
 .detail-desc label.damageType {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#7da0ca), to(#004f89));
@@ -660,7 +660,7 @@
 }
 
 .detail-desc label.damageType.physical {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#a1a1a1), to(#8c8c8c));
@@ -720,7 +720,7 @@
 }
 
 .detail-desc label.damageType.air {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#b6e0ff), to(#8cb2c2));
@@ -780,7 +780,7 @@
 }
 
 .detail-desc label.damageType.bolt {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#fdda76), to(#fbc847));
@@ -840,7 +840,7 @@
 }
 
 .detail-desc label.damageType.dark {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#543987), to(#2b0d6b));
@@ -900,7 +900,7 @@
 }
 
 .detail-desc label.damageType.earth {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#d28d3e), to(#9f5b1f));
@@ -960,7 +960,7 @@
 }
 
 .detail-desc label.damageType.fire {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#f58a00), to(#c05b00));
@@ -1020,7 +1020,7 @@
 }
 
 .detail-desc label.damageType.ice {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#bce4fa), to(#4f7b9a));
@@ -1080,7 +1080,7 @@
 }
 
 .detail-desc label.damageType.light {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#fff7b2), to(#e1c29f));
@@ -1140,7 +1140,7 @@
 }
 
 .detail-desc label.damageType.poison {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#d678a2), to(#a65a83));
@@ -1200,7 +1200,7 @@
 }
 
 .detail-desc label.damageType.untyped {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#c0c0c0), to(#a8a8a8));
@@ -1323,7 +1323,7 @@
 	-webkit-box-pack: center;
 	-ms-flex-pack: center;
 	justify-content: center;
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	font-size: 16px;
 	margin-bottom: 0;
@@ -1367,7 +1367,7 @@
 }
 
 .message-content .targets .target.total {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#7da0ca), to(#004f89));
@@ -1417,7 +1417,7 @@
 }
 
 .message-content .targets .target.total.hit {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#228c22), to(#91c469));
@@ -1467,7 +1467,7 @@
 }
 
 .message-content .targets .target.total.miss {
-	font-family: 'PT Sans Caption';
+	font-family: var(--font-primary);
 	font-weight: 700;
 	border-radius: 10px;
 	background-image: -webkit-gradient(linear, left top, right top, from(#880012), to(#edb7aa));
@@ -1835,7 +1835,7 @@
 }
 
 .button-style a {
-	font-family: 'PT Sans Caption', sans-serif;
+	font-family: var(--font-primary);
 	font-size: 1rem;
 }
 

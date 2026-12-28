@@ -78,6 +78,10 @@
 	padding: 2px;
 }
 
+.sheet nav.sheet-tabs .item.button-style:not(.active) {
+	color: #ebf7af;
+}
+
 .sheet nav.sheet-tabs > [data-tab] {
 	padding: 0;
 }

@@ -472,17 +472,8 @@ Hooks.once('init', () => {
 	// Fetch any extensions from modules
 	Hooks.callAll(FUHooks.SHEET_EXTENSIONS, FU.sheetExtensions);
 
-	// Register common fonts
+	// Register common fonts (OFL / Public Domain only)
 	Object.assign(CONFIG.fontDefinitions, {
-		'Credit Valley': {
-			editor: true,
-			fonts: [
-				{ urls: [systemPath('styles/fonts/credit-valley/CreditValley.ttf')] },
-				{ urls: [systemPath('styles/fonts/credit-valley/CreditValleybold.ttf')], weight: 700 },
-				{ urls: [systemPath('styles/fonts/credit-valley/CreditValleyItalic.ttf')], style: 'italic' },
-				{ urls: [systemPath('styles/fonts/credit-valley/CreditValleyBoldItalic.ttf')], weight: 700, style: 'italic' },
-			],
-		},
 		Antonio: {
 			editor: true,
 			fonts: [{ urls: [systemPath('styles/fonts/antonio/Antonio-VariableFont_wght.ttf')] }],

@@ -62,8 +62,30 @@
 }
 
 .projectfu .action-container {
-	margin: 0 5px 5px 0px;
-	row-gap: 7px;
+	margin: 4px 2px 2px;
+	gap: 6px;
+
+	.action-style.button-style {
+		width: 100%;
+		height: auto;
+		min-height: 28px;
+		padding: 4px 8px;
+		gap: 5px;
+		font-size: 0.85rem;
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		line-height: 1.2;
+		white-space: nowrap;
+		box-sizing: border-box;
+		text-shadow: none;
+	}
+
+	.action-style.button-style i {
+		flex: 0 0 14px;
+		width: 14px;
+		height: 14px;
+		font-size: 14px;
+	}
 
 	.study-button {
 		margin: 0 0.5rem;
@@ -139,10 +161,14 @@
 }
 
 .projectfu .rest-button {
-	gap: 0.25rem;
-	font-weight: bold;
-	max-width: min-content;
-	padding: var(--padding-md);
+	gap: 0.3rem;
+	font-weight: 600;
+	width: auto;
+	max-width: max-content;
+	min-height: 26px;
+	padding: 3px 10px;
+	white-space: nowrap;
+	line-height: 1.2;
 }
 
 .projectfu .img-and-zenit-container {
