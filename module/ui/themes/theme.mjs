@@ -62,16 +62,23 @@ export class Theme {
 				}
 
 				if (themeType === 'image') {
-					if (!themeValue) {
-						themeValue = 'url("")';
+					// Never emit `url("")`: an empty url resolves against the page URL and
+					// requests the current HTML document, breaking `background: none`.
+					if (!themeValue || typeof themeValue !== 'string' || themeValue.trim() === '' || themeValue.trim().toLowerCase() === 'none') {
+						themeValue = 'none';
 					} else {
 						try {
-							const isRelativeUrl = new URL(document.baseURI).origin === new URL(themeValue, document.baseURI).origin;
-							const prefix = isRelativeUrl ? '/' : '';
-							themeValue = `url("${prefix}${themeValue}")`;
+							const parsed = new URL(themeValue, document.baseURI);
+							if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:' && parsed.protocol !== 'data:' && parsed.protocol !== 'blob:') {
+								themeValue = 'none';
+							} else {
+								const isRelativeUrl = new URL(document.baseURI).origin === parsed.origin;
+								const prefix = isRelativeUrl ? '/' : '';
+								themeValue = `url("${prefix}${themeValue}")`;
+							}
 						} catch (e) {
 							console.error(e);
-							themeValue = 'url("")';
+							themeValue = 'none';
 						}
 					}
 				} else if (!themeValue || typeof themeValue !== 'string') {

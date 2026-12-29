@@ -1,0 +1,357 @@
+/* ==========================================================================
+   Resonance Design System — 02 · Window Frosted Glass, Typography & Controls
+   FINAL FANTASY RESONANCE (HD-2D Aether-Teal Glass & Diamond UI)
+
+   Loaded LAST via resonance/index.css, so every rule here outranks the legacy
+   theme.css / theme-foundry.css / sheet.css declarations it supersedes.
+
+   Architecture
+   - Single backdrop-root glass: the window shell mounts ONE backdrop-filter;
+     the content paints four translucent cyan-indigo layers over it.
+   - Starlight titlebar: 34px abyss-teal rail, 1px ice hairline + right dot,
+     needle-star sigil before the display-serif title.
+   - Typography reset: no hard black text shadows, no offset sticker blocks,
+     no faux-italic CJK, 1.68 body leading, tabular numerals.
+   - Sharp crystal controls: 0px geometry everywhere, recessed cyan form wells,
+     cerulean crystal tabs/buttons, icon fonts never overridden.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. SINGLE BACKDROP-ROOT FROSTED GLASS WINDOW
+   --------------------------------------------------------------------------
+   One backdrop-filter lives on the window shell. The shell is transparent so
+   the blur has a clean layer to sample from, and the soft drop shadow gives a
+   restrained "floating in deep water" lift instead of a hard offset sticker.
+   ========================================================================== */
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) {
+	background: transparent !important;
+	border: 1px solid var(--ffr-line);
+	border-radius: 0 !important;
+	box-shadow:
+		0 16px 40px rgba(3, 10, 16, 0.55),
+		0 2px 6px rgba(3, 10, 16, 0.35);
+	-webkit-backdrop-filter: var(--ffr-bf);
+	backdrop-filter: var(--ffr-bf);
+}
+
+/* Drag performance: kill the backdrop pass while dragging and lift content
+   opacity so the frame stays at 60fps without losing the glass read. */
+:is(html body .window-app.dragging, .application.dragging) {
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}
+
+:is(html body .window-app.dragging, .application.dragging) .window-content {
+	opacity: 0.97;
+}
+
+/* Four-layer all-weather cyan-indigo glass stack.
+   Single `background` shorthand: it replaces the legacy images, sizes and
+   repeats in one declaration; `background-blend-mode: normal !important`
+   then clears the multiply/overlay blend that theme.css forces on content.
+   Layer order (top to bottom):
+     1. grain              — 160px tiling anti-banding noise
+     2. prism streak       — 115deg upper-left glass catchlight
+     3. caustic glow       — upper-left cool light
+     4. peacock volume     — bottom-centre teal glow
+     5. token gradient     — win-1 -> win-2 -> win-3 at --ffr-a-win
+   Together they keep >=8.4:1 text contrast over #141311 and pixel maps. */
+
+/* Every .window-content inside a themed window receives the same glass stack,
+   including a second-level .window-content if one is ever nested, so the root
+   shell stays the single backdrop root. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content,
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content .window-content {
+	background:
+		var(--ffr-svg-grain) 0 0 / 160px 160px repeat,
+		linear-gradient(115deg, rgba(208, 246, 255, 0.11) 0%, rgba(208, 246, 255, 0) 38%) 0 0 / auto no-repeat,
+		radial-gradient(120% 80% at 12% -8%, rgba(120, 210, 235, 0.16), transparent 62%) 0 0 / auto no-repeat,
+		radial-gradient(95% 60% at 50% 112%, rgba(38, 117, 122, 0.2), transparent 70%) 0 0 / auto no-repeat,
+		linear-gradient(180deg, color-mix(in srgb, var(--ffr-win-1) var(--ffr-a-win), transparent) 0%, color-mix(in srgb, var(--ffr-win-2) var(--ffr-a-win), transparent) 48%, color-mix(in srgb, var(--ffr-win-3) var(--ffr-a-win), transparent) 100%) 0 0 / auto no-repeat;
+	background-color: transparent;
+	background-blend-mode: normal !important;
+	border-radius: 0 !important;
+	color: var(--ffr-text-1);
+	box-shadow:
+		inset 0 1px 0 rgba(208, 246, 255, 0.2),
+		inset 0 -1px 0 rgba(4, 12, 18, 0.45);
+}
+
+/* The theme-foundry accent ornament paints a hard offset glyph at -42/-47px
+   over the glass; remove it so nothing sticker-like overlaps the content. */
+.system-projectfu.apply-theme-foundry .app.backgroundstyle:not(.minimized)::after,
+.system-projectfu.apply-theme-foundry .application.backgroundstyle:not(.minimized)::after {
+	display: none !important;
+	content: none !important;
+}
+
+/* ==========================================================================
+   2. STARLIGHT HAIRLINE TITLEBAR
+   ========================================================================== */
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header {
+	min-height: 34px;
+	padding: 4px 10px;
+	background: linear-gradient(90deg, rgba(16, 33, 44, 0.94), rgba(24, 48, 62, 0.88)) !important;
+	border-bottom: none !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	position: relative;
+	color: var(--ffr-text-1);
+}
+
+/* 1px ice-cyan starlight divider running the full bottom edge, ending in a
+   1.5px dot at the right terminus. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header::after {
+	content: '';
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 1px;
+	pointer-events: none;
+	background:
+		radial-gradient(circle at calc(100% - 9px) 50%, var(--ffr-ice-solid) 0 1.5px, transparent 1.7px),
+		linear-gradient(90deg, rgba(168, 230, 242, 0), rgba(168, 230, 242, 0.78) 16%, rgba(168, 230, 242, 0.42) 68%, rgba(168, 230, 242, 0.05) 100%);
+}
+
+/* Needle-star sigil before the title. The pseudo-element joins the flex
+   flow instead of floating: it can never overlap the save/icon affordances
+   or the title text, and its 12px height keeps it inside the 34px rail. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .window-title {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	padding-left: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-family: var(--ffr-font-display);
+	font-size: 1.05rem;
+	font-weight: 400;
+	line-height: 1.2;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: var(--ffr-text-1);
+	text-shadow: none !important;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .window-title::before {
+	content: '';
+	flex: 0 0 auto;
+	width: 9px;
+	height: 12px; /* 3:4 ratio preserves the 24x32 needle-star aspect */
+	background: var(--ffr-svg-star) center center / contain no-repeat;
+	filter: drop-shadow(0 0 3px rgba(140, 230, 250, 0.55));
+	pointer-events: none;
+}
+
+/* Titlebar affordances: sharp 0px tiles, ice hairline, cyan hover glow. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .header-control {
+	margin: 1px 2px;
+	border: 1px solid var(--ffr-line-hair) !important;
+	border-radius: 0 !important;
+	background: rgba(10, 22, 30, 0.42) !important;
+	color: var(--ffr-text-2) !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+	transition:
+		background-color 0.14s ease,
+		color 0.14s ease,
+		border-color 0.14s ease,
+		box-shadow 0.14s ease;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .header-control:is(:hover, :focus-visible) {
+	border-color: var(--ffr-line-ice) !important;
+	background: linear-gradient(180deg, var(--ffr-act-1), var(--ffr-act-2)) !important;
+	color: #ffffff !important;
+	outline: none;
+	box-shadow:
+		inset 0 1px 0 rgba(214, 249, 255, 0.55),
+		0 0 10px var(--ffr-act-glow) !important;
+}
+
+/* Minimized rail keeps the same geometry so the star and hairline persist. */
+:is(html body .window-app.projectfu.minimized, .application.projectfu.minimized, .app.projectfu.backgroundstyle.minimized, .application.projectfu.backgroundstyle.minimized, .window-app.backgroundstyle.minimized) > .window-header {
+	min-height: 34px;
+	padding: 4px 10px;
+	border-radius: 0 !important;
+}
+
+/* ==========================================================================
+   3. GLOBAL TYPOGRAPHY PURGE & CJK CLEAN-UP
+   ========================================================================== */
+
+/* Every hard black / offset / neon text shadow inside projectfu windows is
+   removed. Icon-font glyphs (Font Awesome, RPG Awesome, FooIcons, Material
+   Symbols) are excluded from this reset so their glyph rendering is intact. */
+.projectfu :not(i, .fa, .fas, .far, .fab, .fal, .fad, .fak, .fa-solid, .fa-regular, .fa-brands, .ra, .fui, .fua, .fun, .fusl, .fuk, .fue, .fu-icon, .mats-o, .mats-r, .mats-s, .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp) {
+	text-shadow: none !important;
+}
+
+/* Soft hover lift only: no red/green/cyan debug glow, no legacy pink
+   `color: inherit` hover, just an ice-cyan illumination. */
+.projectfu .rollable:hover,
+.projectfu .rollable:focus {
+	color: var(--ffr-ice-solid) !important;
+	text-shadow: 0 0 8px rgba(140, 230, 250, 0.55) !important;
+	cursor: pointer;
+}
+
+/* No faux italic for CJK: quotes, summaries, crisis labels and emphasis
+   switch to upright glyphs; the quotation gets a 2px ice rule and the
+   secondary text colour instead of a grey 3px border. */
+.projectfu :is(blockquote, .summary, .is-crisis, em) {
+	font-style: normal !important;
+}
+
+.projectfu blockquote {
+	border-left: 2px solid var(--ffr-ice-solid) !important;
+	padding-left: 0.7rem;
+	margin-left: 0;
+	color: var(--ffr-text-2);
+}
+
+/* Body prose leading. */
+.projectfu :is(p, li, blockquote, .description-effect, .detail-desc, .chat-desc p, .chat-desc .summary, .sheet-body p, .sheet-body li) {
+	line-height: 1.68;
+}
+
+/* Numerals: aligned columns for numeric inputs and value fields.
+   `.body-section` is a container, not the sunken well, so it is kept out. */
+.projectfu :is(input[type='number'], .resource-inputs, .resource-current-input, .resource-max-input, .charname input, .pronouns input),
+.projectfu .resource-content :is(.resource-label-sm, .resource-label-m, .resource-label-l, .resource-label-t, .resource-label-xl, .resource-text-sm, .resource-text-m) {
+	font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ==========================================================================
+   4. FORM WELLS — SHARP RECESSED CYAN INPUTS
+   ========================================================================== */
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content :is(input[type='text'], input[type='number'], input[type='search'], select, textarea) {
+	background-color: rgba(10, 22, 30, 0.72) !important;
+	background-image: none !important;
+	border: 1px solid var(--ffr-line-hair) !important;
+	border-radius: 0 !important;
+	box-shadow: none;
+	color: var(--ffr-text-1) !important;
+	caret-color: var(--ffr-ice-solid);
+	accent-color: var(--ffr-act-1);
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content :is(input[type='text'], input[type='number'], input[type='search'], select, textarea):focus {
+	border-color: var(--ffr-line-ice) !important;
+	box-shadow: inset 0 0 8px var(--ffr-act-glow) !important;
+	outline: none !important;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content :is(input, select, textarea)::placeholder {
+	color: var(--ffr-text-3);
+	opacity: 0.75;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content select option {
+	background-color: var(--ffr-well-deep);
+	color: var(--ffr-text-1);
+}
+
+/* ==========================================================================
+   5. TABS, BUTTONS & TOGGLE CHIPS — SHARP CRYSTAL GEOMETRY
+   --------------------------------------------------------------------------
+   Legacy: rounded mint/salmon pills, lemon-yellow hover, offset sticker
+   shadows. Resonance: square cut blocks, abyss-teal recessed default,
+   cerulean crystal gradient on hover/active with ice-white type.
+   ========================================================================== */
+
+.projectfu :is(.sheet nav.sheet-tabs .item, .sheet-tabs.tabs a, .sheet-tabs.tabs .tab-btn, .tab-style, .button-style, .label-style, .action-style) {
+	border: 1px solid var(--ffr-line-hair) !important;
+	border-color: var(--ffr-line-hair) !important;
+	border-radius: 0 !important;
+	background: linear-gradient(180deg, var(--ffr-well-1), var(--ffr-well-2)) !important;
+	color: var(--ffr-text-2) !important;
+	text-shadow: none !important;
+	box-shadow: none;
+	-webkit-text-stroke: 0;
+	transition:
+		background 0.14s ease,
+		border-color 0.14s ease,
+		color 0.14s ease,
+		box-shadow 0.14s ease;
+}
+
+/* Active / hover crystal state. `:not(:active)` keeps the click-press state
+   out of the hover rule so pressing a button does not double-apply. */
+.projectfu :is(.sheet nav.sheet-tabs .item, .sheet-tabs.tabs a, .sheet-tabs.tabs .tab-btn, .tab-style, .button-style, .label-style, .action-style):is(:not(:active):is(:hover, :focus-visible), .active, [aria-selected='true'], [aria-pressed='true']),
+.projectfu :is(.sheet nav.sheet-tabs .item.button-style.active, .sheet nav.sheet-tabs .item.active) {
+	border-color: var(--ffr-line-ice) !important;
+	background: linear-gradient(180deg, var(--ffr-act-1), var(--ffr-act-2)) !important;
+	color: #ffffff !important;
+	text-shadow: none !important;
+	box-shadow:
+		inset 0 1px 0 rgba(214, 249, 255, 0.88),
+		inset 0 -1px 0 rgba(214, 249, 255, 0.45),
+		inset 0 0 14px var(--ffr-act-glow) !important;
+}
+
+/* The action-command menu (module 03) owns its own narrower 2px left ice
+   edge; keep that signature on the shared crystal block. */
+.projectfu .action-container .action-style.button-style,
+.projectfu .action-container .action-style.button-style.rollable,
+.projectfu .action-container .action-style.button-style:is(:hover, :focus-visible, .active),
+.projectfu .action-container .action-style.button-style.rollable:is(:hover, :focus-visible, .active) {
+	border-left: 2px solid var(--ffr-line-ice) !important;
+}
+
+/* Legacy `translateY` / margin nudges on active buttons would shift the
+   crystal blocks a pixel; neutralize them so the grid stays aligned. */
+.projectfu :is(.button-style, .action-style):is(:active, .active),
+.projectfu .sheet nav.sheet-tabs .item.active {
+	transform: none !important;
+	margin: 0 !important;
+}
+
+/* Descendants of a crystal tile inherit its geometry and never re-assert
+   the sticker shadow, while icon font-family is left untouched. */
+.projectfu :is(.button-style, .action-style, .tab-style) :is(i, a, button) {
+	border-radius: 0 !important;
+	text-shadow: none !important;
+}
+
+/* ==========================================================================
+   6. ELEMENT REGRESSION GUARDS
+   --------------------------------------------------------------------------
+   Unlayered selectors outrank any layered Foundry core font declarations,
+   so form controls never fall through to a UA system font.
+   ========================================================================== */
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content :is(input, select, textarea, button) {
+	font-family: inherit;
+}
+
+/* Slim 5px ice-cyan crystal scrollbars across all ProjectFU sheets & scroll containers */
+.projectfu,
+.projectfu * {
+	scrollbar-width: thin;
+	scrollbar-color: rgba(126, 204, 224, 0.42) rgba(8, 18, 24, 0.28);
+}
+
+.projectfu ::-webkit-scrollbar {
+	width: 5px;
+	height: 5px;
+}
+
+.projectfu ::-webkit-scrollbar-track {
+	background: rgba(8, 18, 24, 0.28);
+}
+
+.projectfu ::-webkit-scrollbar-thumb {
+	background: rgba(126, 204, 224, 0.45);
+	border-radius: 0;
+}
+
+.projectfu ::-webkit-scrollbar-thumb:hover {
+	background: var(--ffr-ice-solid);
+}

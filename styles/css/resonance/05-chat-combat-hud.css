@@ -1,0 +1,738 @@
+/* ==========================================================================
+   Resonance Design System — 05: Chat Log, Checks & Combat / Party / System Controls HUD
+   Final Fantasy Resonance language: abyssal teal glass, 0px corners, 1px ice hairlines.
+   Loaded last via styles/css/resonance/index.css (after projectfu.css), so tokens from
+   _tokens.css (--ffr-*) are available and these rules win over hardcoded legacy fills.
+   --------------------------------------------------------------------------
+   Contents:
+     A. Chat log message cards (host #app-chat + system .chat-message / .chat-desc)
+     B. Check result banner (.fu-check default / success / critical / failure / fumble)
+     C. Chat-card action buttons (apply damage / spend FP …)
+     D. Combat HUD (.projectfu#combat-hud, faction-list, combat-row, window-button)
+     E. Combat tracker (.combat-tracker factions, current turn)
+     F. Meta-currency tracker (.meta-currency-tracker)
+     G. System controls (#players .system-controls)
+   ========================================================================== */
+
+/* ==========================================================================
+   A. CHAT LOG MESSAGE CARDS
+   ========================================================================== */
+
+/* ---- A1. Card shell — replaces the legacy 2px grey-green frame + pale fill ---- */
+#app-chat .chat-message,
+#app-chat .chat-message.whisper,
+.chat-message,
+.chat-message.whisper {
+	background:
+		linear-gradient(135deg, rgba(208, 246, 255, 0.06) 0%, transparent 45%),
+		linear-gradient(180deg, rgba(27, 47, 58, 0.92) 0%, rgba(20, 36, 45, 0.95) 100%) !important;
+	border: 1px solid var(--ffr-line) !important;
+	border-left: 2px solid var(--ffr-ice-solid) !important;
+	border-radius: 0 !important;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.14) !important;
+	color: var(--ffr-text-1) !important;
+	font-family: var(--ffr-font-ui);
+}
+
+/* Whisper keeps the ice frame but drops the legacy white/grey paper background */
+.chat-message.whisper,
+#app-chat .chat-message.whisper {
+	background:
+		linear-gradient(135deg, rgba(208, 246, 255, 0.08) 0%, transparent 45%),
+		linear-gradient(180deg, rgba(27, 47, 58, 0.95) 0%, rgba(20, 36, 45, 0.97) 100%) !important;
+	border-left-color: var(--ffr-ice-solid) !important;
+}
+
+/* Blind / private variants: keep the card body, tint the accent instead of paper */
+.chat-message.blind,
+#app-chat .chat-message.blind {
+	background:
+		linear-gradient(135deg, rgba(208, 246, 255, 0.07) 0%, transparent 45%),
+		linear-gradient(180deg, rgba(27, 47, 58, 0.94) 0%, rgba(20, 36, 45, 0.96) 100%) !important;
+	border-color: var(--ffr-line) !important;
+	border-left: 2px solid var(--ffr-gold-accent) !important;
+	border-radius: 0 !important;
+	color: var(--ffr-text-1) !important;
+}
+
+/* Message header / sender meta inherit the light ladder */
+.chat-message .message-header,
+.chat-message .chat-header {
+	color: var(--ffr-text-2);
+}
+
+.chat-message .message-header .message-sender,
+.chat-message .chat-header h2,
+.chat-message .chat-header h3 {
+	color: var(--ffr-text-1);
+	text-shadow: none;
+}
+
+.chat-message .chat-header img {
+	filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
+}
+
+/* Message body text */
+.chat-message .message-content,
+.chat-message .content {
+	color: var(--ffr-text-2);
+	font-family: var(--ffr-font-ui);
+}
+
+.chat-message .message-content h1,
+.chat-message .message-content h2,
+.chat-message .message-content h3,
+.chat-message .message-content h4,
+.chat-message .content h1,
+.chat-message .content h2,
+.chat-message .content h3,
+.chat-message .content h4 {
+	color: var(--ffr-text-1);
+	border-bottom-color: var(--ffr-line-hair);
+	text-shadow: none;
+}
+
+.chat-message p {
+	color: var(--ffr-text-2);
+}
+
+.chat-message a {
+	color: var(--ffr-ice-solid);
+}
+
+.chat-message a:hover {
+	color: #ffffff;
+}
+
+.chat-message .editor-content,
+.chat-message .editor-edit {
+	color: var(--ffr-text-2);
+}
+
+/* Host DOM header (mt-foundry-compat) — keep it readable on the teal card */
+#app-chat .chat-message .mt-msg-header {
+	color: var(--ffr-text-2);
+}
+
+#app-chat .chat-message .mt-msg-sender {
+	color: var(--ffr-text-1);
+}
+
+#app-chat .chat-message .mt-msg-meta {
+	color: var(--ffr-text-3);
+}
+
+#app-chat .chat-message .mt-msg-whisper {
+	color: var(--ffr-text-2);
+	background: rgba(14, 27, 34, 0.8);
+	border: 1px solid var(--ffr-line-hair);
+	border-radius: 0;
+}
+
+#app-chat .chat-message .mt-msg-avatar {
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	background: var(--ffr-well-deep);
+}
+
+#app-chat .chat-message .mt-msg-avatar-fallback {
+	background: var(--ffr-act-1);
+	color: var(--ffr-text-1);
+}
+
+#app-chat .chat-message .flavor {
+	color: var(--ffr-text-3);
+}
+
+#app-chat .chat-message .annotation {
+	color: var(--ffr-text-3);
+}
+
+/* ---- A2. Inline chat block .chat-desc (replaces hardcoded #272a2a on pale fill) ---- */
+.chat-message .chat-desc,
+.chat-message.whisper .chat-desc {
+	background: rgba(12, 24, 32, 0.68) !important;
+	border: 1px solid var(--ffr-line-hair) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	color: var(--ffr-text-2) !important;
+}
+
+.chat-message .chat-desc strong,
+.chat-message.whisper .chat-desc strong {
+	color: var(--ffr-text-1) !important;
+}
+
+.chat-message .chat-desc .resource-label,
+.chat-message.whisper .chat-desc .resource-label {
+	color: var(--ffr-ice-solid) !important;
+}
+
+.chat-message .chat-desc .summary,
+.chat-message.whisper .chat-desc .summary {
+	font-style: normal;
+	font-weight: 400;
+	color: var(--ffr-text-2);
+	border-left: 2px solid var(--ffr-peacock-1);
+	padding-left: 8px;
+}
+
+.chat-message .chat-desc h2,
+.chat-message .chat-desc h3,
+.chat-message.whisper .chat-desc h2,
+.chat-message.whisper .chat-desc h3 {
+	color: var(--ffr-text-1);
+	border-bottom-color: var(--ffr-line-hair);
+}
+
+.chat-message .chat-desc p {
+	color: var(--ffr-text-2);
+}
+
+/* Legacy detail rows inside chat cards (stat breakdown, damage formula strip) */
+.chat-message .detail-desc {
+	background: rgba(12, 24, 32, 0.62) !important;
+	border: 1px solid var(--ffr-line-hair) !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	color: var(--ffr-text-2) !important;
+}
+
+.chat-message .detail-desc .summary,
+.chat-message .detail-desc label.title {
+	color: var(--ffr-text-3);
+}
+
+.chat-message .detail-desc strong {
+	color: var(--ffr-text-1);
+}
+
+.chat-message .detail-desc label.detail {
+	color: var(--ffr-text-1);
+	font-family: var(--ffr-font-num);
+}
+
+/* Damage total chip inside the detail strip */
+.chat-message .detail-desc label.total {
+	background: linear-gradient(90deg, var(--ffr-act-1), var(--ffr-act-2));
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	color: #ffffff;
+	text-shadow: none;
+}
+
+/* ==========================================================================
+   B. CHECK RESULT BANNER (.fu-check)
+   ========================================================================== */
+
+.fu-check {
+	font-family: var(--ffr-font-ui);
+	text-transform: uppercase;
+	font-weight: 700;
+	color: #ffffff;
+	border-radius: 0 !important;
+	border: 1px solid var(--ffr-line);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.fu-check.default {
+	background: linear-gradient(90deg, var(--ffr-act-1), var(--ffr-act-2)) !important;
+	border-color: var(--ffr-line);
+}
+
+.fu-check.success {
+	background: linear-gradient(90deg, #1b6b63, #134a4e) !important;
+	border-color: #2a8f86;
+}
+
+.fu-check.critical {
+	background: linear-gradient(90deg, #1f7a8c 0%, #2b658a 60%, #8c6f32 100%) !important;
+	border-color: var(--ffr-gold-accent) !important;
+}
+
+.fu-check.failure,
+.fu-check.fumble {
+	background: linear-gradient(90deg, #6e2233, #3d1520) !important;
+	border-color: var(--ffr-crisis-2) !important;
+}
+
+.fu-check__result {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.fu-check__result-text {
+	font-family: var(--ffr-font-num);
+	font-weight: 700;
+	font-size: 20px;
+	line-height: 1;
+	letter-spacing: 0.02em;
+	color: #ffffff;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.fu-check__outcome {
+	font-family: var(--ffr-font-ui);
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	color: #ffffff;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+
+.fu-check__difficulty {
+	font-family: var(--ffr-font-num);
+	color: var(--ffr-ice-solid);
+	font-size: 20px;
+	font-weight: 700;
+	text-shadow: none;
+	border-left: 1px solid var(--ffr-line-hair);
+	padding-left: 8px;
+}
+
+/* Crisp pills flanking outcome / difficulty chips */
+.fu-check__outcome,
+.fu-check__difficulty {
+	align-items: center;
+}
+
+/* ==========================================================================
+   C. CHAT-CARD ACTION BUTTONS (apply damage / spend FP / retarget …)
+   ========================================================================== */
+
+.chat-message button,
+.chat-message .button-style,
+.chat-message .fu-tag.button,
+.chat-message .desc button,
+.chat-message .resource-content button,
+.chat-message .action-style button {
+	font-family: var(--ffr-font-ui);
+	color: var(--ffr-text-1);
+	background: linear-gradient(180deg, rgba(43, 101, 138, 0.92), rgba(28, 80, 109, 0.92));
+	border: 1px solid var(--ffr-line);
+	border-radius: 0 !important;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.18);
+	text-shadow: none;
+}
+
+.chat-message button:hover,
+.chat-message .button-style:hover,
+.chat-message .fu-tag.button:hover,
+.chat-message .desc button:hover,
+.chat-message .resource-content button:hover,
+.chat-message .action-style button:hover {
+	color: #ffffff;
+	background: linear-gradient(180deg, #3d8fb6, #24658a);
+	border-color: var(--ffr-line-ice);
+	box-shadow:
+		inset 0 1px 0 rgba(208, 246, 255, 0.28),
+		0 0 0 1px var(--ffr-act-glow);
+}
+
+.chat-message button:active,
+.chat-message .fu-tag.button:active,
+.chat-message .desc button:active {
+	background: linear-gradient(180deg, #1c506d, #173f58);
+	box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.chat-message button:disabled,
+.chat-message .fu-tag.button:disabled {
+	color: var(--ffr-text-4);
+	background: rgba(20, 36, 45, 0.72);
+	border-color: var(--ffr-line-hair);
+	filter: none;
+	opacity: 0.85;
+}
+
+/* Apply-damage primary CTA inside damage/effect trays */
+:is(#app-chat, .chat-popout) .chat-message :is(damage-application, effect-application, midi-damage-application) .apply-damage,
+:is(#app-chat, .chat-popout) .chat-message .apply-damage {
+	background: linear-gradient(180deg, var(--ffr-act-1), var(--ffr-act-2)) !important;
+	color: #ffffff !important;
+	border: 1px solid var(--ffr-line) !important;
+	border-radius: 0 !important;
+	text-shadow: none;
+}
+
+:is(#app-chat, .chat-popout) .chat-message :is(damage-application, effect-application, midi-damage-application) .apply-damage:hover,
+:is(#app-chat, .chat-popout) .chat-message .apply-damage:hover {
+	background: linear-gradient(180deg, #3d8fb6, #24658a) !important;
+	color: #ffffff !important;
+	border-color: var(--ffr-line-ice) !important;
+	box-shadow: 0 0 0 1px var(--ffr-act-glow);
+}
+
+/* ==========================================================================
+   D. COMBAT HUD (.projectfu#combat-hud)
+   Clears legacy moss-green (#2c584d -> #a0cdbc), #2b4a42 fills, #ebf7af text,
+   and 10px radius in favor of ice-teal frosted glass panels.
+   ========================================================================== */
+
+.projectfu#combat-hud {
+	--hud-background-gradient: linear-gradient(180deg, rgba(34, 55, 74, 0.88), rgba(20, 36, 45, 0.92));
+	--hud-boxshadow-color: rgba(14, 27, 34, 0.72);
+}
+
+.projectfu#combat-hud .faction-list,
+.projectfu#combat-hud.modern .faction-list,
+.projectfu#combat-hud.mother .faction-list {
+	background: linear-gradient(180deg, rgba(34, 55, 74, 0.88), rgba(20, 36, 45, 0.92)) !important;
+	-webkit-backdrop-filter: var(--ffr-bf);
+	backdrop-filter: var(--ffr-bf);
+	border: 1px solid var(--ffr-line);
+	border-radius: 0 !important;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.2) !important;
+	color: var(--ffr-text-1) !important;
+	text-shadow: none;
+}
+
+/* Faction list body text ladder */
+.projectfu#combat-hud .faction-list .combat-row .combat-info .combat-name h2,
+.projectfu#combat-hud .faction-list .combat-row .combat-name {
+	color: var(--ffr-text-1);
+	text-shadow: none;
+}
+
+.projectfu#combat-hud .faction-list .resource-value .resource-text,
+.projectfu#combat-hud .faction-list .resource-value .resource-text span,
+.projectfu#combat-hud .faction-list .resource-label {
+	color: var(--ffr-text-2);
+	text-shadow: none;
+	font-family: var(--ffr-font-num);
+}
+
+/* ---- Combat rows ---- */
+.projectfu#combat-hud .faction-list .combat-row {
+	background: rgba(14, 27, 34, 0.78) !important;
+	border: 1px solid var(--ffr-line-hair);
+	border-radius: 0 !important;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.08);
+	color: var(--ffr-text-1) !important;
+	text-shadow: none;
+}
+
+.projectfu#combat-hud .faction-list .combat-row .combat-effects {
+	background: rgba(14, 27, 34, 0.6);
+	border: 1px solid var(--ffr-line-hair);
+	border-radius: 0;
+}
+
+.projectfu#combat-hud .faction-list .combat-row .combat-effects img {
+	border-radius: 0;
+}
+
+/* Crises / KO states: warm-alert without neon */
+.projectfu#combat-hud .faction-list .combat-row.crisis .combat-info .combat-name {
+	color: var(--ffr-crisis-2);
+}
+
+.projectfu#combat-hud .faction-list .combat-row.ko .combat-info .combat-name {
+	text-decoration: line-through rgba(255, 138, 143, 0.65);
+	color: var(--ffr-text-4);
+}
+
+.projectfu#combat-hud .faction-list .combat-row.ko {
+	filter: grayscale(0.55);
+	opacity: 0.82;
+}
+
+/* ---- Current actor: replace neon-green glow with ice breath border ---- */
+@-webkit-keyframes ffr-ice-breathe {
+	0% {
+		box-shadow: inset 0 0 0 1px rgba(168, 230, 242, 0.55), 0 0 6px rgba(110, 218, 248, 0.35);
+	}
+
+	50% {
+		box-shadow: inset 0 0 0 1px rgba(168, 230, 242, 0.9), 0 0 14px rgba(110, 218, 248, 0.6);
+	}
+
+	100% {
+		box-shadow: inset 0 0 0 1px rgba(168, 230, 242, 0.55), 0 0 6px rgba(110, 218, 248, 0.35);
+	}
+}
+
+@keyframes ffr-ice-breathe {
+	0% {
+		box-shadow: inset 0 0 0 1px rgba(168, 230, 242, 0.55), 0 0 6px rgba(110, 218, 248, 0.35);
+	}
+
+	50% {
+		box-shadow: inset 0 0 0 1px rgba(168, 230, 242, 0.9), 0 0 14px rgba(110, 218, 248, 0.6);
+	}
+
+	100% {
+		box-shadow: inset 0 0 0 1px rgba(168, 230, 242, 0.55), 0 0 6px rgba(110, 218, 248, 0.35);
+	}
+}
+
+.projectfu#combat-hud .faction-list .combat-row.started-turn {
+	-webkit-animation: ffr-ice-breathe 2s infinite alternate ease-in-out;
+	animation: ffr-ice-breathe 2s infinite alternate ease-in-out;
+}
+
+/* ---- HUD window buttons ---- */
+.projectfu#combat-hud .window-button {
+	background: linear-gradient(180deg, rgba(43, 101, 138, 0.92), rgba(28, 80, 109, 0.92)) !important;
+	color: var(--ffr-text-1) !important;
+	border: 1px solid var(--ffr-line) !important;
+	border-radius: 0 !important;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.18) !important;
+	text-shadow: none !important;
+}
+
+.projectfu#combat-hud .window-button:hover {
+	border-color: var(--ffr-line-ice) !important;
+	background: linear-gradient(180deg, #3d8fb6, #24658a) !important;
+	box-shadow: 0 0 0 1px var(--ffr-act-glow) !important;
+}
+
+.projectfu#combat-hud .window-button i,
+.projectfu#combat-hud .window-button a {
+	color: var(--ffr-text-1);
+}
+
+/* ---- Resource bars inside the HUD ---- */
+.projectfu#combat-hud .faction-list .bar-container .bar,
+.projectfu#combat-hud .faction-list.characters .combat-row .combat-bars .bar-container .bar {
+	border-radius: 0;
+	border: 1px solid var(--ffr-line-hair);
+	background: var(--ffr-well-deep);
+}
+
+.projectfu#combat-hud .faction-list .bar-container .bar-progress,
+.projectfu#combat-hud .faction-list.characters .combat-row .combat-bars .bar-container .bar-progress {
+	border-radius: 0;
+}
+
+/* ==========================================================================
+   E. COMBAT TRACKER (sidebar)
+   ========================================================================== */
+
+.projectfu .combat-tracker {
+	--color-disposition-friendly: var(--ffr-hp-1);
+	--color-disposition-hostile: var(--ffr-crisis-1);
+	--color-disposition-neutral: var(--ffr-gold-accent);
+}
+
+.projectfu .combat-tracker .combatant,
+.projectfu .combat-tracker .combatant.friendly {
+	background: linear-gradient(90deg, rgba(31, 207, 122, 0.12), rgba(14, 27, 34, 0.5));
+	border-left: 2px solid var(--ffr-hp-1);
+	border-radius: 0;
+	color: var(--ffr-text-1);
+}
+
+.projectfu .combat-tracker .combatant.hostile {
+	background: linear-gradient(90deg, rgba(214, 58, 85, 0.12), rgba(14, 27, 34, 0.5));
+	border-left: 2px solid var(--ffr-crisis-1);
+	border-radius: 0;
+	color: var(--ffr-text-1);
+}
+
+.projectfu .combat-tracker .combatant.neutral {
+	background: linear-gradient(90deg, rgba(230, 201, 135, 0.12), rgba(14, 27, 34, 0.5));
+	border-left: 2px solid var(--ffr-gold-accent);
+	border-radius: 0;
+	color: var(--ffr-text-1);
+}
+
+.projectfu .combat-tracker .combatant .name,
+.projectfu .combat-tracker .combatant .token-name {
+	color: var(--ffr-text-1);
+	font-family: var(--ffr-font-ui);
+}
+
+.projectfu .combat-tracker .combatant .token-initiative {
+	color: var(--ffr-text-2);
+	font-family: var(--ffr-font-num);
+}
+
+/* Faction group headings (FU.CombatFactionFriendly / Hostile) */
+.projectfu .combat-tracker .faction {
+	color: var(--ffr-text-2);
+	font-family: var(--ffr-font-ui);
+	font-variant: small-caps;
+	letter-spacing: 0.06em;
+	background: transparent;
+	border: 0;
+	border-left: 2px solid var(--ffr-line);
+	border-radius: 0;
+	padding-left: 6px;
+}
+
+.projectfu .combat-tracker .current-turn {
+	color: var(--ffr-text-1);
+	font-family: var(--ffr-font-num);
+}
+
+/* Active combatant row */
+.projectfu .combat-tracker .combatant.active {
+	border-left-color: var(--ffr-ice-solid);
+	background: linear-gradient(90deg, rgba(168, 230, 242, 0.18), rgba(14, 27, 34, 0.5));
+}
+
+/* Sidebar combat tracker shell + header align to the teal glass */
+.projectfu .combat-tracker-header {
+	background: linear-gradient(180deg, rgba(27, 47, 58, 0.92), rgba(20, 36, 45, 0.95));
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	color: var(--ffr-text-1);
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.14);
+}
+
+.projectfu .combat-tracker-header .encounter-controls {
+	color: var(--ffr-text-2);
+}
+
+.projectfu .combat-tracker-header .combat-control,
+.projectfu .combat-tracker-header .inline-control {
+	background: linear-gradient(180deg, rgba(43, 101, 138, 0.92), rgba(28, 80, 109, 0.92));
+	color: var(--ffr-text-1);
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.18);
+}
+
+.projectfu .combat-tracker-header .combat-control:hover,
+.projectfu .combat-tracker-header .inline-control:hover {
+	border-color: var(--ffr-line-ice);
+	color: #ffffff;
+}
+
+.projectfu .combat-tracker .combatant-control,
+.projectfu .combat-tracker .token-initiative {
+	color: var(--ffr-text-2);
+}
+
+.projectfu .combat-tracker .combatant-control:hover,
+.projectfu .combat-tracker .token-initiative:hover {
+	color: var(--ffr-ice-solid);
+}
+
+/* ---- Current turn highlight (was neon-green glow in combat.css) ---- */
+.projectfu .combat-tracker .started-turn {
+	-webkit-animation: ffr-ice-breathe 2s infinite alternate ease-in-out;
+	animation: ffr-ice-breathe 2s infinite alternate ease-in-out;
+}
+
+/* ==========================================================================
+   F. META-CURRENCY TRACKER
+   ========================================================================== */
+
+.meta-currency-tracker {
+	background: linear-gradient(180deg, rgba(34, 55, 74, 0.88), rgba(20, 36, 45, 0.92));
+	-webkit-backdrop-filter: var(--ffr-bf);
+	backdrop-filter: var(--ffr-bf);
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.2);
+	color: var(--ffr-text-1);
+}
+
+.meta-currency-tracker .title-fieldset,
+.meta-currency-tracker > .resource-content {
+	background: rgba(12, 24, 32, 0.62);
+	border: 1px solid var(--ffr-line-hair);
+	border-radius: 0;
+	color: var(--ffr-text-1);
+}
+
+.meta-currency-tracker .title-fieldset legend,
+.meta-currency-tracker .resource-label-sm {
+	background: linear-gradient(180deg, var(--ffr-act-1), var(--ffr-act-2));
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	color: var(--ffr-text-1);
+}
+
+.meta-currency-tracker .title-fieldset legend label {
+	color: var(--ffr-text-1);
+}
+
+.meta-currency-tracker .characters .title span,
+.meta-currency-tracker .characters .d-contents span {
+	color: var(--ffr-text-2);
+}
+
+.meta-currency-tracker .characters .title span {
+	color: var(--ffr-text-3);
+	font-family: var(--ffr-font-ui);
+	font-variant: small-caps;
+	letter-spacing: 0.05em;
+}
+
+.meta-currency-tracker input,
+.meta-currency-tracker input[type="number"] {
+	background: var(--ffr-well-deep);
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	color: var(--ffr-text-1);
+	font-family: var(--ffr-font-num);
+}
+
+.meta-currency-tracker button,
+.meta-currency-tracker .action-button button,
+.meta-currency-tracker a {
+	background: linear-gradient(180deg, rgba(43, 101, 138, 0.92), rgba(28, 80, 109, 0.92));
+	color: var(--ffr-text-1);
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.18);
+	text-shadow: none;
+}
+
+.meta-currency-tracker button:hover,
+.meta-currency-tracker .action-button button:hover,
+.meta-currency-tracker a:hover {
+	color: #ffffff;
+	background: linear-gradient(180deg, #3d8fb6, #24658a);
+	border-color: var(--ffr-line-ice);
+	box-shadow: 0 0 0 1px var(--ffr-act-glow);
+}
+
+.meta-currency-tracker .action-button {
+	min-width: 32px;
+	min-height: 32px;
+}
+
+/* ==========================================================================
+   G. SYSTEM CONTROLS (#players .system-controls)
+   ========================================================================== */
+
+#players .system-controls {
+	background: linear-gradient(180deg, rgba(34, 55, 74, 0.88), rgba(20, 36, 45, 0.92));
+	-webkit-backdrop-filter: var(--ffr-bf);
+	backdrop-filter: var(--ffr-bf);
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.2);
+	color: var(--ffr-text-1);
+	padding: 4px;
+}
+
+#players .system-controls .control,
+#players .system-controls button {
+	background: linear-gradient(180deg, rgba(43, 101, 138, 0.92), rgba(28, 80, 109, 0.92));
+	color: var(--ffr-text-1);
+	border: 1px solid var(--ffr-line);
+	border-radius: 0;
+	box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.18);
+	text-shadow: none;
+}
+
+#players .system-controls .control:hover,
+#players .system-controls button:hover {
+	color: #ffffff;
+	background: linear-gradient(180deg, #3d8fb6, #24658a);
+	border-color: var(--ffr-line-ice);
+	box-shadow: 0 0 0 1px var(--ffr-act-glow);
+}
+
+#players .system-controls .control[aria-pressed="true"],
+#players .system-controls button[aria-pressed="true"] {
+	background: linear-gradient(180deg, var(--ffr-act-1), var(--ffr-act-2));
+	border-color: var(--ffr-ice-solid);
+	color: #ffffff;
+}

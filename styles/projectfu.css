@@ -58,128 +58,130 @@
 @import 'css/chat/chat-slotted-technospheres.css';
 @import 'css/chat/chat-optional-features.css';
 
+@import 'css/resonance/index.css';
+
 :root {
-	/* Controls */
-	--pfu-color-control-content: #ebf7afff;
-	--pfu-color-control-border: #148782ff;
+	/* Controls — Resonance Teal Static Baseline */
+	--pfu-color-control-content: #f2f9fcff;
+	--pfu-color-control-border: #4e8094ff;
 	--pfu-color-control-focus-content: #ffffffff;
-	--pfu-color-control-inactive-content: #ebf7af80;
-	--pfu-color-control-fill-1: #11292999;
-	--pfu-color-control-fill-2: #49a49999;
+	--pfu-color-control-inactive-content: #8eaab6ff;
+	--pfu-color-control-fill-1: #1b2f3ae6;
+	--pfu-color-control-fill-2: #22374ae6;
 	--pfu-color-control-fill: linear-gradient(180deg, var(--pfu-color-control-fill-1) 0%, var(--pfu-color-control-fill-2) 100%);
 
-	--pfu-color-control-highlight-content: #047470ff;
-	--pfu-color-control-highlight-border: #047470ff;
-	--pfu-color-control-highlight-fill-1: #dcd374ff;
-	--pfu-color-control-highlight-fill-2: #fff79aff;
-	--pfu-color-control-highlight-fill: linear-gradient(0deg, var(--pfu-color-control-highlight-fill-1) 0%, var(--pfu-color-control-highlight-fill-2) 100%);
+	--pfu-color-control-highlight-content: #ffffffff;
+	--pfu-color-control-highlight-border: #a8e6f2ff;
+	--pfu-color-control-highlight-fill-1: #2b658aff;
+	--pfu-color-control-highlight-fill-2: #1c506dff;
+	--pfu-color-control-highlight-fill: linear-gradient(180deg, var(--pfu-color-control-highlight-fill-1) 0%, var(--pfu-color-control-highlight-fill-2) 100%);
 
-	--pfu-color-control-active-content: #fff79aff;
-	--pfu-color-control-active-border: #fff79aff;
-	--pfu-color-control-active-fill-1: #e28079cc;
-	--pfu-color-control-active-fill-2: #f1a372cc;
-	--pfu-color-control-active-fill: linear-gradient(0deg, var(--pfu-color-control-active-fill-1) 0%, var(--pfu-color-control-active-fill-2) 100%);
+	--pfu-color-control-active-content: #ffffffff;
+	--pfu-color-control-active-border: #a8e6f2ff;
+	--pfu-color-control-active-fill-1: #2b658aff;
+	--pfu-color-control-active-fill-2: #1c506dff;
+	--pfu-color-control-active-fill: linear-gradient(180deg, var(--pfu-color-control-active-fill-1) 0%, var(--pfu-color-control-active-fill-2) 100%);
 
 	--pfu-control-shadow: none;
 
-	/* Applications */
-	--pfu-color-app-header-content: #ebf7afff;
+	/* Applications — Resonance Teal Static Baseline */
+	--pfu-color-app-header-content: #f2f9fcff;
 	--pfu-color-app-header-focus-content: #ffffffff;
-	--pfu-color-app-header-fill-1: #23574bdd;
-	--pfu-color-app-header-fill-2: #011f13dd;
+	--pfu-color-app-header-fill-1: #1b2f3aff;
+	--pfu-color-app-header-fill-2: #14242dff;
 	--pfu-color-app-header-fill: linear-gradient(90deg, var(--pfu-color-app-header-fill-1) 0%, var(--pfu-color-app-header-fill-2) 100%);
-	--pfu-color-app-body-content: #191813ff;
-	--pfu-color-app-body-content-secondary: #4b4a44ff;
-	--pfu-color-app-body-primary-fill-1: #112929e0;
-	--pfu-color-app-body-primary-fill-2: #25544fe0;
-	--pfu-color-app-body-primary-fill: linear-gradient(270deg, var(--pfu-color-app-body-primary-fill-1) 0%, var(--pfu-color-app-body-primary-fill-2) 100%);
-	--pfu-color-app-border: #148782ff;
-	--pfu-color-app-name-section-content: #ebf7afff;
-	--pfu-color-app-name-section-shadow: #000000ff;
-	--pfu-color-app-name-section-fill-1: #532853ff;
-	--pfu-color-app-name-section-fill-2: #bfb8c4ff;
-	--pfu-color-app-name-section-fill: linear-gradient(90deg, var(--pfu-color-app-name-section-fill-1) 0%, var(--pfu-color-app-name-section-fill-2) 100%);
-	--pfu-color-app-control-content: #ebf7afff;
-	--pfu-color-app-control-content-shadow: #000000ff;
-	--pfu-color-app-control-border: #148782ff;
-	--pfu-color-app-control-shadow: #2b4a42ff;
-	--pfu-color-app-control-fill-1: #2b4a42ff;
-	--pfu-color-app-control-fill-2: #2b4a42ff;
-	--pfu-color-app-control-fill: linear-gradient(0deg, var(--pfu-color-app-control-fill-1) 0%, var(--pfu-color-app-control-fill-2) 100%);
+	--pfu-color-app-body-content: #f2f9fcff;
+	--pfu-color-app-body-content-secondary: #c4d8e0ff;
+	--pfu-color-app-body-primary-fill-1: #2b3849db;
+	--pfu-color-app-body-primary-fill-2: #19384ce0;
+	--pfu-color-app-body-primary-fill: linear-gradient(180deg, #2b3849db 0%, #22374adb 48%, #19384ce0 100%);
+	--pfu-color-app-border: #5c8fa3ff;
+	--pfu-color-app-name-section-content: #f2f9fcff;
+	--pfu-color-app-name-section-shadow: #00000000;
+	--pfu-color-app-name-section-fill-1: #1b2f3aff;
+	--pfu-color-app-name-section-fill-2: #14242dff;
+	--pfu-color-app-name-section-fill: linear-gradient(180deg, var(--pfu-color-app-name-section-fill-1) 0%, var(--pfu-color-app-name-section-fill-2) 100%);
+	--pfu-color-app-control-content: #f2f9fcff;
+	--pfu-color-app-control-content-shadow: #00000000;
+	--pfu-color-app-control-border: #4e8094ff;
+	--pfu-color-app-control-shadow: #00000000;
+	--pfu-color-app-control-fill-1: #1b2f3aff;
+	--pfu-color-app-control-fill-2: #22374aff;
+	--pfu-color-app-control-fill: linear-gradient(180deg, var(--pfu-color-app-control-fill-1) 0%, var(--pfu-color-app-control-fill-2) 100%);
 	--pfu-color-app-control-focus-content: #ffffffff;
-	--pfu-color-app-control-highlight-content: #3a6359ff;
-	--pfu-color-app-control-highlight-border: #3a6359ff;
-	--pfu-color-app-control-highlight-shadow: #3a6359ff;
-	--pfu-color-app-control-highlight-fill-1: #dcd374ff;
-	--pfu-color-app-control-highlight-fill-2: #fff79aff;
-	--pfu-color-app-control-highlight-fill: linear-gradient(0deg, var(--pfu-color-app-control-highlight-fill-1) 0%, var(--pfu-color-app-control-highlight-fill-2) 100%);
-	--pfu-color-app-control-active-content: #fff79aff;
-	--pfu-color-app-control-active-border: #753002ff;
-	--pfu-color-app-control-active-shadow: #753002ff;
-	--pfu-color-app-control-active-fill-1: #e28079cc;
-	--pfu-color-app-control-active-fill-2: #f1a372cc;
-	--pfu-color-app-control-active-fill: linear-gradient(0deg, var(--pfu-color-app-control-active-fill-1) 0%, var(--pfu-color-app-control-active-fill-2) 100%);
-	--pfu-color-app-item-content: #2b4a42ff;
-	--pfu-color-app-item-header-content: #ebf7afff;
+	--pfu-color-app-control-highlight-content: #ffffffff;
+	--pfu-color-app-control-highlight-border: #a8e6f2ff;
+	--pfu-color-app-control-highlight-shadow: #00000000;
+	--pfu-color-app-control-highlight-fill-1: #2b658aff;
+	--pfu-color-app-control-highlight-fill-2: #1c506dff;
+	--pfu-color-app-control-highlight-fill: linear-gradient(180deg, var(--pfu-color-app-control-highlight-fill-1) 0%, var(--pfu-color-app-control-highlight-fill-2) 100%);
+	--pfu-color-app-control-active-content: #ffffffff;
+	--pfu-color-app-control-active-border: #a8e6f2ff;
+	--pfu-color-app-control-active-shadow: #00000000;
+	--pfu-color-app-control-active-fill-1: #2b658aff;
+	--pfu-color-app-control-active-fill-2: #1c506dff;
+	--pfu-color-app-control-active-fill: linear-gradient(180deg, var(--pfu-color-app-control-active-fill-1) 0%, var(--pfu-color-app-control-active-fill-2) 100%);
+	--pfu-color-app-item-content: #c4d8e0ff;
+	--pfu-color-app-item-header-content: #f2f9fcff;
 	--pfu-color-app-item-header-content-focus: #ffffffff;
-	--pfu-color-app-item-header-fill-1: #2c584dff;
-	--pfu-color-app-item-header-fill-2: #a0cdbcff;
+	--pfu-color-app-item-header-fill-1: #26757aff;
+	--pfu-color-app-item-header-fill-2: #1b595eff;
 	--pfu-color-app-item-header-fill: linear-gradient(to bottom, var(--pfu-color-app-item-header-fill-1), var(--pfu-color-app-item-header-fill-2));
-	--pfu-color-app-item-header-shadow: #2b4a42ff;
-	--pfu-color-app-item-highlight-border: #2b4a42ff;
-	--pfu-color-app-item-highlight-fill-1: #e1efe3ff;
-	--pfu-color-app-item-highlight-fill-2: #e1efe300;
+	--pfu-color-app-item-header-shadow: #00000000;
+	--pfu-color-app-item-highlight-border: #a8e6f2ff;
+	--pfu-color-app-item-highlight-fill-1: #2b658aff;
+	--pfu-color-app-item-highlight-fill-2: #1c506dff;
 	--pfu-color-app-item-highlight-fill: linear-gradient(90deg, var(--pfu-color-app-item-highlight-fill-1), var(--pfu-color-app-item-highlight-fill-2));
-	--pfu-color-app-clock-border: #2b4a42ff;
-	--pfu-color-app-clock-fill-1: #2b4a42e0;
-	--pfu-color-app-clock-fill-2: #2b4a42e0;
-	--pfu-color-app-clock-fill: linear-gradient(0deg, var(--pfu-color-app-clock-fill-1) 0%, var(--pfu-color-app-clock-fill-2) 100%);
-	--pfu-color-app-clock-bg-1: #ffffffff;
-	--pfu-color-app-clock-bg-2: #ffffffff;
-	--pfu-color-app-clock-bg: linear-gradient(0deg, var(--pfu-color-app-clock-bg-1) 0%, var(--pfu-color-app-clock-bg-2) 100%);
-	--pfu-color-app-image-fill-1: #2b4a42ff;
-	--pfu-color-app-image-fill-2: #3d665aff;
-	--pfu-color-app-image-fill: linear-gradient(90deg, var(--pfu-color-app-image-fill-1), var(--pfu-color-app-image-fill-2));
-	--pfu-color-app-section-content-primary: #191813ff;
-	--pfu-color-app-section-content-secondary: #2b4a42ff;
-	--pfu-color-app-section-content-tertiary: #4b4a44ff;
-	--pfu-color-app-section-divider: #7a7971ff;
-	--pfu-color-app-section-border: #aeb8a8ff;
-	--pfu-color-app-section-primary-fill-1: #d4e7e8ff;
-	--pfu-color-app-section-primary-fill-2: #c3dbd6b3;
-	--pfu-color-app-section-primary-fill: linear-gradient(270deg, var(--pfu-color-app-section-primary-fill-1) 0%, var(--pfu-color-app-section-primary-fill-2) 100%);
-	--pfu-color-app-section-secondary-fill: linear-gradient(270deg, var(--pfu-color-app-section-primary-fill-2) 0%, var(--pfu-color-app-section-primary-fill-1) 100%);
-	--pfu-color-app-detail-section-content-primary: #272a2aff;
-	--pfu-color-app-detail-section-content-secondary: #2b4a42ff;
-	--pfu-color-app-detail-section-content-tertiary: #3d665aff;
-	--pfu-color-app-detail-section-shadow: #2b4a42ff;
-	--pfu-color-app-detail-section-primary-fill-1: #d4e7e8ff;
-	--pfu-color-app-detail-section-primary-fill-2: #c3dbd6b3;
+	--pfu-color-app-clock-border: #a8e6f2ff;
+	--pfu-color-app-clock-fill-1: #26757aff;
+	--pfu-color-app-clock-fill-2: #2b658aff;
+	--pfu-color-app-clock-fill: linear-gradient(180deg, var(--pfu-color-app-clock-fill-1) 0%, var(--pfu-color-app-clock-fill-2) 100%);
+	--pfu-color-app-clock-bg-1: #0e1b22ff;
+	--pfu-color-app-clock-bg-2: #14242dff;
+	--pfu-color-app-clock-bg: linear-gradient(180deg, var(--pfu-color-app-clock-bg-1) 0%, var(--pfu-color-app-clock-bg-2) 100%);
+	--pfu-color-app-image-fill-1: #0e1b22ff;
+	--pfu-color-app-image-fill-2: #14242dff;
+	--pfu-color-app-image-fill: linear-gradient(180deg, var(--pfu-color-app-image-fill-1), var(--pfu-color-app-image-fill-2));
+	--pfu-color-app-section-content-primary: #f2f9fcff;
+	--pfu-color-app-section-content-secondary: #c4d8e0ff;
+	--pfu-color-app-section-content-tertiary: #8eaab6ff;
+	--pfu-color-app-section-divider: #467385ff;
+	--pfu-color-app-section-border: #467385ff;
+	--pfu-color-app-section-primary-fill-1: #1b2f3ae6;
+	--pfu-color-app-section-primary-fill-2: #14242deb;
+	--pfu-color-app-section-primary-fill: linear-gradient(180deg, var(--pfu-color-app-section-primary-fill-1) 0%, var(--pfu-color-app-section-primary-fill-2) 100%);
+	--pfu-color-app-section-secondary-fill: linear-gradient(180deg, var(--pfu-color-app-section-primary-fill-1) 0%, var(--pfu-color-app-section-primary-fill-2) 100%);
+	--pfu-color-app-detail-section-content-primary: #f2f9fcff;
+	--pfu-color-app-detail-section-content-secondary: #c4d8e0ff;
+	--pfu-color-app-detail-section-content-tertiary: #8eaab6ff;
+	--pfu-color-app-detail-section-shadow: #00000000;
+	--pfu-color-app-detail-section-primary-fill-1: #1b2f3ae6;
+	--pfu-color-app-detail-section-primary-fill-2: #14242deb;
 	--pfu-color-app-detail-section-primary-fill-to-bottom: linear-gradient(to bottom, var(--pfu-color-app-detail-section-primary-fill-1), var(--pfu-color-app-detail-section-primary-fill-2));
-	--pfu-color-app-detail-section-primary-fill-to-right: linear-gradient(to right, var(--pfu-color-app-detail-section-primary-fill-1), var(--pfu-color-app-detail-section-primary-fill-2));
+	--pfu-color-app-detail-section-primary-fill-to-right: linear-gradient(to bottom, var(--pfu-color-app-detail-section-primary-fill-1), var(--pfu-color-app-detail-section-primary-fill-2));
 
-	--pfu-color-app-scrollbar: #5d142bff;
+	--pfu-color-app-scrollbar: #5c9eb5ff;
 	--pfu-color-app-scrollbar-track: #00000000;
 
-	--pfu-color-hud-background-fill-1: #49a499;
-	--pfu-color-hud-background-fill-2: #49a499;
+	--pfu-color-hud-background-fill-1: #22374aff;
+	--pfu-color-hud-background-fill-2: #19384cff;
 	--pfu-color-hud-background-fill: linear-gradient(180deg, var(--pfu-color-hud-background-fill-1) 0%, var(--pfu-color-hud-background-fill-2) 100%);
 
 	/* Misc */
-	--pfu-color-misc-shadow-primary: #77ebd7ff;
-	--pfu-color-misc-shadow-highlight: #e03a3aff;
-	--pfu-color-misc-border-highlight: #e03a3acc;
+	--pfu-color-misc-shadow-primary: #00000000;
+	--pfu-color-misc-shadow-highlight: #6edaf8ff;
+	--pfu-color-misc-border-highlight: #a8e6f2ff;
 
 	/*
 	 	SPACING & SIZING
 	*/
-	/* Default border radius */
-	--pfu-border-radius: 4px;
-	--pfu-border-radius-large: 20px;
-	--pfu-border-radius-medium: 10px;
-	--pfu-border-radius-small: 5px;
+	/* Default border radius — Resonance 0px rectilinear crystal geometry */
+	--pfu-border-radius: 0px;
+	--pfu-border-radius-large: 0px;
+	--pfu-border-radius-medium: 0px;
+	--pfu-border-radius-small: 0px;
 	--pfu-border-width: 1px;
-	--pfu-backdrop-filter: none;
+	--pfu-backdrop-filter: blur(14px) saturate(1.22) brightness(0.74);
 	--pfu-ui-accent-width: 500px;
 	--pfu-ui-accent-height: 500px;
 	--pfu-ui-accent-position-top: -24px;
@@ -194,9 +196,9 @@
 
 	/* Assets */
 	--pfu-app-accent-image: none;
-	--pfu-app-section-bg-image: url('../../static/ui/Bkg_pattern_highres.png');
-	--pfu-app-bg-image: url('../../static/ui/Hojitas_highres.png');
-	--pfu-app-bg-blend-mode: overlay;
+	--pfu-app-section-bg-image: none;
+	--pfu-app-bg-image: none;
+	--pfu-app-bg-blend-mode: normal;
 	--pfu-app-bg-size: 100% auto;
-	--pfu-sidebar-bg-image: url('../../static/ui/HojitasDouble_highres.png');
+	--pfu-sidebar-bg-image: none;
 }
