@@ -6,7 +6,8 @@
 #>
 param(
   [string]$ShikashiSheet = "C:\Users\yangqi\.gemini\antigravity\brain\fff8744f-192d-4c2d-8d19-b5da29a011d6\scratch\shikashi\Shikashi's Fantasy Icons Pack v2\#1 - Transparent Icons.png",
-  [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+  [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path,
+  [switch]$StatusesOnly
 )
 
 $ErrorActionPreference = "Stop"
@@ -62,7 +63,7 @@ $S = @{
   skull=@(0,0); poison=@(1,0); blind=@(2,0); silence=@(3,0); curse=@(4,0); dizzy=@(5,0); charm=@(6,0); sleep=@(7,0); paralyze=@(8,0); burn=@(9,0); sweat=@(10,0)
   heart=@(0,1); lungs=@(1,1); stomach=@(2,1); brain=@(3,1); muscle=@(4,1)
   up=@(0,2); down=@(1,2); up_diag=@(2,2); down_diag=@(3,2); curve_up=@(4,2); curve_down=@(5,2); repeat=@(6,2)
-  bleed=@(0,3); slash=@(1,3); bolt=@(2,3); headshot=@(3,3); arrows=@(4,3); heal=@(5,3); bandage_arm=@(6,3); gear=@(7,3); guard=@(8,3); fire=@(9,3); dark=@(10,3); fist_hit=@(11,3); air=@(12,3); earth=@(13,3); psychic=@(14,3); light=@(15,3)
+  bleed=@(0,3); slash=@(1,3); bolt=@(2,3); headshot=@(3,3); arrows=@(4,3); heal=@(5,3); bandage_arm=@(6,3); gear=@(7,3); sword_shield=@(7,3); guard=@(8,3); fire=@(9,3); dark=@(10,3); fist_hit=@(11,3); air=@(12,3); earth=@(13,3); psychic=@(14,3); light=@(15,3)
   chat_sq=@(0,4); chat_rd=@(1,4); campfire=@(2,4); tent=@(3,4); anvil=@(4,4); pick=@(5,4); chop=@(6,4); spellbook=@(7,4); steal=@(8,4)
   wood_sword=@(0,5); sword=@(1,5); magic_sword=@(2,5); katana=@(3,5); gladius=@(4,5); saber=@(5,5); dagger=@(6,5); broad_dagger=@(7,5); sai=@(8,5); dual_swords=@(9,5); war_axe=@(10,5); battle_axe=@(11,5); flail=@(12,5); club=@(13,5); whip=@(14,5); fist=@(15,5)
   buckler=@(0,6); wood_shield=@(1,6); shield=@(2,6); bow=@(3,6); crossbow=@(4,6); slingshot=@(5,6); boomerang=@(6,6); staff=@(7,6); staff_blue=@(8,6); staff_red=@(9,6); staff_green=@(10,6); staff_yellow=@(11,6)
@@ -223,7 +224,7 @@ function Resolve-Shikashi([string]$rel) {
     return @{ kind="tile"; key="sword"; tier="category-mapped" }
   }
 
-  # 4. 状态图标 statuses/*（支持 Up/Down/Immunity 角标自动合成）
+  # 4. 状态图标 statuses/*（支持 Up/Down/Immunity 角标自动合成；28 个核心状态零重复语义对齐）
   if ($low -match "styles/static/statuses/") {
     $badge = ""
     if ($low -match "immunities/") { $badge = "immunity" }
@@ -236,21 +237,40 @@ function Resolve-Shikashi([string]$rel) {
     elseif ($name -match "dazed") { $k = "dizzy" }
     elseif ($name -match "enraged") { $k = "burn" }
     elseif ($name -match "shaken") { $k = "curse" }
-    elseif ($name -match "slow") { $k = "sleep" }
+    elseif ($name -match "sleep") { $k = "sleep" }
+    elseif ($name -match "slow") { $k = "hourglass" }
     elseif ($name -match "weak") { $k = "sweat" }
+    elseif ($name -match "ko2") { $k = "bandage_arm" }
     elseif ($name -match "ko|dead") { $k = "skull" }
     elseif ($name -match "crisis") { $k = "heart" }
-    elseif ($name -match "guard|cover|barrier|aura|ward") { $k = "guard" }
-    elseif ($name -match "accel|haste|flying|focus") { $k = "repeat" }
+    elseif ($name -match "guard") { $k = "sword_shield" }
+    elseif ($name -match "cover") { $k = "guard" }
+    elseif ($name -match "barrier") { $k = "shield" }
+    elseif ($name -match "aura|ward") { $k = "light" }
+    elseif ($name -match "accel|haste") { $k = "repeat" }
+    elseif ($name -match "flying") { $k = "air" }
+    elseif ($name -match "focus") { $k = "study" }
+    elseif ($name -match "regen") { $k = "heal" }
+    elseif ($name -match "reflect") { $k = "mirror" }
+    elseif ($name -match "provok") { $k = "horn" }
+    elseif ($name -match "pressure") { $k = "earth" }
+    elseif ($name -match "stagger") { $k = "fist_hit" }
     elseif ($name -match "dex") { $k = "steal" }
     elseif ($name -match "ins") { $k = "brain" }
     elseif ($name -match "mig") { $k = "muscle" }
     elseif ($name -match "wlp") { $k = "psychic" }
-    elseif ($name -match "hp") { $k = "heart" }
+    elseif ($name -match "^hp") { $k = "pot_red" }
     elseif ($name -match "mp") { $k = "pot_blue" }
     elseif ($name -match "ip") { $k = "pouch" }
     elseif ($name -match "fp|fabula") { $k = "feather" }
-    elseif ($name -match "accuracy|damage") { $k = "slash" }
+    elseif ($name -match "accuracy") { $k = "headshot" }
+    elseif ($name -match "damage") { $k = "slash" }
+    elseif ($name -match "magic") { $k = "hand_magic" }
+    elseif ($name -match "spellplus") { $k = "mscroll_p" }
+    elseif ($name -match "spell") { $k = "spellbook" }
+    elseif ($name -match "ultima") { $k = "orb_p" }
+    elseif ($name -match "diamond") { $k = "diamond" }
+    elseif ($name -match "blank") { $k = "runestone" }
     elseif ($name -match "fire") { $k = "fire" }
     elseif ($name -match "ice") { $k = "snow" }
     elseif ($name -match "bolt") { $k = "bolt" }
@@ -344,8 +364,9 @@ function Resolve-Shikashi([string]$rel) {
   return @{ kind="tile"; key="runestone"; tier="gap-review" }
 }
 
-# 执行全量扫描与替换
-$allFiles = Get-ChildItem $staticRoot -Recurse -File
+# 执行扫描与替换
+$scanRoot = if ($StatusesOnly) { Join-Path $staticRoot "statuses" } else { $staticRoot }
+$allFiles = Get-ChildItem $scanRoot -Recurse -File
 $stats = @{ safe=0; exact=0; "category-mapped"=0; "procedural-ui"=0; "gap-review"=0; deleted=0 }
 $gapItems = @()
 
@@ -390,16 +411,29 @@ foreach ($f in $allFiles) {
 
 $sheetImg.Dispose()
 
-$report = [PSCustomObject]@{
-  generatedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssZ")
-  primaryIconPack = "Shikashi's Fantasy Icons Pack v2 (CC BY 4.0, Matt Firth / shikashipx & game-icons.net)"
-  summary = $stats
-  gapReviewItems = $gapItems
-}
 $reportPath = Join-Path $RepoRoot "ASSET-CLEANUP-REPORT.json"
-$report | ConvertTo-Json -Depth 5 | Set-Content -Path $reportPath -Encoding UTF8
+if ($StatusesOnly -and (Test-Path $reportPath)) {
+  $existing = Get-Content $reportPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  $existing.generatedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssZ")
+  if ($existing.PSObject.Properties.Match("statusesRefreshed").Count -gt 0) {
+    $existing.statusesRefreshed = $allFiles.Count
+  } else {
+    $existing | Add-Member -NotePropertyName "statusesRefreshed" -NotePropertyValue $allFiles.Count
+  }
+  $existing | ConvertTo-Json -Depth 5 | Set-Content -Path $reportPath -Encoding UTF8
+  Write-Host "=== Arcane Status Icons Refresh Complete ($($allFiles.Count) files) ==="
+  $stats.GetEnumerator() | Sort-Object Name | ForEach-Object { Write-Host ("  {0,-18}: {1}" -f $_.Name, $_.Value) }
+} else {
+  $report = [PSCustomObject]@{
+    generatedAt = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ssZ")
+    primaryIconPack = "Shikashi's Fantasy Icons Pack v2 (CC BY 4.0, Matt Firth / shikashipx & game-icons.net)"
+    summary = $stats
+    gapReviewItems = $gapItems
+  }
+  $report | ConvertTo-Json -Depth 5 | Set-Content -Path $reportPath -Encoding UTF8
 
-Write-Host "=== Arcane Asset Cleanup Complete ==="
-$stats.GetEnumerator() | Sort-Object Name | ForEach-Object { Write-Host ("  {0,-18}: {1}" -f $_.Name, $_.Value) }
-Write-Host "Gap review items ($($gapItems.Count)):"
-$gapItems | ForEach-Object { Write-Host "  - $($_.path)  (temp: $($_.fallback_shikashi))" }
+  Write-Host "=== Arcane Asset Cleanup Complete ==="
+  $stats.GetEnumerator() | Sort-Object Name | ForEach-Object { Write-Host ("  {0,-18}: {1}" -f $_.Name, $_.Value) }
+  Write-Host "Gap review items ($($gapItems.Count)):"
+  $gapItems | ForEach-Object { Write-Host "  - $($_.path)  (temp: $($_.fallback_shikashi))" }
+}

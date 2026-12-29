@@ -1,0 +1,1348 @@
+/* ==========================================================================
+   Final Fantasy X — Spira Slate & Pearl Design System (Scheme A) · Module 05
+   Three-Tone Violet Chat Dice Cards · `\` Slash Pearl Check / Damage Plaques
+   · Combat HUD · Combat Tracker · Meta-Currency Tracker · System Controls
+
+   Design language (FFX HD Remaster main menu / battle window):
+     - 0px sharp corners everywhere (border-radius: 0 !important)
+     - Three-piece glowing frame: 2px pale lavender-silver border + 1px outer
+       dark ink + 1px inset violet glow + 2px recessed groove
+     - Horizontal 30° indigo → violet glass fill (no backdrop-filter: the
+       chat drawer/sidebar is already a backdrop root)
+     - Obsidian smoky section headers
+     - `\` 45° slash between a mica-indigo left field and a brushed U-shape
+       pearl-silver right field (deep ink numerals, no outline, on pearl)
+     - Luminous jewel semantics: gold #f5cd17, cyan #5ff4f3, friendly #2ec484,
+       hostile #d92b44, neutral #e8a520
+
+   Loaded last via spira-slate/index.css (after projectfu.css), so every rule
+   here outranks the legacy checks.css / messages.css / combat.css fills while
+   consuming the shared --ffx-* tokens from _tokens.css (never redefining them).
+
+   Contents:
+     A. Chat log message cards (#app-chat .chat-message / .chat-desc / .detail-desc)
+     B. Check result banner (`.fu-check` · `\` slash mica → pearl)
+     C. Chat-card action buttons (apply damage / fu-tag / .button-style …)
+     D. Combat HUD (.projectfu#combat-hud, incl. .modern / .mother / .pixel)
+     E. Combat tracker (.combat-tracker factions / started-turn)
+     F. Meta-currency tracker (.meta-currency-tracker)
+     G. System controls (#players .system-controls)
+     H. Reduced motion
+   ========================================================================== */
+
+/* ==========================================================================
+   A. CHAT LOG MESSAGE CARDS
+   ========================================================================== */
+
+/* ---- A1. Card shell — FF10 three-piece violet-silver glowing frame ---- */
+#app-chat .chat-message,
+#app-chat .chat-message.whisper,
+#app-chat .chat-message.blind,
+.chat-message,
+.chat-message.whisper,
+.chat-message.blind {
+	background: linear-gradient(90deg, rgba(72, 73, 128, 0.90) 0%, rgba(78, 65, 116, 0.92) 100%) !important;
+	background-blend-mode: normal !important;
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+	border: 2px solid var(--ffx-frame-mid) !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px var(--ffx-frame-glow),
+		inset 0 0 14px rgba(128, 112, 175, 0.28),
+		0 3px 0 var(--ffx-groove) !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline);
+	font-family: var(--ffx-font-ui);
+}
+
+/* 暗骰：金黄边提示 */
+#app-chat .chat-message.blind,
+.chat-message.blind {
+	border-color: #f5cd17 !important;
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px rgba(245, 205, 23, 0.55),
+		inset 0 0 16px rgba(245, 205, 23, 0.16),
+		0 3px 0 var(--ffx-groove) !important;
+}
+
+/* 私语：冰青边提示 */
+#app-chat .chat-message.whisper,
+.chat-message.whisper {
+	border-color: #5ff4f3 !important;
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px rgba(95, 244, 243, 0.5),
+		inset 0 0 16px rgba(95, 244, 243, 0.14),
+		0 3px 0 var(--ffx-groove) !important;
+}
+
+/* 暗骰 + 私语叠加时以暗骰金边为准 */
+#app-chat .chat-message.blind.whisper,
+.chat-message.blind.whisper {
+	border-color: #f5cd17 !important;
+}
+
+/* ---- A2. 消息头 / 发送者 / 头像（黑曜石烟熏带） ---- */
+#app-chat .chat-message .mt-msg-header,
+.chat-message .mt-msg-header {
+	color: var(--ffx-ink-2);
+	background: linear-gradient(90deg, rgba(20, 20, 26, 0.9), rgba(20, 20, 26, 0.45));
+	padding-bottom: 3px;
+	border-bottom: 1px solid rgba(168, 165, 208, 0.35);
+}
+
+#app-chat .chat-message .mt-msg-sender,
+.chat-message .mt-msg-sender {
+	color: var(--ffx-ink);
+	font-weight: 700;
+	text-shadow: var(--ffx-text-outline);
+}
+
+#app-chat .chat-message .mt-msg-meta,
+.chat-message .mt-msg-meta {
+	color: var(--ffx-ink-3);
+	text-shadow: var(--ffx-text-outline);
+	font-family: var(--ffx-font-num);
+}
+
+/* 头像：2px 珍珠银框 + 深曜石底 */
+#app-chat .chat-message .mt-msg-avatar,
+.chat-message .mt-msg-avatar {
+	border: 2px solid var(--ffx-frame-mid);
+	border-radius: 0 !important;
+	background: var(--ffx-well-deep);
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px var(--ffx-frame-glow);
+	box-sizing: border-box;
+}
+
+#app-chat .chat-message .mt-msg-avatar-fallback,
+.chat-message .mt-msg-avatar-fallback {
+	color: var(--ffx-ink);
+	background: linear-gradient(180deg, var(--ffx-indigo-hi), var(--ffx-violet-deep));
+	text-shadow: var(--ffx-text-outline);
+	font-weight: 700;
+}
+
+/* 私语小签：冰青靛紫百叶 */
+#app-chat .chat-message .mt-msg-whisper,
+.chat-message .mt-msg-whisper {
+	color: var(--ffx-ink);
+	background: linear-gradient(180deg, #4c4d85, #362f5c);
+	border: 1px solid #5ff4f3;
+	border-radius: 0 !important;
+	box-shadow: 0 0 0 1px var(--ffx-frame-outer);
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* 系统自带 chat-header / message-header（messages.css 的图片与标题） */
+.chat-message .chat-header,
+.chat-message .message-header {
+	color: var(--ffx-ink-2);
+	background: linear-gradient(90deg, rgba(20, 20, 26, 0.9), rgba(20, 20, 26, 0.45));
+	padding-bottom: 3px;
+	border-bottom: 1px solid rgba(168, 165, 208, 0.35);
+}
+
+.chat-message .chat-header h2,
+.chat-message .chat-header h3,
+.chat-message .message-header .message-sender {
+	color: var(--ffx-ink);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.chat-message .chat-header img {
+	filter: drop-shadow(2px 2px 0 #0b0a24);
+}
+
+/* 消息正文 */
+.chat-message .message-content,
+.chat-message .content,
+.chat-message .editor-content,
+.chat-message .editor-edit {
+	color: var(--ffx-ink-2);
+	font-family: var(--ffx-font-ui);
+}
+
+.chat-message p {
+	color: var(--ffx-ink-2);
+}
+
+.chat-message .message-content h1,
+.chat-message .message-content h2,
+.chat-message .message-content h3,
+.chat-message .message-content h4,
+.chat-message .content h1,
+.chat-message .content h2,
+.chat-message .content h3,
+.chat-message .content h4 {
+	color: var(--ffx-ink);
+	border-bottom-color: rgba(168, 165, 208, 0.35);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.chat-message a {
+	color: #5ff4f3;
+}
+
+.chat-message a:hover {
+	color: var(--ffx-ink);
+}
+
+.chat-message .flavor,
+.chat-message .annotation {
+	color: var(--ffx-ink-3);
+}
+
+/* ---- A3. 深曜石靛半透明槽 .chat-desc（覆盖 messages.css 硬编码 #272a2a） ---- */
+.chat-message .chat-desc:not(.fu-check),
+.chat-message.whisper .chat-desc:not(.fu-check),
+.chat-message.blind .chat-desc:not(.fu-check) {
+	background: rgba(26, 25, 52, 0.78) !important;
+	border: none !important;
+	border-top: 1px solid #8e83e3 !important;
+	border-bottom: 1px solid #a8a5d0 !important;
+	border-radius: 0 !important;
+	box-shadow: 0 2px 0 #0b0a24 !important;
+	color: var(--ffx-ink-2) !important;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.chat-message .chat-desc strong,
+.chat-message.whisper .chat-desc strong,
+.chat-message.blind .chat-desc strong {
+	color: var(--ffx-ink) !important;
+}
+
+.chat-message .chat-desc .resource-label,
+.chat-message.whisper .chat-desc .resource-label,
+.chat-message.blind .chat-desc .resource-label {
+	color: #f5cd17 !important;
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* 摘要行：禁用斜体，改淡紫白 + 左侧亮紫竖线 */
+.chat-message .chat-desc .summary,
+.chat-message.whisper .chat-desc .summary,
+.chat-message.blind .chat-desc .summary {
+	font-style: normal !important;
+	font-weight: 600;
+	color: var(--ffx-ink-2) !important;
+	border-left: 2px solid #8e83e3;
+	padding-left: 8px;
+}
+
+.chat-message .chat-desc p,
+.chat-message.whisper .chat-desc p,
+.chat-message.blind .chat-desc p {
+	color: var(--ffx-ink-2);
+}
+
+.chat-message .chat-desc h2,
+.chat-message .chat-desc h3,
+.chat-message.whisper .chat-desc h2,
+.chat-message.whisper .chat-desc h3 {
+	color: var(--ffx-ink);
+	border-bottom-color: rgba(168, 165, 208, 0.35);
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* ---- A4. 明细条 .detail-desc ---- */
+.chat-message .detail-desc,
+.chat-message.whisper .detail-desc,
+.chat-message.blind .detail-desc {
+	background: rgba(26, 25, 52, 0.78) !important;
+	border: none !important;
+	border-top: 1px solid #8e83e3 !important;
+	border-bottom: 1px solid #a8a5d0 !important;
+	border-radius: 0 !important;
+	box-shadow: 0 2px 0 #0b0a24 !important;
+	color: var(--ffx-ink-2) !important;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.chat-message .detail-desc .summary,
+.chat-message .detail-desc label.title,
+.chat-message .detail-desc label.detail {
+	color: var(--ffx-ink-2);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.chat-message .detail-desc label.title {
+	color: var(--ffx-ink-3);
+}
+
+.chat-message .detail-desc strong {
+	color: var(--ffx-ink) !important;
+}
+
+/* 竖向分隔线：由旧紫 #412a3a 改为亮紫细线 */
+.chat-message .detail-desc > div::before {
+	background-color: #8e83e3;
+	box-shadow: 1px 0 0 #0b0a24;
+}
+
+/* 伤害总计大块芯片：0 圆角深靛紫琉璃 + 顶部 3px U 形珍珠银帽 + 刀刻白大字（避免大面积正方形刺眼白底） */
+.chat-message .detail-desc label.total,
+.chat-message .detail-desc label.total.success,
+.chat-message .detail-desc label.total.failure,
+.chat-message .detail-desc label.total.critical,
+.chat-message .detail-desc label.total.fumble,
+.chat-message .detail-desc label.total.damageType {
+	background-color: #363360 !important;
+	background-image:
+		linear-gradient(180deg, #efeff7 0 2px, #b3b8cc 2px 3px, rgba(142, 131, 227, 0.35) 3px 6px, transparent 10px),
+		linear-gradient(45deg, transparent 36%, rgba(226, 222, 255, 0.14) 50%, transparent 64%),
+		linear-gradient(135deg, rgba(76, 77, 133, 0.96) 0%, rgba(54, 47, 92, 0.98) 100%) !important;
+	background-repeat: no-repeat !important;
+	background-size: 100% 100% !important;
+	border: 1px solid var(--ffx-frame-mid) !important;
+	outline: none !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		inset 0 0 0 1px rgba(128, 112, 175, 0.55),
+		0 2px 0 #0b0a24 !important;
+	border-radius: 0 !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.chat-message .detail-desc label.total .startcap,
+.chat-message .detail-desc label.total .startcap.detail,
+.chat-message .detail-desc label.total .endcap,
+.chat-message .detail-desc label.total.success .startcap,
+.chat-message .detail-desc label.total.success .startcap.detail,
+.chat-message .detail-desc label.total.success .endcap,
+.chat-message .detail-desc label.total.failure .startcap,
+.chat-message .detail-desc label.total.failure .startcap.detail,
+.chat-message .detail-desc label.total.failure .endcap,
+.chat-message .detail-desc label.total.critical .startcap,
+.chat-message .detail-desc label.total.critical .startcap.detail,
+.chat-message .detail-desc label.total.critical .endcap,
+.chat-message .detail-desc label.total.fumble .startcap,
+.chat-message .detail-desc label.total.fumble .startcap.detail,
+.chat-message .detail-desc label.total.fumble .endcap {
+	background: transparent !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+/* 暴击 / 大失败：外框上金边与玫红边 */
+.chat-message .detail-desc label.total.critical {
+	outline-color: #f5cd17 !important;
+	box-shadow:
+		0 0 0 1px #f5cd17,
+		0 2px 0 #0b0a24 !important;
+}
+
+.chat-message .detail-desc label.total.fumble {
+	outline-color: #ff8596 !important;
+	box-shadow:
+		0 0 0 1px #ff8596,
+		0 2px 0 #0b0a24 !important;
+}
+
+.chat-message .detail-desc label.total.critical::before,
+.chat-message .detail-desc label.total.critical::after,
+.chat-message .detail-desc label.total.fumble::before,
+.chat-message .detail-desc label.total.fumble::after {
+	color: #f5cd17;
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* 明细条里的伤害类型小签 */
+.chat-message .detail-desc label.damageType {
+	border-radius: 0 !important;
+}
+
+/* 明细条里的图标字母角标（旧 #2b4a42 / #ebf7af） */
+.chat-message .detail-desc .icon-letter {
+	background-color: var(--ffx-obs-0);
+	color: #f5cd17;
+	border-radius: 0 !important;
+}
+
+.chat-message .detail-desc .crisis {
+	color: var(--ffx-crisis-2);
+}
+
+/* 目标命中 / 未命中芯片 */
+.chat-message .message-content .targets .target.total {
+	background: linear-gradient(90deg, rgba(76, 77, 133, 0.95), rgba(54, 47, 92, 0.95)) !important;
+	border: 1px solid var(--ffx-frame-mid) !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24 !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.chat-message .message-content .targets .target.total.hit {
+	background: linear-gradient(90deg, rgba(44, 106, 90, 0.95), rgba(30, 70, 62, 0.95)) !important;
+	border-color: #2ec484 !important;
+}
+
+.chat-message .message-content .targets .target.total.miss {
+	background: linear-gradient(90deg, rgba(109, 38, 56, 0.95), rgba(72, 22, 38, 0.95)) !important;
+	border-color: #d92b44 !important;
+}
+
+.chat-message .message-content .targets .target.total .startcap,
+.chat-message .message-content .targets .target.total .endcap {
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+/* ==========================================================================
+   B. CHECK RESULT BANNER (.fu-check)
+   --------------------------------------------------------------------------
+   `\` 45° slash: left mica field (indigo/violet glass with lightning veins,
+   outcome-tinted) → right U-shape polished pearl-silver field. The slash
+   runs 62% → 62% + 36px so the pearl field stays wide enough for numbers.
+   ========================================================================== */
+
+.fu-check {
+	position: relative;
+	isolation: isolate;
+	overflow: visible !important;
+	font-family: var(--ffx-font-ui);
+	text-transform: uppercase;
+	font-weight: 700;
+	color: var(--ffx-ink);
+	border-radius: 0 !important;
+	border: 1px solid var(--ffx-frame-mid) !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24 !important;
+	background: transparent !important;
+	background-image: none !important;
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* Left field: mica indigo/violet + lightning veins */
+.fu-check::before {
+	content: '' !important;
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-color: #4c4d85 !important;
+	background-image:
+		var(--ffx-svg-veins),
+		linear-gradient(90deg, rgba(76, 77, 133, 0.96) 0%, rgba(85, 71, 108, 0.92) 100%) !important;
+	background-size: 384px 384px, 100% 100% !important;
+	background-repeat: repeat, no-repeat !important;
+	background-position: 0 0, 0 0 !important;
+	background-blend-mode: screen, normal !important;
+	-webkit-clip-path: polygon(0 0, 62% 0, calc(62% + 36px) 100%, 0 100%) !important;
+	clip-path: polygon(0 0, 62% 0, calc(62% + 36px) 100%, 0 100%) !important;
+}
+
+/* Right field: U-shape brushed pearl silver */
+.fu-check::after {
+	content: '' !important;
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	z-index: -1;
+	pointer-events: none;
+	background-color: #dcdde6 !important;
+	background-image:
+		linear-gradient(180deg, #cac7e2 0 1px, transparent 1px, rgba(11, 10, 36, 0) 76%, rgba(11, 10, 36, 0.22) 100%),
+		var(--ffx-pearl-gradient) !important;
+	background-size: 100% 100%, 100% 100% !important;
+	background-repeat: no-repeat !important;
+	-webkit-clip-path: polygon(62% 0, 100% 0, 100% 100%, calc(62% + 36px) 100%) !important;
+	clip-path: polygon(62% 0, 100% 0, 100% 100%, calc(62% + 36px) 100%) !important;
+}
+
+/* Neutral (no difficulty) keeps the base indigo↔violet mica field */
+.fu-check.default::before {
+	background-image:
+		var(--ffx-svg-veins),
+		linear-gradient(90deg, rgba(76, 77, 133, 0.96) 0%, rgba(85, 71, 108, 0.92) 100%) !important;
+}
+
+/* Outcome tints on the mica field */
+.fu-check.success::before {
+	background-image:
+		var(--ffx-svg-veins),
+		linear-gradient(90deg, #2c6a5a 0%, #1f4f47 55%, #243f52 100%) !important;
+}
+
+.fu-check.failure::before,
+.fu-check.fumble::before {
+	background-image:
+		var(--ffx-svg-veins),
+		linear-gradient(90deg, #6d2638 0%, #552038 55%, #3a1f42 100%) !important;
+}
+
+.fu-check.critical::before {
+	background-image:
+		var(--ffx-svg-veins),
+		linear-gradient(90deg, #664c1e 0%, #5a421e 55%, #44324a 100%) !important;
+}
+
+.fu-check.critical {
+	border-color: #f5cd17 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24,
+		0 0 10px rgba(245, 205, 23, 0.35) !important;
+}
+
+.fu-check.failure,
+.fu-check.fumble {
+	border-color: var(--ffx-crisis-2) !important;
+}
+
+.fu-check.success {
+	border-color: #81deaf !important;
+}
+
+/* Result zone (text sits on the left mica field) */
+.fu-check__result {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.fu-check__result-text {
+	font-family: var(--ffx-font-num);
+	font-weight: 700;
+	font-size: 20px;
+	line-height: 1;
+	letter-spacing: 0.02em;
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.fu-check__outcome {
+	position: relative;
+	z-index: 1;
+	font-family: var(--ffx-font-ui);
+	font-size: 16px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+/* Difficulty numeral: lands on the pearl field → deep ink, no outline.
+   Give it its own `\`-slashed pearl block as double insurance so the slash
+   boundary can never cut through the digits when the text width shifts. */
+.fu-check__difficulty {
+	position: relative;
+	z-index: 2;
+	isolation: isolate;
+	font-family: var(--ffx-font-num);
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--ffx-ink-on-pearl) !important;
+	text-shadow: none !important;
+	border-left: none !important;
+	background: transparent !important;
+	padding: 0 0.5rem 0 1rem;
+}
+
+.fu-check__difficulty::before {
+	content: '';
+	position: absolute;
+	top: -1px;
+	right: -2px;
+	bottom: -1px;
+	left: -10px;
+	z-index: -1;
+	pointer-events: none;
+	background-color: #dcdde6;
+	background-image:
+		linear-gradient(180deg, #cac7e2 0 1px, transparent 1px, rgba(11, 10, 36, 0) 78%, rgba(11, 10, 36, 0.2) 100%),
+		var(--ffx-pearl-gradient);
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	-webkit-clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
+	clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* ==========================================================================
+   C. CHAT-CARD ACTION BUTTONS (apply damage / spend FP / retarget …)
+   --------------------------------------------------------------------------
+   0-radius FF10 indigo louvred light-band: bright lavender top hairline,
+   saturated violet bottom hairline + 2px hard groove, 45° crystal slashes.
+   ========================================================================== */
+
+.chat-message button,
+.chat-message .button-style,
+.chat-message .fu-tag.button,
+.chat-message .desc button,
+.chat-message .resource-content button,
+.chat-message .action-style button {
+	position: relative;
+	font-family: var(--ffx-font-ui);
+	font-weight: 700;
+	color: var(--ffx-ink) !important;
+	background-color: #4c4d85 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(239, 239, 247, 0.18) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	background-size: auto, 100% 100% !important;
+	border: 1px solid var(--ffx-frame-mid) !important;
+	border-top-color: #a8a5d0 !important;
+	border-bottom-color: #8e83e3 !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24,
+		inset 0 0 0 1px rgba(128, 112, 175, 0.35) !important;
+	text-shadow: var(--ffx-text-outline);
+	-webkit-transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+	transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.chat-message button:hover,
+.chat-message .button-style:hover,
+.chat-message .fu-tag.button:hover,
+.chat-message .desc button:hover,
+.chat-message .resource-content button:hover,
+.chat-message .action-style button:hover {
+	color: #f5cd17 !important;
+	background-color: #6462b4 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(244, 244, 255, 0.26) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #6462b4 0%, #7772cc 100%) !important;
+	border-color: #cac7e2 !important;
+	border-top-color: #efeff7 !important;
+	border-bottom-color: #cac7e2 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24,
+		inset 0 0 0 1px rgba(245, 205, 23, 0.28) !important;
+}
+
+.chat-message button:hover i,
+.chat-message .fu-tag.button:hover i,
+.chat-message .button-style:hover i,
+.chat-message .desc button:hover i {
+	color: #f5cd17;
+}
+
+.chat-message button:active,
+.chat-message .button-style:active,
+.chat-message .fu-tag.button:active,
+.chat-message .desc button:active {
+	background-color: #362f5c !important;
+	background-image: linear-gradient(180deg, #362f5c 0%, #25244a 100%) !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		inset 0 2px 0 #05051a !important;
+	-webkit-transform: translateY(1px);
+	transform: translateY(1px);
+}
+
+.chat-message button:disabled,
+.chat-message .button-style:disabled,
+.chat-message .fu-tag.button:disabled {
+	color: var(--ffx-ink-disabled) !important;
+	background-color: #25244a !important;
+	background-image: none !important;
+	border-color: #6d6b8c !important;
+	box-shadow: none !important;
+	filter: none;
+	opacity: 0.85;
+}
+
+/* .fu-tag.button 本体（模板 chat-display-container / chat-actions / chat-apply-damage 用的真实类名） */
+.chat-message .pfu-tags .fu-tag.button,
+.chat-message .fu-tags .fu-tag.button,
+.chat-message a > .fu-tag,
+.chat-message a[data-action] > .fu-tag {
+	color: var(--ffx-ink) !important;
+	background-color: #4c4d85 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(239, 239, 247, 0.18) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	border: 1px solid var(--ffx-frame-mid) !important;
+	border-top-color: #a8a5d0 !important;
+	border-bottom-color: #8e83e3 !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24 !important;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.chat-message .pfu-tags .fu-tag.button:hover,
+.chat-message .fu-tags .fu-tag.button:hover,
+.chat-message a > .fu-tag:hover,
+.chat-message a[data-action] > .fu-tag:hover {
+	color: #f5cd17 !important;
+	background-color: #6462b4 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(244, 244, 255, 0.26) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #6462b4 0%, #7772cc 100%) !important;
+	border-color: #cac7e2 !important;
+	border-top-color: #efeff7 !important;
+	border-bottom-color: #cac7e2 !important;
+}
+
+/* Apply-damage 主行动按钮 */
+:is(#app-chat, .chat-popout) .chat-message :is(damage-application, effect-application, midi-damage-application) .apply-damage,
+:is(#app-chat, .chat-popout) .chat-message .apply-damage {
+	position: relative;
+	background-color: #4c4d85 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(239, 239, 247, 0.18) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	color: var(--ffx-ink) !important;
+	border: 1px solid var(--ffx-frame-mid) !important;
+	border-top-color: #a8a5d0 !important;
+	border-bottom-color: #8e83e3 !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24 !important;
+	text-shadow: var(--ffx-text-outline);
+}
+
+:is(#app-chat, .chat-popout) .chat-message :is(damage-application, effect-application, midi-damage-application) .apply-damage:hover,
+:is(#app-chat, .chat-popout) .chat-message .apply-damage:hover {
+	background-color: #6462b4 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(244, 244, 255, 0.26) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #6462b4 0%, #7772cc 100%) !important;
+	color: #f5cd17 !important;
+	border-color: #cac7e2 !important;
+	border-top-color: #efeff7 !important;
+	border-right-color: #cac7e2 !important;
+	border-bottom-color: #cac7e2 !important;
+	border-left-color: #cac7e2 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24 !important;
+}
+
+/* 受伤明细表 / 目标链 */
+.chat-message #breakdown caption {
+	color: #f5cd17;
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* ==========================================================================
+   D. COMBAT HUD (.projectfu#combat-hud, incl. .modern / .mother / .pixel)
+   ========================================================================== */
+
+.projectfu#combat-hud {
+	--hud-background-gradient: linear-gradient(90deg, rgba(72, 73, 128, 0.90) 0%, rgba(78, 65, 116, 0.92) 100%);
+	--hud-boxshadow-color: rgba(11, 10, 36, 0.85);
+	--combat-hp-label-color: #81deaf;
+	--combat-mp-label-color: #ceb1f3;
+	--combat-ip-label-color: #f5cd17;
+	--combat-xp-label-color: #e8a520;
+	--combat-zeropower-label-color: #5ff4f3;
+	--combat-effects-background: rgba(22, 21, 44, 0.78);
+}
+
+/* ---- D1. 势力列表面板：FF10 三段紫银发光石板窗 ---- */
+.projectfu#combat-hud .faction-list,
+.projectfu#combat-hud.modern .faction-list,
+.projectfu#combat-hud.mother .faction-list,
+.projectfu#combat-hud.pixel .faction-list,
+.projectfu#combat-hud > :not(.pixel, .mother, .modern) .faction-list {
+	background: linear-gradient(90deg, rgba(72, 73, 128, 0.90) 0%, rgba(78, 65, 116, 0.92) 100%) !important;
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+	border: 2px solid var(--ffx-frame-mid) !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px var(--ffx-frame-glow),
+		inset 0 0 14px rgba(128, 112, 175, 0.28),
+		0 3px 0 var(--ffx-groove) !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu#combat-hud .faction-list .combat-row .combat-info .combat-name h2,
+.projectfu#combat-hud .faction-list .combat-row .combat-name {
+	color: var(--ffx-ink);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu#combat-hud .faction-list .resource-value .resource-text,
+.projectfu#combat-hud .faction-list .resource-value .resource-text span,
+.projectfu#combat-hud .faction-list .resource-label {
+	color: var(--ffx-ink-2);
+	text-shadow: var(--ffx-text-outline);
+	font-family: var(--ffx-font-num);
+}
+
+/* 黑曜石分栏头（characters / npcs 阵营标）：0px 烟熏带 + 势力色顶边 */
+.projectfu#combat-hud .faction-list.characters::before,
+.projectfu#combat-hud .faction-list.npcs::before {
+	content: '';
+	display: block;
+	flex: 0 0 100%;
+	height: 4px;
+	margin: -0.25em -0.25em 2px;
+	background: linear-gradient(90deg, rgba(20, 20, 26, 0.94), rgba(20, 20, 26, 0.45));
+	pointer-events: none;
+}
+
+.projectfu#combat-hud .faction-list.characters::before {
+	border-left: 3px solid #2ec484;
+	box-shadow: inset 0 -1px 0 rgba(46, 196, 132, 0.55);
+}
+
+.projectfu#combat-hud .faction-list.npcs::before {
+	border-left: 3px solid #d92b44;
+	box-shadow: inset 0 -1px 0 rgba(217, 43, 68, 0.55);
+}
+
+/* ---- D2. 角色行：深曜石靛子窗 ---- */
+.projectfu#combat-hud .faction-list .combat-row,
+.projectfu#combat-hud.modern .faction-list .combat-row,
+.projectfu#combat-hud.mother .faction-list .combat-row,
+.projectfu#combat-hud.pixel .faction-list .combat-row,
+.projectfu#combat-hud > :not(.pixel, .mother, .modern) .faction-list .combat-row {
+	background: rgba(26, 25, 52, 0.78) !important;
+	border: 1px solid rgba(168, 165, 208, 0.45) !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #07061a,
+		inset 0 0 0 1px rgba(128, 112, 175, 0.22) !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu#combat-hud .faction-list .combat-row .combat-effects,
+.projectfu#combat-hud.modern .faction-list .combat-row .combat-effects,
+.projectfu#combat-hud.mother .faction-list .combat-row .combat-effects {
+	background: rgba(22, 21, 44, 0.78) !important;
+	border: 1px solid rgba(168, 165, 208, 0.35) !important;
+	border-radius: 0 !important;
+	box-shadow: 0 0 0 1px #07061a !important;
+}
+
+.projectfu#combat-hud .faction-list .combat-row .combat-effects img,
+.projectfu#combat-hud .faction-list .combat-row img {
+	border-radius: 0 !important;
+}
+
+/* 危机 / KO 状态 */
+.projectfu#combat-hud .faction-list .combat-row.crisis .combat-info .combat-name,
+.projectfu#combat-hud .faction-list .combat-row.crisis .combat-name {
+	color: var(--ffx-crisis-2);
+}
+
+.projectfu#combat-hud .faction-list .combat-row.ko .combat-info .combat-name {
+	color: var(--ffx-ink-disabled);
+	text-decoration: line-through rgba(255, 133, 150, 0.7);
+}
+
+.projectfu#combat-hud .faction-list .combat-row.ko {
+	filter: grayscale(0.55);
+	opacity: 0.82;
+}
+
+/* ---- D3. 当前行动者：FF10 暖金牌呼吸框 ---- */
+@-webkit-keyframes ffx-gold-breathe {
+	0% {
+		box-shadow:
+			0 0 0 1px #0b0a24,
+			inset 0 0 0 1px #1a1530,
+			0 0 5px rgba(245, 205, 23, 0.45),
+			inset 0 0 0 1px rgba(245, 205, 23, 0.55);
+	}
+
+	50% {
+		box-shadow:
+			0 0 0 1px #0b0a24,
+			inset 0 0 0 1px #1a1530,
+			0 0 12px rgba(245, 205, 23, 0.8),
+			inset 0 0 0 1px rgba(245, 205, 23, 0.95);
+	}
+
+	100% {
+		box-shadow:
+			0 0 0 1px #0b0a24,
+			inset 0 0 0 1px #1a1530,
+			0 0 5px rgba(245, 205, 23, 0.45),
+			inset 0 0 0 1px rgba(245, 205, 23, 0.55);
+	}
+}
+
+@keyframes ffx-gold-breathe {
+	0% {
+		box-shadow:
+			0 0 0 1px #0b0a24,
+			inset 0 0 0 1px #1a1530,
+			0 0 5px rgba(245, 205, 23, 0.45),
+			inset 0 0 0 1px rgba(245, 205, 23, 0.55);
+	}
+
+	50% {
+		box-shadow:
+			0 0 0 1px #0b0a24,
+			inset 0 0 0 1px #1a1530,
+			0 0 12px rgba(245, 205, 23, 0.8),
+			inset 0 0 0 1px rgba(245, 205, 23, 0.95);
+	}
+
+	100% {
+		box-shadow:
+			0 0 0 1px #0b0a24,
+			inset 0 0 0 1px #1a1530,
+			0 0 5px rgba(245, 205, 23, 0.45),
+			inset 0 0 0 1px rgba(245, 205, 23, 0.55);
+	}
+}
+
+.projectfu#combat-hud .faction-list .combat-row.started-turn,
+.projectfu#combat-hud.modern .faction-list .combat-row.started-turn,
+.projectfu#combat-hud.mother .faction-list .combat-row.started-turn,
+.projectfu#combat-hud.pixel .faction-list .combat-row.started-turn {
+	border-color: #f5cd17 !important;
+	-webkit-animation: ffx-gold-breathe 2s infinite alternate ease-in-out;
+	animation: ffx-gold-breathe 2s infinite alternate ease-in-out;
+}
+
+/* ---- D4. HUD 窗口钮：靛紫百叶光带 ---- */
+.projectfu#combat-hud .window-button,
+.projectfu#combat-hud.mother .window-button,
+.projectfu#combat-hud.pixel .window-button,
+.projectfu#combat-hud > :not(.pixel, .mother, .modern) .window-button {
+	background-color: #4c4d85 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(239, 239, 247, 0.18) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	color: var(--ffx-ink) !important;
+	border: 1px solid var(--ffx-frame-mid) !important;
+	border-top-color: #a8a5d0 !important;
+	border-bottom-color: #8e83e3 !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24 !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.projectfu#combat-hud .window-button:hover,
+.projectfu#combat-hud.mother .window-button:hover,
+.projectfu#combat-hud.pixel .window-button:hover {
+	color: #f5cd17 !important;
+	background-color: #6462b4 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(244, 244, 255, 0.26) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #6462b4 0%, #7772cc 100%) !important;
+	border-color: #cac7e2 !important;
+	border-top-color: #efeff7 !important;
+	border-bottom-color: #cac7e2 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24 !important;
+}
+
+.projectfu#combat-hud .window-button i,
+.projectfu#combat-hud .window-button a {
+	color: var(--ffx-ink);
+}
+
+.projectfu#combat-hud .window-button:hover i,
+.projectfu#combat-hud .window-button:hover a {
+	color: #f5cd17;
+}
+
+/* ---- D5. 资源条：8px 曜石槽（与模块 04 同语言） ---- */
+.projectfu#combat-hud .faction-list .bar-container .bar,
+.projectfu#combat-hud .faction-list.characters .combat-row .combat-bars .bar-container .bar,
+.projectfu#combat-hud.modern .faction-list .combat-row .combat-bars .bar-container .bar,
+.projectfu#combat-hud.mother .faction-list .combat-row .combat-bars .bar-container .bar {
+	border-radius: 0 !important;
+	border: 1px solid #6f6a9e !important;
+	background: #080812 !important;
+	box-shadow:
+		0 2px 0 #050510,
+		inset 0 1px 0 rgba(0, 0, 0, 0.85) !important;
+}
+
+.projectfu#combat-hud .faction-list .bar-container .bar-progress,
+.projectfu#combat-hud .faction-list.characters .combat-row .combat-bars .bar-container .bar-progress,
+.projectfu#combat-hud.modern .faction-list .combat-row .combat-bars .bar-container .bar-progress,
+.projectfu#combat-hud.mother .faction-list .combat-row .combat-bars .bar-container .bar-progress {
+	border-radius: 0 !important;
+}
+
+.projectfu#combat-hud.modern .faction-list .combat-row .combat-bars .bar-container .bar-label {
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* ---- D6. Mother 皮肤：数字盒与悬停位移 ---- */
+.projectfu#combat-hud.mother .faction-list .digit-box {
+	background: rgba(26, 25, 52, 0.82);
+	border: 1px solid rgba(168, 165, 208, 0.45);
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #07061a,
+		0 2px 0 #0b0a24;
+	color: var(--ffx-ink);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu#combat-hud.mother .faction-list .digit-box.crisis {
+	color: var(--ffx-crisis-2);
+	border-color: #ff8596;
+}
+
+/* ==========================================================================
+   E. COMBAT TRACKER (sidebar)
+   ========================================================================== */
+
+.projectfu .combat-tracker {
+	--color-disposition-friendly: #2ec484;
+	--color-disposition-hostile: #d92b44;
+	--color-disposition-neutral: #e8a520;
+}
+
+.projectfu .combat-tracker .combatant,
+.projectfu .combat-tracker .combatant.friendly,
+.projectfu .combat-tracker .friendly {
+	background: linear-gradient(90deg, rgba(46, 196, 132, 0.2) 0%, rgba(26, 25, 52, 0.82) 55%, rgba(22, 21, 44, 0.88) 100%) !important;
+	border-left: 3px solid #2ec484 !important;
+	border-radius: 0 !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: 0 0 0 1px #07061a;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .combat-tracker .combatant.hostile,
+.projectfu .combat-tracker .hostile {
+	background: linear-gradient(90deg, rgba(217, 43, 68, 0.2) 0%, rgba(26, 25, 52, 0.82) 55%, rgba(22, 21, 44, 0.88) 100%) !important;
+	border-left: 3px solid #d92b44 !important;
+	border-radius: 0 !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: 0 0 0 1px #07061a;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .combat-tracker .combatant.neutral,
+.projectfu .combat-tracker .neutral {
+	background: linear-gradient(90deg, rgba(232, 165, 32, 0.2) 0%, rgba(26, 25, 52, 0.82) 55%, rgba(22, 21, 44, 0.88) 100%) !important;
+	border-left: 3px solid #e8a520 !important;
+	border-radius: 0 !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: 0 0 0 1px #07061a;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .combat-tracker .combatant .name,
+.projectfu .combat-tracker .combatant .token-name {
+	color: var(--ffx-ink);
+	font-family: var(--ffx-font-ui);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .combat-tracker .combatant .token-initiative,
+.projectfu .combat-tracker .token-initiative {
+	color: var(--ffx-ink-2);
+	font-family: var(--ffx-font-num);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .combat-tracker .faction {
+	color: var(--ffx-ink-2);
+	font-family: var(--ffx-font-ui);
+	font-variant: small-caps;
+	letter-spacing: 0.06em;
+	background: transparent;
+	border: 0;
+	border-left: 2px solid var(--ffx-frame-mid);
+	border-radius: 0 !important;
+	padding-left: 6px;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .combat-tracker .current-turn {
+	color: var(--ffx-ink);
+	font-family: var(--ffx-font-num);
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* 当前行动行：暖金渐变 + 金呼吸 */
+.projectfu .combat-tracker .combatant.active {
+	border-left-color: #f5cd17 !important;
+	border-top-color: #f5cd17 !important;
+	border-bottom-color: #f5cd17 !important;
+	background: linear-gradient(90deg, rgba(245, 205, 23, 0.22) 0%, rgba(37, 36, 74, 0.94) 60%, rgba(22, 21, 44, 0.96) 100%) !important;
+}
+
+.projectfu .combat-tracker .started-turn {
+	border-color: #f5cd17 !important;
+	-webkit-animation: ffx-gold-breathe 2s infinite alternate ease-in-out;
+	animation: ffx-gold-breathe 2s infinite alternate ease-in-out;
+}
+
+/* 侧栏战斗跟踪器头部：黑曜石烟熏带 */
+.projectfu .combat-tracker-header {
+	background: linear-gradient(90deg, rgba(20, 20, 26, 0.94) 0%, rgba(56, 52, 96, 0.92) 64%, rgba(22, 22, 30, 0.95) 100%) !important;
+	border: 2px solid var(--ffx-frame-mid) !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px var(--ffx-frame-glow),
+		0 3px 0 var(--ffx-groove) !important;
+	color: var(--ffx-ink);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .combat-tracker-header .encounter-controls {
+	color: var(--ffx-ink-2);
+}
+
+.projectfu .combat-tracker-header .combat-control,
+.projectfu .combat-tracker-header .inline-control {
+	background-color: #4c4d85 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(239, 239, 247, 0.18) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	color: var(--ffx-ink) !important;
+	border: 1px solid var(--ffx-frame-mid) !important;
+	border-top-color: #a8a5d0 !important;
+	border-bottom-color: #8e83e3 !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24 !important;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .combat-tracker-header .combat-control:hover,
+.projectfu .combat-tracker-header .inline-control:hover {
+	border-color: #cac7e2 !important;
+	border-top-color: #efeff7 !important;
+	color: #f5cd17 !important;
+	background-color: #6462b4 !important;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(244, 244, 255, 0.26) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #6462b4 0%, #7772cc 100%) !important;
+}
+
+.projectfu .combat-tracker .combatant-control,
+.projectfu .combat-tracker .token-initiative {
+	color: var(--ffx-ink-2);
+}
+
+.projectfu .combat-tracker .combatant-control:hover,
+.projectfu .combat-tracker .token-initiative:hover {
+	color: #5ff4f3;
+}
+
+.projectfu .combat-tracker .combatant-control[disabled] {
+	opacity: 0.55;
+}
+
+/* ==========================================================================
+   F. META-CURRENCY TRACKER
+   ========================================================================== */
+
+.meta-currency-tracker {
+	background: linear-gradient(90deg, rgba(72, 73, 128, 0.90) 0%, rgba(78, 65, 116, 0.92) 100%);
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+	border: 2px solid var(--ffx-frame-mid);
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px var(--ffx-frame-glow),
+		inset 0 0 14px rgba(128, 112, 175, 0.28),
+		0 3px 0 var(--ffx-groove);
+	color: var(--ffx-ink);
+	text-shadow: var(--ffx-text-outline);
+	font-family: var(--ffx-font-ui);
+}
+
+.meta-currency-tracker .title-fieldset,
+.meta-currency-tracker > .resource-content {
+	background: rgba(26, 25, 52, 0.78);
+	border: 1px solid rgba(168, 165, 208, 0.4);
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #07061a,
+		0 2px 0 #0b0a24;
+	color: var(--ffx-ink);
+}
+
+.meta-currency-tracker .title-fieldset legend,
+.meta-currency-tracker .resource-label-sm {
+	background: linear-gradient(90deg, rgba(20, 20, 26, 0.94), rgba(56, 52, 96, 0.92));
+	border: 1px solid var(--ffx-frame-mid);
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px var(--ffx-frame-glow);
+	color: #f5cd17;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.meta-currency-tracker .title-fieldset legend label {
+	color: #f5cd17;
+}
+
+.meta-currency-tracker .characters .title span {
+	color: var(--ffx-ink-3);
+	font-family: var(--ffx-font-ui);
+	font-variant: small-caps;
+	letter-spacing: 0.05em;
+}
+
+.meta-currency-tracker .characters .d-contents span {
+	color: var(--ffx-ink-2);
+}
+
+.meta-currency-tracker input,
+.meta-currency-tracker input[type="number"] {
+	background: var(--ffx-well-deep);
+	border: 1px solid var(--ffx-frame-mid);
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #07061a,
+		inset 0 1px 0 rgba(0, 0, 0, 0.8);
+	color: var(--ffx-ink);
+	font-family: var(--ffx-font-num);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.meta-currency-tracker button,
+.meta-currency-tracker .action-button button,
+.meta-currency-tracker a {
+	background-color: #4c4d85;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(239, 239, 247, 0.18) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #4c4d85 0%, #55476c 100%);
+	color: var(--ffx-ink);
+	border: 1px solid var(--ffx-frame-mid);
+	border-top-color: #a8a5d0;
+	border-bottom-color: #8e83e3;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24;
+	text-shadow: var(--ffx-text-outline);
+}
+
+.meta-currency-tracker button:hover,
+.meta-currency-tracker .action-button button:hover,
+.meta-currency-tracker a:hover {
+	color: #f5cd17;
+	background-color: #6462b4;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(244, 244, 255, 0.26) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #6462b4 0%, #7772cc 100%);
+	border-color: #cac7e2;
+	border-top-color: #efeff7;
+	border-bottom-color: #cac7e2;
+}
+
+.meta-currency-tracker .action-button {
+	min-width: 32px;
+	min-height: 32px;
+}
+
+/* ==========================================================================
+   G. SYSTEM CONTROLS (#players .system-controls)
+   ========================================================================== */
+
+#players .system-controls {
+	background: linear-gradient(90deg, rgba(72, 73, 128, 0.90) 0%, rgba(78, 65, 116, 0.92) 100%);
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+	border: 2px solid var(--ffx-frame-mid);
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px var(--ffx-frame-glow),
+		inset 0 0 14px rgba(128, 112, 175, 0.28),
+		0 3px 0 var(--ffx-groove);
+	color: var(--ffx-ink);
+	padding: 4px;
+	text-shadow: var(--ffx-text-outline);
+}
+
+#players .system-controls .control,
+#players .system-controls button {
+	background-color: #4c4d85;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(239, 239, 247, 0.18) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #4c4d85 0%, #55476c 100%);
+	color: var(--ffx-ink);
+	border: 1px solid var(--ffx-frame-mid);
+	border-top-color: #a8a5d0;
+	border-bottom-color: #8e83e3;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 #0b0a24;
+	text-shadow: var(--ffx-text-outline);
+}
+
+#players .system-controls .control:hover,
+#players .system-controls button:hover {
+	color: #f5cd17;
+	background-color: #6462b4;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(244, 244, 255, 0.26) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #6462b4 0%, #7772cc 100%);
+	border-color: #cac7e2;
+	border-top-color: #efeff7;
+	border-bottom-color: #cac7e2;
+}
+
+#players .system-controls .control[aria-pressed="true"],
+#players .system-controls button[aria-pressed="true"] {
+	background-color: #6462b4;
+	background-image:
+		repeating-linear-gradient(45deg, rgba(244, 244, 255, 0.26) 0 1px, transparent 1px 9px),
+		linear-gradient(90deg, #6462b4 0%, #7772cc 100%);
+	border-color: #cac7e2;
+	border-top-color: #efeff7;
+	border-bottom-color: #cac7e2;
+	color: #f5cd17;
+}
+
+/* ==========================================================================
+   H. REDUCED MOTION
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+	.projectfu#combat-hud .faction-list .combat-row.started-turn,
+	.projectfu .combat-tracker .started-turn {
+		-webkit-animation: none !important;
+		animation: none !important;
+	}
+
+	.chat-message button,
+	.chat-message .fu-tag.button,
+	.chat-message .button-style,
+	.meta-currency-tracker button,
+	#players .system-controls button {
+		-webkit-transition: none !important;
+		transition: none !important;
+	}
+
+	.chat-message button:active,
+	.chat-message .button-style:active {
+		-webkit-transform: none !important;
+		transform: none !important;
+	}
+}

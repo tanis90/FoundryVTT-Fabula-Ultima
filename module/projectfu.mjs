@@ -122,6 +122,7 @@ import { PixelArtDetection } from './helpers/pixel-art-detection.mjs';
 import { refreshCompendiumData } from './helpers/compendium-refresh.mjs';
 import { FUTokenConfig } from './sheets/token-config.mjs';
 import { FUPrototypeTokenConfig } from './sheets/prototypetoken-config.mjs';
+import { registerHostAdapters } from './host-adapters/wizard.mjs';
 
 globalThis.projectfu = {
 	ClassFeatureDataModel,
@@ -490,6 +491,14 @@ Hooks.once('init', () => {
 
 	// Preload Handlebars templates.
 	preloadHandlebarsTemplates();
+
+	// Register host (Arcane Family) wizard / card adapter extensions when the host bus is present.
+	// Native Foundry has no `__MT_HOST_EXTENSIONS__`: registerHostAdapters() is then a silent no-op.
+	try {
+		Promise.resolve(registerHostAdapters()).catch((err) => console.warn('[projectfu] host adapter registration failed', err));
+	} catch (err) {
+		console.warn('[projectfu] host adapter registration failed', err);
+	}
 });
 
 const pseudoDocuments = [PseudoItem, PseudoActiveEffect];

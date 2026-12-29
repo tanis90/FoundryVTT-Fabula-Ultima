@@ -58,130 +58,130 @@
 @import 'css/chat/chat-slotted-technospheres.css';
 @import 'css/chat/chat-optional-features.css';
 
-@import 'css/resonance/index.css';
+@import 'css/spira-slate/index.css';
 
 :root {
-	/* Controls — Resonance Teal Static Baseline */
-	--pfu-color-control-content: #f2f9fcff;
-	--pfu-color-control-border: #4e8094ff;
-	--pfu-color-control-focus-content: #ffffffff;
-	--pfu-color-control-inactive-content: #8eaab6ff;
-	--pfu-color-control-fill-1: #1b2f3ae6;
-	--pfu-color-control-fill-2: #22374ae6;
+	/* Controls — Spira Slate & Pearl Static Baseline */
+	--pfu-color-control-content: #f4f4ffff;
+	--pfu-color-control-border: #b3b0cbff;
+	--pfu-color-control-focus-content: #f5cd17ff;
+	--pfu-color-control-inactive-content: #a8a6c8ff;
+	--pfu-color-control-fill-1: #4c4d85e6;
+	--pfu-color-control-fill-2: #55476ce6;
 	--pfu-color-control-fill: linear-gradient(180deg, var(--pfu-color-control-fill-1) 0%, var(--pfu-color-control-fill-2) 100%);
 
 	--pfu-color-control-highlight-content: #ffffffff;
-	--pfu-color-control-highlight-border: #a8e6f2ff;
-	--pfu-color-control-highlight-fill-1: #2b658aff;
-	--pfu-color-control-highlight-fill-2: #1c506dff;
+	--pfu-color-control-highlight-border: #f5cd17ff;
+	--pfu-color-control-highlight-fill-1: #6462b4ff;
+	--pfu-color-control-highlight-fill-2: #2a2b42ff;
 	--pfu-color-control-highlight-fill: linear-gradient(180deg, var(--pfu-color-control-highlight-fill-1) 0%, var(--pfu-color-control-highlight-fill-2) 100%);
 
 	--pfu-color-control-active-content: #ffffffff;
-	--pfu-color-control-active-border: #a8e6f2ff;
-	--pfu-color-control-active-fill-1: #2b658aff;
-	--pfu-color-control-active-fill-2: #1c506dff;
+	--pfu-color-control-active-border: #f5cd17ff;
+	--pfu-color-control-active-fill-1: #6462b4ff;
+	--pfu-color-control-active-fill-2: #2a2b42ff;
 	--pfu-color-control-active-fill: linear-gradient(180deg, var(--pfu-color-control-active-fill-1) 0%, var(--pfu-color-control-active-fill-2) 100%);
 
 	--pfu-control-shadow: none;
 
-	/* Applications — Resonance Teal Static Baseline */
-	--pfu-color-app-header-content: #f2f9fcff;
-	--pfu-color-app-header-focus-content: #ffffffff;
-	--pfu-color-app-header-fill-1: #1b2f3aff;
-	--pfu-color-app-header-fill-2: #14242dff;
+	/* Applications — Spira Slate & Pearl Static Baseline */
+	--pfu-color-app-header-content: #f4f4ffff;
+	--pfu-color-app-header-focus-content: #f5cd17ff;
+	--pfu-color-app-header-fill-1: #26253eff;
+	--pfu-color-app-header-fill-2: #14141cff;
 	--pfu-color-app-header-fill: linear-gradient(90deg, var(--pfu-color-app-header-fill-1) 0%, var(--pfu-color-app-header-fill-2) 100%);
-	--pfu-color-app-body-content: #f2f9fcff;
-	--pfu-color-app-body-content-secondary: #c4d8e0ff;
-	--pfu-color-app-body-primary-fill-1: #2b3849db;
-	--pfu-color-app-body-primary-fill-2: #19384ce0;
-	--pfu-color-app-body-primary-fill: linear-gradient(180deg, #2b3849db 0%, #22374adb 48%, #19384ce0 100%);
-	--pfu-color-app-border: #5c8fa3ff;
-	--pfu-color-app-name-section-content: #f2f9fcff;
+	--pfu-color-app-body-content: #f4f4ffff;
+	--pfu-color-app-body-content-secondary: #dcdaf0ff;
+	--pfu-color-app-body-primary-fill-1: #4c4d85e0;
+	--pfu-color-app-body-primary-fill-2: #55476ce6;
+	--pfu-color-app-body-primary-fill: linear-gradient(180deg, #4c4d85e0 0%, #4f4a79e3 48%, #55476ce6 100%);
+	--pfu-color-app-border: #b3b0cbff;
+	--pfu-color-app-name-section-content: #f4f4ffff;
 	--pfu-color-app-name-section-shadow: #00000000;
-	--pfu-color-app-name-section-fill-1: #1b2f3aff;
-	--pfu-color-app-name-section-fill-2: #14242dff;
+	--pfu-color-app-name-section-fill-1: #26253eff;
+	--pfu-color-app-name-section-fill-2: #14141cff;
 	--pfu-color-app-name-section-fill: linear-gradient(180deg, var(--pfu-color-app-name-section-fill-1) 0%, var(--pfu-color-app-name-section-fill-2) 100%);
-	--pfu-color-app-control-content: #f2f9fcff;
+	--pfu-color-app-control-content: #f4f4ffff;
 	--pfu-color-app-control-content-shadow: #00000000;
-	--pfu-color-app-control-border: #4e8094ff;
+	--pfu-color-app-control-border: #b3b0cbff;
 	--pfu-color-app-control-shadow: #00000000;
-	--pfu-color-app-control-fill-1: #1b2f3aff;
-	--pfu-color-app-control-fill-2: #22374aff;
+	--pfu-color-app-control-fill-1: #4c4d85ff;
+	--pfu-color-app-control-fill-2: #55476cff;
 	--pfu-color-app-control-fill: linear-gradient(180deg, var(--pfu-color-app-control-fill-1) 0%, var(--pfu-color-app-control-fill-2) 100%);
-	--pfu-color-app-control-focus-content: #ffffffff;
+	--pfu-color-app-control-focus-content: #f5cd17ff;
 	--pfu-color-app-control-highlight-content: #ffffffff;
-	--pfu-color-app-control-highlight-border: #a8e6f2ff;
+	--pfu-color-app-control-highlight-border: #f5cd17ff;
 	--pfu-color-app-control-highlight-shadow: #00000000;
-	--pfu-color-app-control-highlight-fill-1: #2b658aff;
-	--pfu-color-app-control-highlight-fill-2: #1c506dff;
+	--pfu-color-app-control-highlight-fill-1: #6462b4ff;
+	--pfu-color-app-control-highlight-fill-2: #2a2b42ff;
 	--pfu-color-app-control-highlight-fill: linear-gradient(180deg, var(--pfu-color-app-control-highlight-fill-1) 0%, var(--pfu-color-app-control-highlight-fill-2) 100%);
 	--pfu-color-app-control-active-content: #ffffffff;
-	--pfu-color-app-control-active-border: #a8e6f2ff;
+	--pfu-color-app-control-active-border: #f5cd17ff;
 	--pfu-color-app-control-active-shadow: #00000000;
-	--pfu-color-app-control-active-fill-1: #2b658aff;
-	--pfu-color-app-control-active-fill-2: #1c506dff;
+	--pfu-color-app-control-active-fill-1: #6462b4ff;
+	--pfu-color-app-control-active-fill-2: #2a2b42ff;
 	--pfu-color-app-control-active-fill: linear-gradient(180deg, var(--pfu-color-app-control-active-fill-1) 0%, var(--pfu-color-app-control-active-fill-2) 100%);
-	--pfu-color-app-item-content: #c4d8e0ff;
-	--pfu-color-app-item-header-content: #f2f9fcff;
-	--pfu-color-app-item-header-content-focus: #ffffffff;
-	--pfu-color-app-item-header-fill-1: #26757aff;
-	--pfu-color-app-item-header-fill-2: #1b595eff;
+	--pfu-color-app-item-content: #dcdaf0ff;
+	--pfu-color-app-item-header-content: #f4f4ffff;
+	--pfu-color-app-item-header-content-focus: #f5cd17ff;
+	--pfu-color-app-item-header-fill-1: #4d5079ff;
+	--pfu-color-app-item-header-fill-2: #362f5cff;
 	--pfu-color-app-item-header-fill: linear-gradient(to bottom, var(--pfu-color-app-item-header-fill-1), var(--pfu-color-app-item-header-fill-2));
 	--pfu-color-app-item-header-shadow: #00000000;
-	--pfu-color-app-item-highlight-border: #a8e6f2ff;
-	--pfu-color-app-item-highlight-fill-1: #2b658aff;
-	--pfu-color-app-item-highlight-fill-2: #1c506dff;
+	--pfu-color-app-item-highlight-border: #f5cd17ff;
+	--pfu-color-app-item-highlight-fill-1: #6462b4ff;
+	--pfu-color-app-item-highlight-fill-2: #2a2b42ff;
 	--pfu-color-app-item-highlight-fill: linear-gradient(90deg, var(--pfu-color-app-item-highlight-fill-1), var(--pfu-color-app-item-highlight-fill-2));
-	--pfu-color-app-clock-border: #a8e6f2ff;
-	--pfu-color-app-clock-fill-1: #26757aff;
-	--pfu-color-app-clock-fill-2: #2b658aff;
+	--pfu-color-app-clock-border: #f5cd17ff;
+	--pfu-color-app-clock-fill-1: #6462b4ff;
+	--pfu-color-app-clock-fill-2: #4c4d85ff;
 	--pfu-color-app-clock-fill: linear-gradient(180deg, var(--pfu-color-app-clock-fill-1) 0%, var(--pfu-color-app-clock-fill-2) 100%);
-	--pfu-color-app-clock-bg-1: #0e1b22ff;
-	--pfu-color-app-clock-bg-2: #14242dff;
+	--pfu-color-app-clock-bg-1: #16152cff;
+	--pfu-color-app-clock-bg-2: #14141cff;
 	--pfu-color-app-clock-bg: linear-gradient(180deg, var(--pfu-color-app-clock-bg-1) 0%, var(--pfu-color-app-clock-bg-2) 100%);
-	--pfu-color-app-image-fill-1: #0e1b22ff;
-	--pfu-color-app-image-fill-2: #14242dff;
+	--pfu-color-app-image-fill-1: #16152cff;
+	--pfu-color-app-image-fill-2: #14141cff;
 	--pfu-color-app-image-fill: linear-gradient(180deg, var(--pfu-color-app-image-fill-1), var(--pfu-color-app-image-fill-2));
-	--pfu-color-app-section-content-primary: #f2f9fcff;
-	--pfu-color-app-section-content-secondary: #c4d8e0ff;
-	--pfu-color-app-section-content-tertiary: #8eaab6ff;
-	--pfu-color-app-section-divider: #467385ff;
-	--pfu-color-app-section-border: #467385ff;
-	--pfu-color-app-section-primary-fill-1: #1b2f3ae6;
-	--pfu-color-app-section-primary-fill-2: #14242deb;
+	--pfu-color-app-section-content-primary: #f4f4ffff;
+	--pfu-color-app-section-content-secondary: #dcdaf0ff;
+	--pfu-color-app-section-content-tertiary: #a8a6c8ff;
+	--pfu-color-app-section-divider: #8070afff;
+	--pfu-color-app-section-border: #8070afff;
+	--pfu-color-app-section-primary-fill-1: #4c4d85e6;
+	--pfu-color-app-section-primary-fill-2: #55476ceb;
 	--pfu-color-app-section-primary-fill: linear-gradient(180deg, var(--pfu-color-app-section-primary-fill-1) 0%, var(--pfu-color-app-section-primary-fill-2) 100%);
 	--pfu-color-app-section-secondary-fill: linear-gradient(180deg, var(--pfu-color-app-section-primary-fill-1) 0%, var(--pfu-color-app-section-primary-fill-2) 100%);
-	--pfu-color-app-detail-section-content-primary: #f2f9fcff;
-	--pfu-color-app-detail-section-content-secondary: #c4d8e0ff;
-	--pfu-color-app-detail-section-content-tertiary: #8eaab6ff;
+	--pfu-color-app-detail-section-content-primary: #f4f4ffff;
+	--pfu-color-app-detail-section-content-secondary: #dcdaf0ff;
+	--pfu-color-app-detail-section-content-tertiary: #a8a6c8ff;
 	--pfu-color-app-detail-section-shadow: #00000000;
-	--pfu-color-app-detail-section-primary-fill-1: #1b2f3ae6;
-	--pfu-color-app-detail-section-primary-fill-2: #14242deb;
+	--pfu-color-app-detail-section-primary-fill-1: #4c4d85e6;
+	--pfu-color-app-detail-section-primary-fill-2: #55476ceb;
 	--pfu-color-app-detail-section-primary-fill-to-bottom: linear-gradient(to bottom, var(--pfu-color-app-detail-section-primary-fill-1), var(--pfu-color-app-detail-section-primary-fill-2));
 	--pfu-color-app-detail-section-primary-fill-to-right: linear-gradient(to bottom, var(--pfu-color-app-detail-section-primary-fill-1), var(--pfu-color-app-detail-section-primary-fill-2));
 
-	--pfu-color-app-scrollbar: #5c9eb5ff;
+	--pfu-color-app-scrollbar: #b3b0cbff;
 	--pfu-color-app-scrollbar-track: #00000000;
 
-	--pfu-color-hud-background-fill-1: #22374aff;
-	--pfu-color-hud-background-fill-2: #19384cff;
+	--pfu-color-hud-background-fill-1: #4c4d85ff;
+	--pfu-color-hud-background-fill-2: #252444ff;
 	--pfu-color-hud-background-fill: linear-gradient(180deg, var(--pfu-color-hud-background-fill-1) 0%, var(--pfu-color-hud-background-fill-2) 100%);
 
 	/* Misc */
 	--pfu-color-misc-shadow-primary: #00000000;
-	--pfu-color-misc-shadow-highlight: #6edaf8ff;
-	--pfu-color-misc-border-highlight: #a8e6f2ff;
+	--pfu-color-misc-shadow-highlight: #8e83e3ff;
+	--pfu-color-misc-border-highlight: #f5cd17ff;
 
 	/*
 	 	SPACING & SIZING
 	*/
-	/* Default border radius — Resonance 0px rectilinear crystal geometry */
+	/* Default border radius — Spira Slate 0px sharp slab geometry */
 	--pfu-border-radius: 0px;
 	--pfu-border-radius-large: 0px;
 	--pfu-border-radius-medium: 0px;
 	--pfu-border-radius-small: 0px;
 	--pfu-border-width: 1px;
-	--pfu-backdrop-filter: blur(14px) saturate(1.22) brightness(0.74);
+	--pfu-backdrop-filter: blur(8px) saturate(1.35) brightness(0.92);
 	--pfu-ui-accent-width: 500px;
 	--pfu-ui-accent-height: 500px;
 	--pfu-ui-accent-position-top: -24px;

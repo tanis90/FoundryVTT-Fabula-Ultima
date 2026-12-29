@@ -6,7 +6,7 @@
 	<div class="resource-content flex-center">
 		<input class="resource-inputs" id="def-input" name="system.derived.def.value"
 			   value="{{ system.derived.def.value }}" data-dtype="Number"
-			   data-tooltip="{{localize 'FU.Defense'}}<br>Current: {{ system.derived.def.value }}<br>Bonus: {{ system.derived.def.bonus }}"
+			   data-tooltip="{{localize 'FU.Defense'}}<br>{{localize 'FU.Current'}}: {{ system.derived.def.value }}<br>{{localize 'FU.Bonus'}}: {{ system.derived.def.bonus }}"
 			   aria-describedby="tooltip" disabled />
 	</div>
 </div>
@@ -18,9 +18,9 @@
 	<div class="resource-content flex-center">
 		<input class="resource-inputs" id="mdef-input" name="system.derived.mdef.value"
 			   value="{{ system.derived.mdef.value }}" data-dtype="Number"
-			   data-tooltip="{{localize 'FU.MagicDefense'}}<br>Current: {{
+			   data-tooltip="{{localize 'FU.MagicDefense'}}<br>{{localize 'FU.Current'}}: {{
 			   system.derived.mdef.value
-			   }}<br>Bonus: {{ system.derived.mdef.bonus }}" aria-describedby="tooltip" disabled />
+			   }}<br>{{localize 'FU.Bonus'}}: {{ system.derived.mdef.bonus }}" aria-describedby="tooltip" disabled />
 	</div>
 </div>
 
@@ -31,8 +31,8 @@
 	<div class="resource-content flex-center">
 		<input class="resource-inputs" id="init-input" name="system.derived.init.value"
 			   value="{{ system.derived.init.value }}" data-dtype="Number"
-			   data-tooltip="{{localize 'FU.Initiative'}}<br>Current: {{
+			   data-tooltip="{{localize 'FU.Initiative'}}<br>{{localize 'FU.Current'}}: {{
 			   system.derived.init.value
-			   }}<br>Bonus: {{ system.derived.init.bonus }}" aria-describedby="tooltip" disabled />
+			   }}<br>{{localize 'FU.Bonus'}}: {{ system.derived.init.bonus }}" aria-describedby="tooltip" disabled />
 	</div>
 </div>

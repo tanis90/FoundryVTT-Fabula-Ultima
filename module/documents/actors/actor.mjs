@@ -144,8 +144,41 @@ export class FUActor extends foundry.documents.Actor {
 			await fromUuid('Compendium.projectfu.consumables.Item.00ElementalShard'),
 			await fromUuid('Compendium.projectfu.consumables.Item.0000000MagicTent'),
 		].filter(Boolean);
+
+		// Prevent duplicates when the character was already seeded (e.g. by a
+		// creation wizard that pre-populated the standard issue items).
+		// Match by FUID first, then by document id, then by name + type.
+		const existingItems = Array.from(this.items ?? []);
+		const existingFuids = new Set();
+		const existingIds = new Set();
+		const existingNameTypes = new Set();
+		for (const item of existingItems) {
+			const fuid = item?.system?.fuid;
+			if (fuid) existingFuids.add(fuid);
+			const id = item?.id ?? item?._id;
+			if (id) existingIds.add(id);
+			if (item?.name && item?.type) existingNameTypes.add(`${item.type}::${item.name}`);
+		}
+
+		const toAdd = standardIssueItems.filter((item) => {
+			const fuid = item?.system?.fuid;
+			if (fuid && existingFuids.has(fuid)) return false;
+			const id = item?.id ?? item?._id;
+			if (id && existingIds.has(id)) return false;
+			if (item?.name && item?.type && existingNameTypes.has(`${item.type}::${item.name}`)) return false;
+			// Also guard against duplicates within the standard issue list itself.
+			if (fuid) existingFuids.add(fuid);
+			if (id) existingIds.add(id);
+			if (item?.name && item?.type) existingNameTypes.add(`${item.type}::${item.name}`);
+			return true;
+		});
+
+		if (toAdd.length === 0) {
+			return;
+		}
+
 		this.updateSource({
-			items: [...this.items, ...standardIssueItems],
+			items: [...existingItems, ...toAdd],
 		});
 	}
 

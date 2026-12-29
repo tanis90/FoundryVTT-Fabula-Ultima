@@ -1,0 +1,408 @@
+/* ==========================================================================
+   Final Fantasy X — Spira Slate & Pearl Design System · Module 02
+   Slate-Glass Windows, Chiseled Typography & Universal Controls
+
+   Loaded last via spira-slate/index.css, so every declaration here outranks
+   legacy theme.css / theme-foundry.css / sheet.css / window.css.
+
+   Design language (FFX HD Remaster main menu — zero rounded corners):
+   1. Single backdrop-filter host on the window shell, cut to `none` while
+      dragging / resizing so the frame stays at 60fps.
+   2. Three-piece glowing frame — 1px dark ink rim, 2px pale lavender-silver
+      border, 1px inset violet glow — on a transparent shell.
+   3. Luminous slate-glass .window-content: multi-layer radial slab light +
+      horizontal 30° indigo→violet glass + vertical top/bottom shading. A
+      separate ::before paints the Yevon astrolabe linework at 8% opacity.
+      NEVER overflow:hidden or mask-image on .window-content.
+   4. Obsidian smoke titlebar with a violet rim hairline + 0px square
+      header controls.
+   5. Chiseled 1px dark-navy ink outline on all text (icon fonts excluded),
+      low specificity so later modules can cleanly override it with
+      `text-shadow: none !important` on pearl-silver numerals.
+   6. Deep obsidian form wells and louvred-crystal tab/button strips.
+   7. Global 5px brushed-silver scrollbar.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. SINGLE BACKDROP-ROOT SLATE-GLASS WINDOW
+   --------------------------------------------------------------------------
+   The shell is transparent so the blur has a clean layer to sample; the
+   three-piece frame is border + box-shadow, never a filled background.
+   ========================================================================== */
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) {
+	background: transparent !important;
+	border: 2px solid var(--ffx-frame-mid) !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 0 0 1px var(--ffx-frame-outer),
+		inset 0 0 0 1px var(--ffx-frame-glow),
+		0 14px 34px rgba(6, 5, 18, 0.58) !important;
+	-webkit-backdrop-filter: var(--ffx-bf) !important;
+	backdrop-filter: var(--ffx-bf) !important;
+}
+
+/* Drag / resize performance: drop the backdrop pass entirely, and lift the
+   content opacity so the glass read survives without the blur. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle):is(.dragging, .resizing, [data-dragging='true']),
+:is(html body .window-app.dragging, .application.dragging, .window-app.resizing, .application.resizing, .window-app[data-dragging='true'], .application[data-dragging='true']) {
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle):is(.dragging, .resizing, [data-dragging='true']) .window-content,
+:is(html body .window-app.dragging, .application.dragging, .window-app.resizing, .application.resizing, .window-app[data-dragging='true'], .application[data-dragging='true']) .window-content {
+	opacity: 0.97;
+}
+
+/* theme-foundry.css pastes an offset sticker onto .app.backgroundstyle::after;
+   the FFX slate frame carries no sticker, so clear both legacy variants. */
+.system-projectfu.apply-theme-foundry .app.backgroundstyle::after,
+.system-projectfu.apply-theme-foundry .app.backgroundstyle:not(.minimized)::after,
+.system-projectfu.apply-theme-foundry .application.backgroundstyle::after,
+.system-projectfu.apply-theme-foundry .application.backgroundstyle:not(.minimized)::after,
+.application.backgroundstyle::after,
+.app.backgroundstyle::after {
+	display: none !important;
+	content: none !important;
+	background: none !important;
+}
+
+/* ==========================================================================
+   2. LUMINOUS SLATE-GLASS WINDOW CONTENT
+   --------------------------------------------------------------------------
+   Four static layers, top to bottom:
+     1. top-left cool slate slab light       (112,121,155 @ 44%)
+     2. bottom-right violet corner light     (85,71,108 @ 42%)
+     3. horizontal 30° indigo→violet glass   (#4c4d85 → #55476c, 84/80/86%)
+     4. vertical top/bottom shade            (42,39,88 → 34,30,62)
+   All static — no animation, no backdrop-filter on the content (the shell is
+   the sole blur host), and never overflow:hidden / mask-image here. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content {
+	position: relative;
+	isolation: isolate;
+	border-radius: 0 !important;
+	background:
+		radial-gradient(125% 85% at 22% -10%, rgba(112, 121, 155, 0.44), rgba(112, 121, 155, 0) 62%),
+		radial-gradient(95% 75% at 98% 108%, rgba(85, 71, 108, 0.42), rgba(85, 71, 108, 0) 58%),
+		linear-gradient(90deg, rgba(76, 77, 133, 0.84) 0%, rgba(76, 77, 133, 0.80) 48%, rgba(85, 71, 108, 0.86) 100%),
+		linear-gradient(180deg, rgba(42, 39, 88, 0.42) 0%, rgba(42, 39, 88, 0) 40%, rgba(34, 30, 62, 0.48) 100%) !important;
+	background-blend-mode: normal !important;
+	color: var(--ffx-ink);
+}
+
+/* Yevon astrolabe linework in the top-right corner, on its own layer so the
+   hairlines stay crisp. Kept behind the content (z-index: 0) and out of the
+   hit-test path. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: 240px;
+	height: 240px;
+	background: var(--ffx-svg-astrolabe) right -24px top -24px / 240px 240px no-repeat;
+	opacity: 0.08;
+	pointer-events: none;
+	z-index: 0;
+}
+
+/* Nested .window-content gets a deeper dusk-indigo slab one step darker, with
+   no blur of its own. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content .window-content {
+	background: rgba(38, 37, 74, 0.78) !important;
+	background-image: none !important;
+	background-blend-mode: normal !important;
+	border-radius: 0 !important;
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}
+
+/* ==========================================================================
+   3. OBSIDIAN SMOKE TITLEBAR
+   --------------------------------------------------------------------------
+   Obsidian→violet→obsidian rail with a 1px violet rim hairline and a 2px
+   recessed groove beneath. Title in the display serif, ink #f4f4ff with the
+   chiseled outline; no star sigils or pseudo-element ornaments. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header {
+	min-height: 34px;
+	padding: 4px 10px;
+	background: linear-gradient(90deg, rgba(20, 20, 26, 0.94) 0%, rgba(56, 52, 96, 0.92) 64%, rgba(22, 22, 30, 0.95) 100%) !important;
+	border-bottom: 1px solid var(--ffx-rim) !important;
+	border-radius: 0 !important;
+	box-shadow:
+		inset 0 -1px 0 rgba(235, 232, 255, 0.25),
+		0 2px 0 var(--ffx-groove) !important;
+	color: var(--ffx-ink);
+}
+
+/* Minimised / collapsed windows keep the same rail geometry so the titlebar
+   never shrinks back to the legacy 2px 8px padding. */
+:is(html body .window-app.projectfu.minimized, .application.projectfu.minimized, .app.projectfu.backgroundstyle.minimized, .application.projectfu.backgroundstyle.minimized, .window-app.backgroundstyle.minimized) > .window-header {
+	min-height: 34px;
+	padding: 4px 10px;
+	border-radius: 0 !important;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .window-title {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	padding-left: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	font-family: var(--ffx-font-display);
+	font-size: 1rem;
+	font-weight: 400;
+	line-height: 1.2;
+	letter-spacing: 0.05em;
+	color: var(--ffx-ink);
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+/* No star sigil, corner mark or hairline pseudo-decorations on the titlebar. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .window-title::before,
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .window-title::after,
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header::before,
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header::after {
+	content: none !important;
+	display: none !important;
+	background: none !important;
+}
+
+/* Header controls: 0px obsidian square, 1px lavender hairline; hover/focus
+   fills with bright violet #6462b4 and a gold icon. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .header-control {
+	border: 1px solid var(--ffx-hair) !important;
+	border-radius: 0 !important;
+	background: #181822 !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: 0 0 0 1px var(--ffx-frame-outer), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+	text-shadow: none !important;
+	transition:
+		background-color 0.14s ease,
+		color 0.14s ease,
+		border-color 0.14s ease,
+		box-shadow 0.14s ease;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .header-control:is(:hover, :focus-visible) {
+	border-color: #f4f4ff !important;
+	background: #6462b4 !important;
+	color: var(--ffx-lv) !important;
+	box-shadow: 0 0 0 1px var(--ffx-frame-outer), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+	outline: none;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .header-control:active {
+	background: var(--ffx-violet-deep) !important;
+	color: var(--ffx-ink) !important;
+	transform: none !important;
+}
+
+/* Primary labeled header control (e.g. 升级): auto width, single-line flex row so icon and text never collide. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .header-control:is([data-action="mtOpenUpgrade"], .has-label, :has(.control-label)) {
+	width: auto !important;
+	min-width: max-content !important;
+	height: 24px !important;
+	padding: 0 8px !important;
+	display: inline-flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	gap: 4px !important;
+	white-space: nowrap !important;
+	line-height: 1 !important;
+	flex: 0 0 auto !important;
+}
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) > .window-header .header-control[data-action="mtOpenUpgrade"] > i {
+	margin: 0 !important;
+	flex: 0 0 auto !important;
+}
+
+/* ==========================================================================
+   4. CHISELED 1px DARK-INK TYPOGRAPHY
+   --------------------------------------------------------------------------
+   Every text node gets the 8-direction 1px #0b0b2a ink outline. Icon fonts
+   (FA / RA / FooIcons / Material Symbols) are excluded wholesale.
+
+   Deliberately LOW specificity (a single class + :not(...)), so later modules
+   (03/04/05) can override the pearl-silver numerals with a plain
+   `text-shadow: none !important;` on selectors such as
+   `.resource-value-wrapper *`, `.charname-container .pronouns input`,
+   `.pc-level-container .level-field:nth-child(2) input`,
+   `.fu-check__difficulty`, `.detail-desc label.total`. */
+.projectfu :not(i, .fa, .fas, .far, .fab, .fal, .fad, .fak, .fa-solid, .fa-regular, .fa-brands, .ra, .fui, .fua, .fun, .fusl, .fuk, .fue, .fu-icon, .mats-o, .mats-r, .mats-s, .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp) {
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+/* Fallback for themed windows that are not mounted under .projectfu yet. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) :not(i, .fa, .fas, .far, .fab, .fal, .fad, .fak, .fa-solid, .fa-regular, .fa-brands, .ra, .fui, .fua, .fun, .fusl, .fuk, .fue, .fu-icon, .mats-o, .mats-r, .mats-s, .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp) {
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+/* Rollable text: gold highlight with the same chiselled outline, no glow. */
+.projectfu .rollable:hover,
+.projectfu .rollable:focus {
+	color: var(--ffx-lv) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	cursor: pointer;
+}
+
+/* Chinese text never receives a faux italic. */
+.projectfu :is(blockquote, .summary, .is-crisis, em) {
+	font-style: normal !important;
+}
+
+/* Quote blocks: 2px gold rule, no legacy grey border. */
+.projectfu blockquote {
+	border-left: 2px solid var(--ffx-gold) !important;
+	padding-left: 0.7rem;
+	margin-left: 0;
+	color: var(--ffx-ink-2);
+}
+
+/* Body leading: generous 1.68 for long CJK paragraphs. */
+.projectfu :is(p, li, blockquote, .description-effect, .detail-desc, .chat-desc p, .chat-desc .summary, .sheet-body p, .sheet-body li) {
+	line-height: 1.68;
+}
+
+/* Numerals: tabular lining figures so stat columns never jitter. */
+.projectfu :is(input[type='number'], .charname input, .pronouns input),
+.projectfu .resource-content :is(.resource-label-sm, .resource-label-m, .resource-label-l, .resource-label-t, .resource-label-xl, .resource-text-sm, .resource-text-m) {
+	font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ==========================================================================
+   5. DEEP OBSIDIAN RECESSED FORM WELLS
+   --------------------------------------------------------------------------
+   0px #16152c wells with 1px lavender top/bottom rules and a barely-there
+   left/right line; focus snaps to a bright violet-white frame plus a thin
+   gold inner hint. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content :is(input[type='text'], input[type='number'], input[type='search'], select, textarea) {
+	background: var(--ffx-well-deep) !important;
+	background-image: none !important;
+	border: 1px solid rgba(168, 165, 208, 0.28) !important;
+	border-top-color: var(--ffx-hair) !important;
+	border-bottom-color: var(--ffx-hair) !important;
+	border-radius: 0 !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.45) !important;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content :is(input[type='text'], input[type='number'], input[type='search'], select, textarea):focus {
+	border-color: #dcdaf8 !important;
+	box-shadow:
+		0 0 0 1px #dcdaf8,
+		inset 0 0 0 1px var(--ffx-gold) !important;
+	outline: none !important;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content :is(input, select, textarea)::placeholder {
+	color: var(--ffx-ink-3);
+	opacity: 0.8;
+}
+
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content select option {
+	background-color: var(--ffx-well-dark);
+	color: var(--ffx-ink);
+}
+
+/* Native controls inherit the window typography. */
+:is(html body .window-app.projectfu, .application.projectfu, .app.projectfu.backgroundstyle, .application.projectfu.backgroundstyle, .window-app.backgroundstyle) .window-content :is(input, select, textarea, button) {
+	font-family: inherit;
+}
+
+/* ==========================================================================
+   6. LOUVRED-CRYSTAL TABS, BUTTONS & COMMAND STRIPS
+   --------------------------------------------------------------------------
+   No thick white side borders: the default strip is a top 1px lavender
+   hairline, a bottom 1px saturated violet rim, and a 2px recessed groove. The
+   left-hand diagonal light band (45°, dark→light→dark at 34/50/66%) is the
+   FFX louvre refraction streak, layered over the 90deg indigo→violet glass.
+   Hover/active brightens to #6462b4 → #7772cc with top/bottom #f4f4ff
+   rules and gold #f5cd17 text.
+
+   IMPORTANT: never set padding-left on .action-container .action-style.button-style
+   — module 03 needs that left slot for the gold-tailed silver wedge cursor. */
+.projectfu :is(.sheet nav.sheet-tabs .item, .sheet-tabs.tabs a, .sheet-tabs.tabs .tab-btn, .tab-style, .button-style, .label-style, .action-style) {
+	border-top: 1px solid var(--ffx-hair) !important;
+	border-right: 0 !important;
+	border-bottom: 1px solid var(--ffx-rim) !important;
+	border-left: 0 !important;
+	border-radius: 0 !important;
+	background:
+		linear-gradient(45deg, transparent 34%, rgba(226, 222, 255, 0.22) 50%, transparent 66%),
+		linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	background-blend-mode: normal !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	box-shadow: 0 2px 0 #0b0a24 !important;
+	-webkit-text-stroke: 0;
+	transition:
+		background 0.14s ease,
+		border-color 0.14s ease,
+		color 0.14s ease,
+		box-shadow 0.14s ease;
+}
+
+.projectfu :is(.sheet nav.sheet-tabs .item, .sheet-tabs.tabs a, .sheet-tabs.tabs .tab-btn, .tab-style, .button-style, .label-style, .action-style):is(:not(:active):is(:hover, :focus-visible), .active, [aria-selected='true'], [aria-pressed='true']),
+.projectfu .sheet nav.sheet-tabs .item:is(.button-style, .active) {
+	border-top-color: #f4f4ff !important;
+	border-bottom-color: #f4f4ff !important;
+	background:
+		linear-gradient(45deg, transparent 34%, rgba(226, 222, 255, 0.30) 50%, transparent 66%),
+		linear-gradient(90deg, #6462b4 0%, #7772cc 100%) !important;
+	background-blend-mode: normal !important;
+	color: var(--ffx-lv) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	box-shadow: 0 2px 0 #0b0a24 !important;
+}
+
+/* Neutralise legacy translate / margin offsets on active cells so the block
+   grid stays pixel-aligned. */
+.projectfu :is(.button-style, .action-style, .tab-style, .label-style):is(:active, .active) {
+	transform: none !important;
+	margin-left: 0 !important;
+	margin-right: 0 !important;
+}
+
+/* Icons inside buttons inherit the button colour; icon glyphs keep their own
+   font-family and never take the text outline. */
+.projectfu :is(.button-style, .action-style, .tab-style):is(i, a, button) {
+	border-radius: 0 !important;
+	text-shadow: none !important;
+}
+
+/* ==========================================================================
+   7. GLOBAL 5px BRUSHED-SILVER SCROLLBAR
+   --------------------------------------------------------------------------
+   Near-black indigo track #10101e, lavender-silver thumb #8e89be, hover
+   #dcdaf2, 0px corners. */
+.projectfu,
+.projectfu * {
+	scrollbar-width: thin;
+	scrollbar-color: #8e89be #10101e;
+}
+
+.projectfu ::-webkit-scrollbar {
+	width: 5px;
+	height: 5px;
+}
+
+.projectfu ::-webkit-scrollbar-track {
+	background: #10101e;
+}
+
+.projectfu ::-webkit-scrollbar-thumb {
+	background: #8e89be;
+	border-radius: 0;
+}
+
+.projectfu ::-webkit-scrollbar-thumb:hover {
+	background: #dcdaf2;
+}
+
+.projectfu ::-webkit-scrollbar-corner {
+	background: #10101e;
+}

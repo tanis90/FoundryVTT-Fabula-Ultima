@@ -49,6 +49,34 @@ import { StringUtils } from '../helpers/string-utils.mjs';
 const affinityKey = 'affinity';
 
 /**
+ * Host (Arcane Family play shell) integration helpers.
+ * When the host exposes a ProjectFU wizard, the single entry point for leveling
+ * up / creating is the host wizard, so we hide the native `advancements` tab and
+ * route the native entry points into `__MT_MYCARD__.openUpgrade(actorId)`.
+ * Without the host, every check below short-circuits and behaviour is untouched.
+ */
+const HOST_WIZARD_SYSTEM = 'projectfu';
+
+function hostWizardAvailable() {
+	return !!globalThis.__MT_HOST_EXTENSIONS__?.getWizard?.(HOST_WIZARD_SYSTEM);
+}
+
+function hostOpenUpgrade(actorId) {
+	return typeof globalThis.__MT_MYCARD__?.openUpgrade === 'function' && !!actorId;
+}
+
+/**
+ * The host shim calls `visible(sheet)` (len>0) while Foundry core calls `visible.call(sheet)`.
+ * Declaring a single formal parameter makes both conventions resolve to the sheet instance.
+ *
+ * @param {FUStandardActorSheet} sheet
+ * @returns {Boolean}
+ */
+function canOpenHostUpgrade(sheet) {
+	return sheet?.actor?.type === 'character' && !!sheet.isEditable && hostOpenUpgrade(sheet.actor.id);
+}
+
+/**
  * @type {RenderCheckHook}
  */
 const onDisplayAffinity = (data, check, actor, item, additionalFlags, targets) => {
@@ -108,6 +136,7 @@ export class FUStandardActorSheet extends FUActorSheet {
 			deleteBond: FUStandardActorSheet.DeleteBond,
 			rest: { buttons: [0, 2], handler: FUStandardActorSheet.handleRestClick },
 			levelUp: FUStandardActorSheet.levelUp,
+			mtOpenUpgrade: FUStandardActorSheet.mtOpenUpgrade,
 			advancements: FUStandardActorSheet.#handleAdvancements,
 
 			// Features
@@ -125,6 +154,17 @@ export class FUStandardActorSheet extends FUActorSheet {
 			clearTempEffects: FUStandardActorSheet.ClearTempEffects,
 		},
 		nonOwnerAllowedActions: ['editItem', 'editEffect'],
+		window: {
+			controls: [
+				{
+					action: 'mtOpenUpgrade',
+					icon: 'fa-solid fa-arrow-up-right-dots',
+					label: '升级',
+					primary: true,
+					visible: canOpenHostUpgrade,
+				},
+			],
+		},
 	};
 
 	// These will be filtered in _configureRenderOptions
@@ -266,6 +306,11 @@ export class FUStandardActorSheet extends FUActorSheet {
 				if (!getSystemSetting(SETTINGS.showAdvancementTracker)) {
 					delete tabs.advancements;
 				}
+				// Single-entry rule: when the host wizard is ready (or the native tracker is off),
+				// the native "levels" tab is redundant — level-up lives in the host wizard.
+				if (hostWizardAvailable()) {
+					delete tabs.advancements;
+				}
 				break;
 
 			case 'npc':
@@ -319,6 +364,9 @@ export class FUStandardActorSheet extends FUActorSheet {
 				delete parts.behavior;
 				delete parts.combat;
 				if (!getSystemSetting(SETTINGS.showAdvancementTracker)) {
+					delete parts.advancements;
+				}
+				if (hostWizardAvailable()) {
 					delete parts.advancements;
 				}
 				break;
@@ -1052,6 +1100,12 @@ export class FUStandardActorSheet extends FUActorSheet {
 	 * @returns {void}
 	 */
 	static levelUp(event, target) {
+		// Single-entry rule: when the host mycard handle exists, delegate to the wizard.
+		if (hostOpenUpgrade(this.actor?.id)) {
+			globalThis.__MT_MYCARD__.openUpgrade(this.actor.id);
+			return;
+		}
+
 		const {
 			level: { value: level },
 			resources: {
@@ -1071,6 +1125,21 @@ export class FUStandardActorSheet extends FUActorSheet {
 				'system.level.value': level + 1,
 			});
 		});
+	}
+
+	/**
+	 * Always-visible "升级" header control. Unlike the native `levelUp` action it does not
+	 * gate on EXP — the host wizard decides whether the character can level up.
+	 *
+	 * @this FUStandardActorSheet
+	 * @returns {Promise<void>}
+	 */
+	static async mtOpenUpgrade() {
+		const actorId = this.actor?.id;
+		if (!hostOpenUpgrade(actorId)) {
+			return;
+		}
+		await globalThis.__MT_MYCARD__.openUpgrade(actorId);
 	}
 
 	/**

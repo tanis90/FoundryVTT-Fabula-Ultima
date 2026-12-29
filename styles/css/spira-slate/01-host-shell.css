@@ -1,0 +1,1489 @@
+/* ==========================================================================
+   Final Fantasy X — Spira Slate & Pearl (Scheme A)
+   Module 01: Host Campaign Shell Skin · 宿主战役全屏壳层
+   --------------------------------------------------------------------------
+   视觉语汇：石板琉璃（中明度靛紫石板）+ 抛光珍珠银 + 黑曜石锚点 + 0px 直角。
+   壳层：右侧浮层抽屉 + 极右图标轨 / 右侧目录条目 / 左侧画布工具栏 /
+         左下「桌边」在线面板 / 顶部 CTB 先攻轨 / 通用浮窗底座 / 启动屏 / 桌面舞台暗底。
+   消费 spira-slate/_tokens.css 的 --ffx-* 与 --ffx-svg-* 变量；
+   宿主 --av-* 也在此处全面接管为斯皮拉石板靛紫色板（零字面量散值纪律
+   仅在本壳层接管块内破例：宿主 --av-* 须写死值以压过纸墨 / 月之暗面默认皮）。
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 宿主 --av-* 设计 Token 接管
+   --------------------------------------------------------------------------
+   :is() 使目标选择器列表的最右复合体取最高特异性（不含 :is() 内层），
+   再叠加 :not(...) 排除宿主战役主题（cpr-next-cyan）与 studio 的 tool 档，
+   确保纸墨 / 月之暗面默认皮被完整压过，且不影响这两档。
+   ========================================================================== */
+:is(html:root, html:root[data-mt-skin="dark"], html:root[data-mt-skin="paper"]):not([data-mt-theme="cpr-next-cyan"],[data-theme="tool"]) {
+  color-scheme: dark;
+
+  /* —— 中明度靛紫石板四层表面 —— */
+  --av-bg-deep: #2a2b42;
+  --av-bg-panel: #4d5079;
+  --av-bg-raised: #4c4d85;
+
+  /* —— 三段紫银细线系统（0px 直角）—— */
+  --av-border: #b3b0cb;
+  --av-border-deep: #8070af;
+  --av-line: 1px;
+  --av-radius: 0px;
+
+  /* —— 文本亮度阶梯 —— */
+  --av-text: #f4f4ff;
+  --av-text-dim: #a8a6c8;
+
+  /* —— 靛紫强调与宝石语义色 —— */
+  --av-accent: #6462b4;
+  --av-accent-2: #4c4d85;
+  --av-on-accent: #f4f4ff;
+  --av-danger: #d92b44;
+  --av-success: #2ec484;
+  --av-warn: #f5cd17;
+
+  /* —— 材质对调（暗面）：派生 veil / rail / divider 自动翻为浅线 —— */
+  --av-ink: #f4f4ff;
+  --av-paper: #252444;
+  --av-status-icon-filter: none;
+  --av-chat-panel-blur: 8px;
+
+  /* —— 宿主派生面（ui-tokens :root 的 color-mix 派生在根上解析，
+     取的是当时的旧值，必须随靛紫基色重算，否则抽屉底衬/悬停行仍按纸墨算）—— */
+  --av-accent-soft: color-mix(in srgb, var(--av-accent) 24%, var(--av-bg-raised));
+  --av-accent-soft-hover: color-mix(in srgb, var(--av-accent) 38%, var(--av-bg-raised));
+  --av-accent-line: color-mix(in srgb, var(--av-accent) 55%, var(--av-bg-raised));
+  --av-accent-text: color-mix(in srgb, var(--av-accent) 70%, var(--av-text));
+  --av-panel-veil: color-mix(in srgb, var(--av-bg-panel) 92%, transparent);
+  --av-drawer-veil: color-mix(in srgb, var(--av-bg-panel) 90%, transparent);
+  --av-rail-bg: color-mix(in srgb, var(--av-bg-deep) 90%, transparent);
+  --av-rail-fg: color-mix(in srgb, var(--ffx-frame-mid) 82%, transparent);
+  --av-rail-hover: var(--ffx-pearl-0);
+  --av-rail-border-hover: var(--ffx-rim);
+  --av-handle-bg: color-mix(in srgb, var(--av-paper) 88%, transparent);
+  /* 页签激活底保持「背景色」语义（--av-tab-active-bg 是宿主轨道页签的底色 token，
+     渐变只由 .mt-sidebar-tab.active 自己画，勿在此传渐变——会连带污染其他消费点） */
+  --av-tab-active-bg: color-mix(in srgb, var(--ffx-indigo-hi) 86%, transparent);
+  --av-chat-bubble: color-mix(in srgb, var(--av-bg-panel) 55%, transparent);
+  --av-chat-form-bg: color-mix(in srgb, var(--av-bg-panel) 80%, transparent);
+  --av-chat-panel-veil: color-mix(in srgb, var(--av-bg-deep) 76%, transparent);
+  --av-toolbar-bg: color-mix(in srgb, var(--av-bg-panel) 68%, transparent);
+  --av-card-veil: color-mix(in srgb, var(--av-bg-panel) 78%, transparent);
+  --av-pause-veil: color-mix(in srgb, var(--av-bg-panel) 80%, transparent);
+  --av-row-hover: color-mix(in srgb, var(--av-ink) 8%, transparent);
+  --av-divider: color-mix(in srgb, var(--av-ink) 25%, transparent);
+  --av-scroll-thumb: color-mix(in srgb, var(--av-ink) 35%, transparent);
+  --av-invert-bg: var(--av-accent);
+  --av-invert-fg: var(--av-on-accent);
+
+  /* —— 字体三元组 —— */
+  --av-font: var(--ffx-font-ui);
+  --av-font-display: var(--ffx-font-display);
+  --av-font-num: var(--ffx-font-num);
+
+  /* —— 奇幻语汇（斯皮拉星盘细线与封印）—— */
+  --av-ornament-line: var(--ffx-frame-mid);
+  --av-ornament-seal: #4c4d85;
+  --av-ornament-glow: 0 0 10px rgba(142, 131, 227, 0.28);
+}
+
+/* 宿主壳层的毛玻璃窗框须恒为斯皮拉暗底：桌面舞台 / 画布视口都不漏浅底 */
+html body {
+  background-color: var(--ffx-stage-bg);
+}
+
+/* ==========================================================================
+   2. 右侧浮层抽屉与极右图标轨（#mt-sidebar）
+   ========================================================================== */
+#mt-sidebar .mt-drawer-panel {
+  position: relative;
+  /* 左上 #6b7496 与右下 #55476c 自发光径向层 + 水平 90deg 靛→紫半透明玻璃 */
+  background:
+    radial-gradient(ellipse 70% 24% at 0% 0%, rgba(107, 116, 150, 0.50) 0%, rgba(107, 116, 150, 0) 70%),
+    radial-gradient(ellipse 78% 30% at 100% 100%, rgba(85, 71, 108, 0.56) 0%, rgba(85, 71, 108, 0) 72%),
+    linear-gradient(90deg, rgba(76, 77, 133, 0.84) 0%, rgba(85, 71, 108, 0.88) 100%);
+  -webkit-backdrop-filter: var(--ffx-bf);
+  backdrop-filter: var(--ffx-bf);
+  /* FF10 三段紫银发光边 */
+  border-left: 2px solid var(--ffx-frame-mid);
+  box-shadow:
+    -1px 0 0 var(--ffx-frame-outer),
+    inset 1px 0 0 var(--ffx-frame-glow);
+}
+/* 右上角静态星盘线稿（独立 ::before，低透明度，不吃点击） */
+#mt-sidebar .mt-drawer-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ffx-svg-astrolabe) no-repeat right -28px top -28px / 240px 240px;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+}
+#mt-sidebar .mt-drawer-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 聊天页：同一靛紫玻璃，替换宿主连续底衬（保留 --av-chat-panel-blur 的深度语义） */
+#mt-sidebar[data-active-tab="chat"] .mt-drawer-panel {
+  background:
+    radial-gradient(ellipse 70% 24% at 0% 0%, rgba(107, 116, 150, 0.50) 0%, rgba(107, 116, 150, 0) 70%),
+    radial-gradient(ellipse 78% 30% at 100% 100%, rgba(85, 71, 108, 0.56) 0%, rgba(85, 71, 108, 0) 72%),
+    linear-gradient(90deg, rgba(76, 77, 133, 0.84) 0%, rgba(85, 71, 108, 0.88) 100%);
+  -webkit-backdrop-filter: var(--ffx-bf);
+  backdrop-filter: var(--ffx-bf);
+  border-left: 2px solid var(--ffx-frame-mid);
+  box-shadow:
+    -1px 0 0 var(--ffx-frame-outer),
+    inset 1px 0 0 var(--ffx-frame-glow);
+}
+
+/* 极右图标轨：更深暮紫石板半透明柱 + 左细边 */
+#mt-sidebar .mt-drawer-rail {
+  background: linear-gradient(180deg, rgba(48, 46, 86, 0.92), rgba(28, 27, 52, 0.96));
+  -webkit-backdrop-filter: var(--ffx-bf);
+  backdrop-filter: var(--ffx-bf);
+  border-left: 1px solid rgba(168, 165, 208, 0.42);
+}
+
+/* 页签钮 / 轨道快捷钮：悬停靛紫微亮 */
+.mt-sidebar-tab,
+.mt-sidebar-action {
+  border-radius: 0;
+  color: rgba(220, 218, 240, 0.78);
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.mt-sidebar-tab:hover,
+.mt-sidebar-action:hover {
+  background: rgba(100, 98, 180, 0.18);
+  border-color: var(--ffx-rim);
+  color: var(--ffx-ink);
+}
+.mt-sidebar-tab:focus-visible,
+.mt-sidebar-action:focus-visible {
+  outline: 1px solid var(--ffx-rim);
+  outline-offset: -2px;
+}
+
+/* 激活页签：提亮靛紫 #6462b4 -> #7772cc + 顶底 1px 浅银 + 底 2px 硬黑槽 + 金图标 */
+.mt-sidebar-tab.active {
+  background: linear-gradient(180deg, var(--ffx-indigo-hi) 0%, var(--ffx-violet-hi) 100%);
+  border: 1px solid #dcdaf8;
+  border-radius: 0;
+  box-shadow:
+    inset 0 1px 0 #dcdaf8,
+    inset 0 -1px 0 #dcdaf8,
+    0 2px 0 var(--ffx-groove);
+  color: var(--ffx-ink);
+}
+.mt-sidebar-tab.active .mt-ic {
+  color: var(--ffx-lv);
+}
+
+/* 抽屉头：黑曜石烟熏横幅 + 底 1px 紫光细线 + 内硬槽 */
+.mt-drawer-head {
+  position: relative;
+  background: linear-gradient(90deg, rgba(22, 22, 28, 0.95) 0%, rgba(44, 42, 68, 0.92) 55%, rgba(18, 18, 24, 0.96) 100%);
+  border-bottom: 1px solid var(--ffx-rim);
+  box-shadow: inset 0 -2px 0 var(--ffx-groove);
+  border-radius: 0;
+}
+.mt-drawer-head h2 {
+  font-family: var(--ffx-font-display);
+  font-size: calc(var(--av-fs-xl, 16px) * 1.1);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  color: var(--ffx-ink);
+  text-shadow: var(--ffx-text-outline);
+  text-transform: none;
+}
+.mt-drawer-head .mt-drawer-count {
+  color: var(--ffx-ink-3);
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   3. 右侧目录条目（角色 / 物品 / 日志 / 合集列表行）
+   --------------------------------------------------------------------------
+   只改 :not(.mt-scene-item) —— 场景页 3:1 大缩略图行排版原样保留。
+   条目：0 圆角、无左右竖框、水平两端渐隐靛紫玻璃带 + 硬槽。
+   ========================================================================== */
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item) {
+  position: relative;
+  padding-left: 28px;
+  border-radius: 0;
+  background: linear-gradient(90deg, rgba(76, 77, 133, 0) 0%, rgba(76, 77, 133, 0.72) 10%, rgba(85, 71, 108, 0.78) 90%, rgba(85, 71, 108, 0) 100%);
+  border-top: 1px solid var(--ffx-hair);
+  border-bottom: 1px solid var(--ffx-rim);
+  box-shadow: 0 2px 0 var(--ffx-groove);
+  transition: background-color 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item)::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 24px;
+  height: 14px;
+  transform: translateY(-50%);
+  background: var(--ffx-svg-wedge) center / contain no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item):hover,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).active,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).current,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item)[aria-selected="true"] {
+  background: linear-gradient(90deg, rgba(100, 98, 180, 0.20) 0%, rgba(100, 98, 180, 0.78) 12%, rgba(119, 114, 204, 0.84) 88%, rgba(119, 114, 204, 0.20) 100%);
+  border-top-color: #dcdaf8;
+  border-bottom-color: var(--ffx-rim);
+  box-shadow: 0 2px 0 var(--ffx-groove);
+}
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item):hover::before,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).active::before,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).current::before,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item)[aria-selected="true"]::before {
+  opacity: 1;
+}
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).active h4.entry-name,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).current h4.entry-name,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item)[aria-selected="true"] h4.entry-name {
+  color: var(--ffx-ink);
+}
+
+/* 条目缩略图：紫银细框加身，深底托板改深紫 */
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item) :is(img, dnd5e-icon).profile {
+  border-color: var(--ffx-hair);
+  background: var(--av-portrait-mat, var(--ffx-well-dark));
+}
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item):hover :is(img, dnd5e-icon).profile,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).active :is(img, dnd5e-icon).profile,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).current :is(img, dnd5e-icon).profile {
+  border-color: var(--ffx-frame-mid);
+}
+
+/* 文件夹行与搜索框：同套深紫嵌槽，避免目录树里一处新皮一处旧纸 */
+#mt-sidebar .mt-dir-host .directory-folder {
+  border-top: 1px solid rgba(168, 165, 208, 0.28);
+  border-bottom: 1px solid rgba(142, 131, 227, 0.30);
+}
+#mt-sidebar .mt-dir-host .directory-folder:hover {
+  background: rgba(100, 98, 180, 0.18);
+  border-top-color: var(--ffx-hair);
+  border-bottom-color: var(--ffx-rim);
+}
+#mt-sidebar .mt-dir-host .directory-search input,
+#mt-sidebar .mt-dir-host .compendium-query {
+  background: rgba(22, 21, 44, 0.90);
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 var(--ffx-groove);
+  color: var(--ffx-ink);
+}
+#mt-sidebar .mt-dir-host .directory-search input::placeholder,
+#mt-sidebar .mt-dir-host .compendium-query::placeholder {
+  color: var(--ffx-ink-3);
+}
+#mt-sidebar .mt-dir-host .directory-search input:focus,
+#mt-sidebar .mt-dir-host .compendium-query:focus {
+  outline: none;
+  border-color: var(--ffx-frame-mid);
+  box-shadow:
+    inset 0 1px 0 var(--ffx-groove),
+    0 0 0 1px var(--ffx-rim);
+}
+
+/* 场景页 3:1 大图行：只把外框与状态芯片换成本套紫银，不碰盒模型与排版 */
+#mt-sidebar .mt-dir-host .directory-item.mt-scene-item .mt-scene-flag {
+  background: rgba(22, 21, 44, 0.90);
+  border: 1px solid var(--ffx-rim);
+  border-radius: 0;
+  color: var(--ffx-ink);
+}
+#mt-sidebar .mt-dir-host .directory-item.mt-scene-item:hover {
+  background: transparent;
+}
+#mt-sidebar .mt-dir-host .directory-item.mt-scene-item.current {
+  outline: 1px solid var(--ffx-frame-mid);
+  background: transparent;
+}
+
+/* ==========================================================================
+   4. 左侧画布工具栏（.mt-paper-toolbar / .mt-tool-flyout）与左下「桌边」在线卡
+   （.mt-players-card）
+   --------------------------------------------------------------------------
+   0 圆角三段紫银发光框 + 发光石板靛紫玻璃；工具栏顶部 4px U 形抛光珍珠银帽，
+   底部 3px 黑曜石脚。
+   ========================================================================== */
+.mt-paper-toolbar,
+.mt-tool-flyout {
+  border-radius: 0;
+  background:
+    linear-gradient(120deg, rgba(107, 116, 150, 0.22) 0%, rgba(107, 116, 150, 0.04) 38%, transparent 62%),
+    linear-gradient(180deg, rgba(77, 80, 121, 0.86) 0%, rgba(76, 77, 133, 0.88) 55%, rgba(85, 71, 108, 0.90) 100%);
+  -webkit-backdrop-filter: var(--ffx-bf);
+  backdrop-filter: var(--ffx-bf);
+  border: 1px solid var(--ffx-frame-mid);
+  border-top: none;
+  border-bottom: 3px solid var(--ffx-obs-0);
+  box-shadow:
+    0 0 0 1px var(--ffx-frame-outer),
+    inset 0 0 0 1px var(--ffx-frame-glow);
+}
+/* 顶部 4px U 形抛光珍珠银帽 */
+.mt-paper-toolbar::before,
+.mt-tool-flyout::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1px;
+  height: 4px;
+  background: var(--ffx-pearl-gradient);
+  box-shadow:
+    0 1px 0 var(--ffx-groove),
+    0 -1px 0 var(--ffx-pearl-edge);
+  pointer-events: none;
+}
+
+/* 工具钮：暗槽底 + 悬停靛紫微亮 */
+.mt-paper-toolbar .mt-tool-btn,
+.mt-paper-toolbar .mt-tool-shape,
+.mt-paper-toolbar .mt-tool-scene,
+.mt-tool-flyout .mt-tool-btn,
+.mt-tool-flyout .mt-tool-shape,
+.mt-tool-flyout .mt-tool-scene {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
+  color: var(--ffx-ink-2);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.mt-paper-toolbar .mt-tool-btn:hover,
+.mt-paper-toolbar .mt-tool-shape:hover,
+.mt-paper-toolbar .mt-tool-scene:hover,
+.mt-tool-flyout .mt-tool-btn:hover,
+.mt-tool-flyout .mt-tool-shape:hover,
+.mt-tool-flyout .mt-tool-scene:hover {
+  background: rgba(100, 98, 180, 0.20);
+  border-color: var(--ffx-frame-glow);
+  color: var(--ffx-ink);
+}
+.mt-paper-toolbar .mt-tool-btn:focus-visible,
+.mt-paper-toolbar .mt-tool-shape:focus-visible,
+.mt-paper-toolbar .mt-tool-scene:focus-visible,
+.mt-tool-flyout .mt-tool-btn:focus-visible,
+.mt-tool-flyout .mt-tool-shape:focus-visible,
+.mt-tool-flyout .mt-tool-scene:focus-visible {
+  outline: 1px solid var(--ffx-rim);
+  outline-offset: -2px;
+}
+
+/* 激活工具钮：U 形抛光珍珠银小牌 + 深墨图标（亮底无描边） */
+.mt-paper-toolbar .mt-tool-btn.is-active,
+.mt-paper-toolbar .mt-tool-shape.is-active,
+.mt-paper-toolbar .mt-tool-scene.is-active,
+.mt-tool-flyout .mt-tool-btn.is-active,
+.mt-tool-flyout .mt-tool-shape.is-active,
+.mt-tool-flyout .mt-tool-scene.is-active {
+  background: var(--ffx-pearl-gradient);
+  border: 1px solid var(--ffx-obs-0);
+  border-radius: 0;
+  box-shadow:
+    inset 0 1px 0 var(--ffx-pearl-0),
+    0 2px 0 var(--ffx-groove);
+  color: var(--ffx-ink-on-pearl);
+  text-shadow: none;
+}
+.mt-paper-toolbar .mt-tool-btn.is-active :is(.mt-ic, i, svg, span),
+.mt-paper-toolbar .mt-tool-shape.is-active :is(.mt-ic, i, svg, span),
+.mt-paper-toolbar .mt-tool-scene.is-active :is(.mt-ic, i, svg, span),
+.mt-tool-flyout .mt-tool-btn.is-active :is(.mt-ic, i, svg, span),
+.mt-tool-flyout .mt-tool-shape.is-active :is(.mt-ic, i, svg, span),
+.mt-tool-flyout .mt-tool-scene.is-active :is(.mt-ic, i, svg, span) {
+  color: var(--ffx-ink-on-pearl);
+}
+
+/* 左下「桌边」在线面板（真实类名 = .mt-players-card，保留宿主 fixed 定位） */
+.mt-players-card {
+  border-radius: 0;
+  background:
+    linear-gradient(120deg, rgba(107, 116, 150, 0.22) 0%, rgba(107, 116, 150, 0.04) 38%, transparent 62%),
+    linear-gradient(180deg, rgba(77, 80, 121, 0.86) 0%, rgba(76, 77, 133, 0.88) 55%, rgba(85, 71, 108, 0.90) 100%);
+  -webkit-backdrop-filter: var(--ffx-bf);
+  backdrop-filter: var(--ffx-bf);
+  border: 1px solid var(--ffx-frame-mid);
+  box-shadow:
+    0 0 0 1px var(--ffx-frame-outer),
+    inset 0 0 0 1px var(--ffx-frame-glow),
+    0 2px 0 var(--ffx-groove);
+  color: var(--ffx-ink);
+}
+.mt-players-card .mt-plw-headline strong {
+  font-family: var(--ffx-font-display);
+  letter-spacing: 0.02em;
+  color: var(--ffx-ink);
+  text-shadow: var(--ffx-text-outline);
+}
+.mt-players-card .mt-plw-presence {
+  color: var(--ffx-ink-3);
+}
+.mt-players-card .mt-plw-status {
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  color: var(--ffx-ink);
+  background: rgba(22, 21, 44, 0.76);
+}
+.mt-players-card .mt-plw-status[data-paused="true"] {
+  background: var(--ffx-indigo-hi);
+  border-color: #dcdaf8;
+  color: var(--ffx-ink);
+}
+.mt-players-card .mt-plw-list {
+  border-bottom: 1px solid rgba(168, 165, 208, 0.30);
+}
+.mt-players-card .mt-plw-row:hover {
+  background: rgba(100, 98, 180, 0.18);
+}
+.mt-players-card .mt-plw-dot {
+  background: var(--ffx-hp-bar-1);
+}
+.mt-players-card .mt-plw-gm {
+  border-color: var(--ffx-frame-glow);
+  color: var(--ffx-lv);
+}
+
+/* 即时提示（与右栏 / 工具栏同套靛紫浮层） */
+#mt-sidebar-tooltip,
+#mt-toolbar-tooltip {
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(77, 80, 121, 0.96), rgba(42, 43, 66, 0.98));
+  border: 1px solid var(--ffx-frame-mid);
+  color: var(--ffx-ink);
+  box-shadow:
+    0 0 0 1px var(--ffx-frame-outer),
+    inset 0 1px 0 var(--ffx-frame-glow);
+}
+
+/* ==========================================================================
+   5. 宿主通用浮窗底座、Tooltip、启动屏与桌面舞台
+   --------------------------------------------------------------------------
+   非 .projectfu 的通用对话框 / 设置弹窗（:not(.dnd5e2):not(.dnd5e2-journal)）
+   也须无缝继承靛紫石板毛玻璃窗框与三段紫银边框。
+   ========================================================================== */
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) {
+  background:
+    linear-gradient(180deg, rgba(77, 80, 121, 0.90) 0%, rgba(76, 77, 133, 0.92) 55%, rgba(85, 71, 108, 0.94) 100%);
+  -webkit-backdrop-filter: var(--ffx-bf);
+  backdrop-filter: var(--ffx-bf);
+  border: 1px solid var(--ffx-frame-mid);
+  border-radius: 0;
+  box-shadow:
+    0 0 0 1px var(--ffx-frame-outer),
+    inset 0 0 0 1px var(--ffx-frame-glow);
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-ui);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-header {
+  background: linear-gradient(90deg, rgba(22, 22, 28, 0.95) 0%, rgba(44, 42, 68, 0.92) 55%, rgba(18, 18, 24, 0.96) 100%);
+  border-bottom: 1px solid var(--ffx-rim);
+  border-radius: 0;
+  box-shadow: inset 0 -2px 0 var(--ffx-groove);
+  color: var(--ffx-ink);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-header .window-title {
+  font-family: var(--ffx-font-display);
+  letter-spacing: 0.05em;
+  color: var(--ffx-ink);
+  text-shadow: var(--ffx-text-outline);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-header .header-control {
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  color: var(--ffx-ink-2);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-header .header-control:hover {
+  background: rgba(100, 98, 180, 0.20);
+  border-color: var(--ffx-frame-mid);
+  color: var(--ffx-ink);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-content {
+  background: rgba(42, 43, 66, 0.84);
+  color: var(--ffx-ink);
+}
+
+/* 桌面舞台：只给 body 暗底与 #mt-stage 底色；绝不叠加 fixed 覆盖层——
+   #mt-stage 在当前宿主样式里没有任何定位/高度声明（零高块级），
+   其内 #mt-canvas-view 以 z-index:var(--av-z-canvas) 镇守画布层，
+   任何 position:fixed、inset:0 的 ::after 都会是点击命中面，绝不可加。 */
+#mt-stage {
+  background-color: var(--ffx-stage-bg);
+}
+
+/* 启动加载屏（#mt-boot）：石板暗底 + 黑曜石凹轨 + 金黄→落日橙进度条 */
+#mt-boot {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(100, 98, 180, 0.28) 0%, rgba(23, 25, 43, 0) 62%),
+    var(--av-bg-deep);
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-ui);
+}
+#mt-boot .mt-boot-track {
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: var(--ffx-obs-0);
+  box-shadow: inset 0 1px 0 #000000, inset 0 0 0 1px var(--ffx-groove);
+}
+#mt-boot #mt-boot-fill {
+  background: linear-gradient(90deg, var(--ffx-ember-2) 0%, var(--ffx-ember-1) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+#mt-boot .mt-boot-phase {
+  color: var(--ffx-ink-3);
+}
+
+/* ==========================================================================
+   6. 顶部先攻/战斗轮播条（#mt-combat-carousel）
+   --------------------------------------------------------------------------
+   覆盖 inline style 里的浅底；FF10 银框 CTB 先攻轨。
+   ========================================================================== */
+#mt-combat-carousel .mt-combat-carousel-strip {
+  background: linear-gradient(180deg, rgba(51, 48, 65, 0.88) 0%, rgba(36, 34, 54, 0.92) 100%) !important;
+  border: 1px solid #b3b0cb !important;
+  border-radius: 0 !important;
+  box-shadow:
+    0 0 0 1px #1a1530,
+    inset 0 1px 0 rgba(239, 239, 247, 0.45),
+    0 3px 0 #0b0a24 !important;
+  -webkit-backdrop-filter: var(--ffx-bf) !important;
+  backdrop-filter: var(--ffx-bf) !important;
+  color: var(--ffx-ink) !important;
+}
+#mt-combat-carousel .mt-combat-carousel-strip :is(span, div, p, strong) {
+  color: var(--ffx-ink) !important;
+}
+#mt-combat-carousel .mt-combat-carousel-toggle,
+#mt-combat-carousel .mt-combat-carousel-dock-btn {
+  background: var(--ffx-obs-1) !important;
+  border: 1px solid var(--ffx-pearl-2) !important;
+  border-radius: 0 !important;
+  color: var(--ffx-ink) !important;
+  box-shadow: inset 0 1px 0 rgba(239, 239, 247, 0.28) !important;
+}
+#mt-combat-carousel .mt-combat-carousel-toggle:hover,
+#mt-combat-carousel .mt-combat-carousel-dock-btn:hover {
+  background: var(--ffx-obs-0) !important;
+  border-color: var(--ffx-lv) !important;
+  color: var(--ffx-lv) !important;
+}
+
+/* 宿主通用 Tooltip（#tooltip / .tooltip / #mt-sidebar-tooltip / #mt-toolbar-tooltip） */
+#tooltip,
+.tooltip,
+#mt-sidebar-tooltip,
+#mt-toolbar-tooltip {
+  background: linear-gradient(180deg, rgba(77, 80, 121, 0.96), rgba(42, 43, 66, 0.98)) !important;
+  border: 1px solid var(--ffx-frame-mid) !important;
+  border-radius: 0 !important;
+  box-shadow:
+    0 0 0 1px var(--ffx-frame-outer),
+    inset 0 1px 0 var(--ffx-frame-glow) !important;
+  color: var(--ffx-ink) !important;
+}
+
+/* ==========================================================================
+   7. 减少动效：本文件仅做视觉换皮，无关键帧动画；过渡在减少动效时关闭
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .mt-sidebar-tab,
+  .mt-sidebar-action,
+  .mt-paper-toolbar .mt-tool-btn,
+  .mt-paper-toolbar .mt-tool-shape,
+  .mt-paper-toolbar .mt-tool-scene,
+  .mt-tool-flyout .mt-tool-btn,
+  .mt-tool-flyout .mt-tool-shape,
+  .mt-tool-flyout .mt-tool-scene,
+  #mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item),
+  #mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item)::before {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   8. ProjectFU 车卡器 / 升级向导专属皮肤（host-wizard · FF10 Spira Slate & Pearl）
+   --------------------------------------------------------------------------
+   仅作用于 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] 之下（以及独立预览
+   片段 .fu-wiz-preview*），绝不外溢到 d20 / CoC / CPR 等其他系统的向导。
+   视觉语汇：0px 直角 · 四层靛紫琉璃 · 三段紫银细框 · 珍珠银压条 · 明黄高光选中态 ·
+   45° 菱形步骤晶格 · 0px 分段晶格进度条。
+   本块全部复用 _tokens.css 的 --ffx-* 与 01 节接管的 --av-* 变量，不写新散值。
+   ========================================================================== */
+
+/* —— 8.1 根容器：三段紫银细框 + 石板靛紫四层琉璃 —— */
+/* 预览槽保持宿主既有语义：:has() 的隐藏规则（窄屏 / full-canvas）照常生效 */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] {
+  position: relative;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse 70% 24% at 0% 0%, rgba(107, 116, 150, 0.50) 0%, rgba(107, 116, 150, 0) 70%),
+    radial-gradient(ellipse 78% 30% at 100% 100%, rgba(85, 71, 108, 0.56) 0%, rgba(85, 71, 108, 0) 72%),
+    linear-gradient(90deg, var(--ffx-indigo) 0%, var(--ffx-violet) 100%);
+  border: 2px solid var(--ffx-frame-mid);
+  box-shadow:
+    0 0 0 1px var(--ffx-frame-outer),
+    inset 0 0 0 1px var(--ffx-frame-glow),
+    0 2px 0 var(--ffx-groove);
+  color: var(--ffx-ink);
+  outline: none;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-shell-root {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-shell-root > .mt-host-wizard {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  background:
+    linear-gradient(120deg, rgba(107, 116, 150, 0.22) 0%, rgba(107, 116, 150, 0.04) 38%, transparent 62%),
+    linear-gradient(180deg, var(--av-bg-panel) 0%, var(--ffx-indigo) 55%, var(--ffx-violet) 100%);
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-ui);
+}
+/* 左上静态星盘线稿（纯装饰，不吃点击） */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-shell-root > .mt-host-wizard::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ffx-svg-astrolabe) no-repeat right -28px top -28px / 240px 240px;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-shell-root > .mt-host-wizard > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* —— 8.2 向导头部横幅：水波纹 / 星盘质感石板 —— */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-head {
+  position: relative;
+  padding: 10px 14px 12px;
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse 60% 150% at 0% 50%, rgba(142, 131, 227, 0.55) 0%, rgba(142, 131, 227, 0) 70%),
+    radial-gradient(ellipse 55% 160% at 100% 50%, rgba(119, 114, 204, 0.45) 0%, rgba(119, 114, 204, 0) 72%),
+    linear-gradient(90deg, rgba(22, 22, 28, 0.95) 0%, rgba(44, 42, 68, 0.92) 55%, rgba(18, 18, 24, 0.96) 100%);
+  border-bottom: 1px solid var(--ffx-rim);
+  box-shadow:
+    inset 0 -2px 0 var(--ffx-groove),
+    inset 0 1px 0 rgba(239, 239, 247, 0.35);
+  overflow: hidden;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-head::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ffx-svg-astrolabe) no-repeat right -30px center / 200px 200px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 0;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-head > * {
+  position: relative;
+  z-index: 1;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-title {
+  font-family: var(--ffx-font-display);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  color: var(--ffx-ink);
+  text-shadow: var(--ffx-text-outline);
+}
+
+/* —— 8.3 宽屏双栏：按视口 >=900px 切换（与 mount.mjs 展开预览门槛一致，且 mycard-panel 已将窗口加宽至 1120px） —— */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] > .mt-host-wizard-shell-root {
+  order: 1;
+  width: 100%;
+  min-width: 0;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] > .mt-host-wizard-preview {
+  order: 2;
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 900px) {
+  .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    align-items: start;
+    gap: 12px;
+  }
+  .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] > .mt-host-wizard-shell-root,
+  .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] > .mt-host-wizard-preview {
+    width: auto;
+    min-width: 0;
+  }
+  .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] > .mt-host-wizard-preview {
+    position: sticky;
+    top: 0;
+  }
+}
+/* 选项列表在宽工作区采用紧凑多列网格，避免 20 套经典搭配拉成超长单列 */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__options:not(.mt-host-wizard-block__options--virtual) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 6px;
+}
+
+/* —— 8.4 顶部菱形步骤轨：横向排列 + 45° 晶格 —— */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-nav {
+  flex: 0 0 100%;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--ffx-frame-mid);
+  border-radius: 0;
+  background: var(--ffx-well-dark);
+  box-shadow:
+    inset 0 1px 0 var(--ffx-groove),
+    0 2px 0 var(--ffx-groove);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  counter-reset: fu-wiz-step;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-main {
+  flex: 1 1 100%;
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  width: auto;
+  min-height: 40px;
+  padding: 8px 12px 8px 8px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: rgba(22, 21, 44, 0.82);
+  color: var(--ffx-ink-2);
+  box-shadow: inset 0 1px 0 var(--ffx-groove);
+  font: inherit;
+  font-size: var(--av-fs-sm, 13px);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn:hover:not(:disabled) {
+  background: rgba(100, 98, 180, 0.28);
+  border-color: var(--ffx-frame-mid);
+  color: var(--ffx-ink);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn:focus-visible {
+  outline: none;
+  border-color: var(--av-warn);
+  box-shadow:
+    0 0 0 1px var(--av-warn),
+    0 0 10px rgba(245, 205, 23, 0.42);
+  color: var(--ffx-ink);
+}
+/* 左侧尖角指示（选中/聚焦时显示） */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid var(--av-warn);
+  transform: translateY(-50%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-num {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin: 2px 2px 2px 4px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: rgba(22, 21, 44, 0.88);
+  color: var(--ffx-ink-3);
+  font-family: var(--ffx-font-num);
+  font-size: var(--av-fs-2xs, 11px);
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(45deg);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+/* 文字反向 -45° 居中：shell.mjs 以 num.textContent = "N" 直写数字（无内层 span）。
+   原文本视觉隐藏，::before 用 CSS 计数器按步骤顺序取号并反向旋转，菱形内数字保持正立。 */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn {
+  counter-increment: fu-wiz-step;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-num {
+  font-size: 0;
+  color: transparent;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-num::before {
+  content: counter(fu-wiz-step);
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  transform: rotate(-45deg);
+  font-family: var(--ffx-font-num);
+  font-size: var(--av-fs-2xs, 11px);
+  font-weight: 700;
+  color: var(--ffx-ink-3);
+  line-height: 1;
+  pointer-events: none;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-opt {
+  flex: none;
+  padding: 1px 5px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  color: var(--ffx-ink-3);
+  font-size: var(--av-fs-2xs, 11px);
+}
+
+/* 步骤状态半色：done 翠绿 / 当前 明黄高光 / 其余灰紫待完成 */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[data-mt-wiz-state="done"] .mt-wiz-step-num {
+  border-color: var(--av-success);
+  background: color-mix(in srgb, var(--av-success) 22%, var(--ffx-well-deep));
+  color: var(--av-success);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--av-success) 50%, transparent);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[data-mt-wiz-state="done"] .mt-wiz-step-num::before {
+  color: var(--av-success);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[aria-current="step"] {
+  border-color: var(--av-warn);
+  background: linear-gradient(180deg, rgba(100, 98, 180, 0.42) 0%, rgba(54, 47, 92, 0.9) 100%);
+  color: var(--ffx-ink);
+  font-weight: 700;
+  box-shadow:
+    inset 0 1px 0 var(--ffx-hair),
+    0 0 0 1px var(--av-warn),
+    0 0 12px rgba(245, 205, 23, 0.45),
+    0 2px 0 var(--ffx-groove);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[aria-current="step"]::before,
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn:focus-visible::before {
+  opacity: 1;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[aria-current="step"] .mt-wiz-step-num {
+  border-color: var(--av-warn);
+  background: var(--av-warn);
+  color: var(--ffx-ink-on-pearl);
+  box-shadow: 0 0 10px rgba(245, 205, 23, 0.7);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[aria-current="step"] .mt-wiz-step-num::before {
+  color: var(--ffx-ink-on-pearl);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[data-mt-wiz-state="blocked"] .mt-wiz-step-num {
+  border-color: var(--av-danger);
+  color: var(--ffx-crisis-2);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[data-mt-wiz-state="blocked"] .mt-wiz-step-num::before {
+  color: var(--ffx-crisis-2);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[data-mt-wiz-state="todo"] .mt-wiz-step-num {
+  border-color: var(--ffx-frame-glow);
+  color: var(--ffx-ink-3);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn[data-mt-wiz-state="todo"] .mt-wiz-step-num::before {
+  color: var(--ffx-ink-3);
+}
+
+/* —— 8.5 0px 直角纪律 + 按钮 / 输入 / 卡片 / 徽标统一材质 —— */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] :is(button, input, select, textarea, .mt-wiz-btn, .mt-wiz-issue-btn, .mt-wiz-select) {
+  border-radius: 0 !important;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-btn,
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-issue-btn {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(100, 98, 180, 0.34) 0%, rgba(54, 47, 92, 0.82) 100%);
+  color: var(--ffx-ink-2);
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 var(--ffx-hair);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-btn:hover:not(:disabled),
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-issue-btn:hover:not(:disabled) {
+  border-color: var(--av-warn);
+  background: rgba(100, 98, 180, 0.42);
+  color: var(--ffx-ink);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] :is(.mt-wiz-btn, .mt-wiz-issue-btn, .mt-wiz-select, .mt-wiz-step-btn, .mt-wiz-link):focus-visible {
+  outline: none;
+  border-color: var(--av-warn);
+  box-shadow:
+    0 0 0 1px var(--av-warn),
+    0 0 10px rgba(245, 205, 23, 0.42);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-btn-primary {
+  border: 1px solid var(--ffx-obs-0);
+  background: var(--ffx-pearl-gradient);
+  color: var(--ffx-ink-on-pearl);
+  box-shadow:
+    inset 0 1px 0 var(--ffx-pearl-0),
+    0 2px 0 var(--ffx-groove);
+  font-weight: 700;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-btn-primary:hover:not(:disabled) {
+  border-color: var(--ffx-obs-0);
+  background: var(--ffx-pearl-gradient);
+  filter: brightness(1.06);
+  color: var(--ffx-ink-on-pearl);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-btn-ghost {
+  background: rgba(22, 21, 44, 0.72);
+  border-color: var(--ffx-frame-glow);
+  color: var(--ffx-ink-3);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-select {
+  border: 1px solid var(--ffx-frame-glow);
+  background: var(--ffx-well-dark);
+  color: var(--ffx-ink);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-advanced.is-on {
+  border-color: var(--av-warn);
+  background: rgba(100, 98, 180, 0.5);
+  color: var(--ffx-ink);
+}
+
+/* 卡片 / 面板：黑曜石嵌槽 + 紫银细框 + 硬槽 */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] :is(.mt-wiz-stage, .mt-wiz-issues, .mt-wiz-notice, .mt-wiz-error, .mt-wiz-submit-error, .mt-wiz-success, .mt-wiz-restored) {
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: rgba(22, 21, 44, 0.72);
+  box-shadow:
+    inset 0 1px 0 var(--ffx-groove),
+    inset 0 0 0 1px rgba(142, 131, 227, 0.16);
+  color: var(--ffx-ink-2);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-stage {
+  padding: 14px;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-stage-title {
+  font-family: var(--ffx-font-display);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ffx-ink);
+  text-shadow: var(--ffx-text-outline);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-link {
+  color: var(--av-warn);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-success {
+  border-color: var(--av-success);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-error,
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-submit-error {
+  border-color: var(--av-danger);
+}
+
+/* —— 8.6 预算条与资源槽：0px 分段晶格进度条 —— */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] :is(.mt-wiz-budget, .mt-wiz-budget-row, .mt-wiz-budget-bar, .mt-wiz-budget-track, .mt-wiz-resource-slot, .mt-wiz-slot, .mt-wiz-budget-fill) {
+  border-radius: 0;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] :is(.mt-wiz-budget-track, .mt-wiz-budget-bar, [role="progressbar"], progress) {
+  position: relative;
+  height: 10px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(168, 165, 208, 0.16) 0 10px, transparent 10px 12px),
+    var(--ffx-well-deep);
+  box-shadow: inset 0 1px 0 var(--ffx-groove);
+  overflow: hidden;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] :is(.mt-wiz-budget-track > *, .mt-wiz-budget-fill, progress::-webkit-progress-value, progress::-moz-progress-bar) {
+  height: 100%;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ffx-hp-bar-1) 0 10px,
+    transparent 10px 12px
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-resource-slot {
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: rgba(22, 21, 44, 0.82);
+  box-shadow: inset 0 1px 0 var(--ffx-groove);
+  color: var(--ffx-ink);
+}
+
+/* —— 8.7 右侧预览槽外框（details 容器） —— */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-preview {
+  border: 1px solid var(--ffx-frame-mid);
+  border-radius: 0;
+  background:
+    linear-gradient(180deg, rgba(77, 80, 121, 0.9) 0%, rgba(42, 43, 66, 0.96) 100%);
+  box-shadow:
+    0 0 0 1px var(--ffx-frame-outer),
+    inset 0 0 0 1px var(--ffx-frame-glow),
+    0 2px 0 var(--ffx-groove);
+  color: var(--ffx-ink);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-preview-summary {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ffx-rim);
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-display);
+  letter-spacing: 0.03em;
+  text-shadow: var(--ffx-text-outline);
+  background: linear-gradient(90deg, rgba(22, 22, 28, 0.95) 0%, rgba(44, 42, 68, 0.92) 55%, rgba(18, 18, 24, 0.96) 100%);
+  cursor: pointer;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-preview-empty {
+  color: var(--ffx-ink-3);
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-preview-tab {
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: rgba(22, 21, 44, 0.8);
+  color: var(--ffx-ink-2);
+  padding: 3px 10px;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-preview-tab[aria-pressed="true"] {
+  background: var(--ffx-pearl-gradient);
+  border-color: var(--ffx-obs-0);
+  color: var(--ffx-ink-on-pearl);
+}
+
+/* —— 8.8 实时预览卡 .fu-wiz-preview-*（T6 card-slot 输出约定） —— */
+.fu-wiz-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 2px;
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-ui);
+  border-radius: 0;
+}
+.fu-wiz-preview-banner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 12px 12px 10px;
+  border: 1px solid var(--ffx-frame-mid);
+  border-radius: 0;
+  background:
+    radial-gradient(ellipse 70% 120% at 0% 50%, rgba(142, 131, 227, 0.42) 0%, rgba(142, 131, 227, 0) 70%),
+    linear-gradient(120deg, rgba(76, 77, 133, 0.9) 0%, rgba(85, 71, 108, 0.92) 100%);
+  box-shadow:
+    0 0 0 1px var(--ffx-frame-outer),
+    inset 0 1px 0 var(--ffx-hair),
+    0 2px 0 var(--ffx-groove);
+  overflow: hidden;
+}
+.fu-wiz-preview-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ffx-svg-astrolabe) no-repeat right -24px top -24px / 180px 180px;
+  opacity: 0.12;
+  pointer-events: none;
+}
+.fu-wiz-preview-banner > * {
+  position: relative;
+  z-index: 1;
+}
+.fu-wiz-preview-banner .fu-wiz-preview-name,
+.fu-wiz-preview-banner :is(h1, h2, h3, h4, strong) {
+  margin: 0;
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-display);
+  font-size: 1.15em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-shadow: var(--ffx-text-outline);
+  overflow-wrap: anywhere;
+}
+.fu-wiz-preview-banner .fu-wiz-preview-lv,
+.fu-wiz-preview-banner .fu-wiz-lv,
+.fu-wiz-preview-banner .fu-wiz-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-self: end;
+  padding: 2px 8px;
+  border: 1px solid var(--av-warn);
+  border-radius: 0;
+  background: var(--av-warn);
+  color: var(--ffx-ink-on-pearl);
+  font-family: var(--ffx-font-num);
+  font-size: 0.82em;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  text-shadow: none;
+  white-space: nowrap;
+}
+.fu-wiz-preview-banner .fu-wiz-preview-identity,
+.fu-wiz-preview-banner .fu-wiz-preview-theme {
+  grid-column: 1 / -1;
+  color: var(--ffx-ink-2);
+  font-size: 0.86em;
+  letter-spacing: 0.02em;
+}
+
+/* 资源条：0px 分段晶格（HP 翠绿 / MP 紫 / IP 青） */
+.fu-wiz-preview-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: rgba(22, 21, 44, 0.72);
+  box-shadow: inset 0 1px 0 var(--ffx-groove);
+}
+.fu-wiz-bar-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+  font-size: 0.86em;
+  color: var(--ffx-ink-2);
+}
+.fu-wiz-bar-row .fu-wiz-bar-label,
+.fu-wiz-bar-row > span:first-child {
+  color: var(--ffx-ink-3);
+  letter-spacing: 0.03em;
+}
+.fu-wiz-bar-row .fu-wiz-bar-value,
+.fu-wiz-bar-row > span:last-child {
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-num);
+  font-size: 0.92em;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.fu-wiz-bar-track {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 10px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(168, 165, 208, 0.16) 0 10px, transparent 10px 12px),
+    var(--ffx-well-deep);
+  box-shadow:
+    inset 0 1px 0 var(--ffx-groove),
+    inset 0 0 0 1px rgba(11, 11, 42, 0.4);
+  overflow: hidden;
+}
+.fu-wiz-bar-fill {
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ffx-hp-bar-1) 0 10px,
+    transparent 10px 12px
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: width 180ms ease;
+}
+.fu-wiz-bar-fill.is-hp {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ffx-hp-bar-1) 0 10px,
+    transparent 10px 12px
+  );
+}
+.fu-wiz-bar-fill.is-mp {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ffx-mp-bar-1) 0 10px,
+    transparent 10px 12px
+  );
+}
+.fu-wiz-bar-fill.is-ip {
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ffx-kw) 75%, var(--ffx-well-dark)) 0 10px,
+    transparent 10px 12px
+  );
+}
+.fu-wiz-bar-row.is-hp .fu-wiz-bar-value,
+.fu-wiz-bar-row.is-hp > span:last-child {
+  color: var(--ffx-hp);
+}
+.fu-wiz-bar-row.is-mp .fu-wiz-bar-value,
+.fu-wiz-bar-row.is-mp > span:last-child {
+  color: var(--ffx-mp);
+}
+.fu-wiz-bar-row.is-ip .fu-wiz-bar-value,
+.fu-wiz-bar-row.is-ip > span:last-child {
+  color: var(--ffx-kw);
+}
+
+/* 四维 + DEF / M.DEF / 先攻：3 列 0px 石板格 */
+.fu-wiz-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: var(--ffx-frame-glow);
+  box-shadow: 0 0 0 1px var(--ffx-frame-outer);
+  overflow: hidden;
+}
+.fu-wiz-stat-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 0;
+  background: var(--ffx-well-dark);
+  color: var(--ffx-ink);
+  box-shadow: inset 0 1px 0 rgba(168, 165, 208, 0.22);
+}
+.fu-wiz-stat-cell .fu-wiz-stat-label,
+.fu-wiz-stat-cell > span:first-child {
+  color: var(--ffx-ink-3);
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fu-wiz-stat-cell .fu-wiz-stat-value,
+.fu-wiz-stat-cell > strong,
+.fu-wiz-stat-cell > b {
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-num);
+  font-size: 1.15em;
+  line-height: 1.1;
+  text-shadow: var(--ffx-text-outline);
+}
+
+/* 分区标题 / 列表 / 来源徽标 */
+.fu-wiz-preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.fu-wiz-preview-section > :is(h4, h5, .fu-wiz-preview-section-title) {
+  margin: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ffx-rim);
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-display);
+  font-size: 0.95em;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-shadow: var(--ffx-text-outline);
+}
+.fu-wiz-preview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+.fu-wiz-preview-list > li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: rgba(22, 21, 44, 0.7);
+  color: var(--ffx-ink-2);
+  font-size: 0.88em;
+  box-shadow: inset 0 1px 0 var(--ffx-groove);
+}
+.fu-wiz-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: rgba(76, 77, 133, 0.42);
+  color: var(--ffx-ink-2);
+  font-size: 0.74em;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fu-wiz-badge.is-source,
+[data-fu-wiz-badge="source"] {
+  border-color: var(--ffx-rim);
+  background: rgba(142, 131, 227, 0.2);
+  color: var(--ffx-ink-2);
+}
+.fu-wiz-badge.is-class,
+.fu-wiz-badge.is-skill,
+.fu-wiz-badge.is-equip,
+.fu-wiz-badge.is-bond {
+  border-color: var(--ffx-hair);
+  color: var(--ffx-ink-3);
+}
+
+/* 升级模式 LV N → N+1 对比行：正增长翠绿 / EXP 扣除琥珀红 */
+.fu-wiz-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid var(--ffx-frame-mid);
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(77, 80, 121, 0.88) 0%, rgba(42, 43, 66, 0.94) 100%);
+  box-shadow:
+    0 0 0 1px var(--ffx-frame-outer),
+    inset 0 1px 0 var(--ffx-hair);
+}
+.fu-wiz-diff > :is(h4, h5, .fu-wiz-diff-title) {
+  margin: 0;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--ffx-rim);
+  color: var(--ffx-ink);
+  font-family: var(--ffx-font-display);
+  font-size: 0.95em;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+.fu-wiz-diff-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 6px;
+  border-left: 2px solid var(--ffx-frame-glow);
+  border-radius: 0;
+  background: rgba(22, 21, 44, 0.55);
+  color: var(--ffx-ink-2);
+  font-size: 0.88em;
+}
+.fu-wiz-diff-row.is-gain {
+  border-left-color: var(--av-success);
+}
+.fu-wiz-diff-row.is-up,
+.fu-wiz-diff-row.is-growth {
+  border-left-color: var(--av-success);
+  color: var(--ffx-hp);
+}
+.fu-wiz-diff-row.is-exp,
+.fu-wiz-diff-row.is-cost,
+.fu-wiz-diff-row.is-spend {
+  border-left-color: var(--ffx-ember-1);
+  color: var(--ffx-gold);
+}
+.fu-wiz-diff-delta {
+  font-family: var(--ffx-font-num);
+  font-size: 1em;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.fu-wiz-diff-delta.is-positive,
+.fu-wiz-diff-delta[data-sign="+"] {
+  color: var(--av-success);
+}
+.fu-wiz-diff-delta.is-negative,
+.fu-wiz-diff-delta[data-sign="-"] {
+  color: var(--ffx-gold);
+}
+.fu-wiz-diff-delta.is-deduct,
+.fu-wiz-diff-delta.is-exp {
+  color: var(--ffx-ember-1);
+}
+
+/* 独立预览片段（不经由向导框架，如测试 / sandbox 直出）仍保持 Spira 暗底与 0px */
+.fu-wiz-preview :is(button, input, select, textarea, .fu-wiz-badge, .fu-wiz-stat-cell, .fu-wiz-bar-track, .fu-wiz-bar-fill, .fu-wiz-diff-row) {
+  border-radius: 0;
+}
+/* 独立片段内的 0px 段宽格进度条与资源行也复用 Spira 材质 */
+.fu-wiz-preview .fu-wiz-bar-track,
+.fu-wiz-preview .fu-wiz-diff {
+  background-color: var(--ffx-well-deep);
+}
+
+/* —— 8.9 减少动效：关闭本区块过渡 —— */
+@media (prefers-reduced-motion: reduce) {
+  .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn,
+  .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-btn::before,
+  .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-step-num,
+  .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-btn,
+  .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-wiz-issue-btn,
+  .fu-wiz-bar-fill {
+    transition: none;
+  }
+}
