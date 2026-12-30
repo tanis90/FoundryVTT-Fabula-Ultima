@@ -1724,19 +1724,22 @@ html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-content {
   display: none !important;
 }
 
-/* BG3 式离散充能方格（FF10 晶球盘 × 16-bit 像素斜切：由空槽逐格点亮，天蓝 → 青 → 翠绿 → 琥珀 → 耀金） */
+/* FF7 经典 5 色连携魔晶球槽（○═○═○═○═○：翠绿 魔法 / 靛蓝 支援 / 明黄 指令 / 紫晶 独立 / 绯红 召唤） */
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget[data-mt-wiz-budget-mode="slots"] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 8px 14px;
   padding: 4px 2px 6px;
 }
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget[data-mt-wiz-budget-mode="slots"] .mt-host-wizard-block__budget-slots {
+  position: relative;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+  padding: 2px 4px;
+  isolation: isolate;
   min-width: 0;
 }
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot {
@@ -1747,86 +1750,112 @@ html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-content {
   width: 24px;
   height: 24px;
   flex: 0 0 24px;
-  border: 1px solid var(--ffx-frame-glow);
-  border-radius: 0 !important;
-  background: linear-gradient(180deg, rgba(14, 13, 32, 0.96) 0%, rgba(26, 25, 52, 0.92) 100%);
+  border: 2px solid #9aa2be;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 60% 62%, #24223a 0%, #111022 52%, #06060f 100%);
   box-shadow:
-    inset 1px 1px 0 rgba(0, 0, 0, 0.72),
-    inset -1px -1px 0 rgba(168, 165, 208, 0.18),
-    0 1px 0 var(--ffx-groove);
-  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 120ms ease;
+    0 0 0 1px #090914,
+    inset 0 2px 4px rgba(0, 0, 0, 0.88),
+    inset 0 -1px 1px rgba(196, 204, 232, 0.28);
+  transition: background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
+/* 金属连携桥杆（位于相邻圆槽之间、圆环底框之下） */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  left: -13px;
+  top: 50%;
+  width: 12px;
+  height: 6px;
+  transform: translateY(-50%);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, #cfd6eb 0%, #7d85a3 45%, #3c4059 85%, #1d1e2e 100%);
+  border-top: 1px solid #090914;
+  border-bottom: 1px solid #090914;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+/* 魔晶球左上角高光点（空槽隐藏，嵌球显现） */
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot::after {
   content: "";
-  width: 5px;
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  width: 6px;
   height: 5px;
-  transform: rotate(45deg);
-  background: rgba(168, 165, 208, 0.18);
-  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-}
-.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-filled="true"] {
-  border-color: #7beeff;
-  background: linear-gradient(135deg, #2568e8 0%, #42d4f4 55%, #b2f9ff 100%);
-  box-shadow:
-    0 0 0 1px var(--ffx-obs-0),
-    0 0 8px rgba(66, 212, 244, 0.38),
-    inset 2px 2px 0 rgba(255, 255, 255, 0.56),
-    inset -2px -2px 0 rgba(12, 10, 34, 0.45);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
 }
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-filled="true"]::after {
-  width: 6px;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.88);
-  box-shadow: 0 0 4px rgba(255, 255, 255, 0.75);
+  opacity: 1;
+  background: radial-gradient(circle at 38% 38%, #ffffff 0%, rgba(255, 255, 255, 0.88) 52%, rgba(255, 255, 255, 0) 100%);
+  box-shadow: 0 0 3px rgba(255, 255, 255, 0.9);
 }
-.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="1"][data-mt-wiz-slot-filled="true"] {
-  border-color: #8ffaf9;
-  background: linear-gradient(135deg, #1aa3d4 0%, #5ff4f3 55%, #cafffe 100%);
+/* 默认 / 槽位 0 & 5：魔法魔晶石（翠绿） */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-filled="true"] {
+  border-color: #b4bdd9;
+  background: radial-gradient(circle at 35% 32%, #d4ffe0 0%, #44f274 30%, #159c3f 68%, #073d18 100%);
   box-shadow:
-    0 0 0 1px var(--ffx-obs-0),
-    0 0 8px rgba(95, 244, 243, 0.4),
-    inset 2px 2px 0 rgba(255, 255, 255, 0.56),
-    inset -2px -2px 0 rgba(12, 10, 34, 0.42);
+    0 0 0 1px #090914,
+    0 0 9px rgba(68, 242, 116, 0.55),
+    inset 0 0 0 1px rgba(8, 12, 20, 0.65);
 }
-.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="2"][data-mt-wiz-slot-filled="true"] {
-  border-color: #87f7c4;
-  background: linear-gradient(135deg, #1ea884 0%, #52e8a8 55%, #c9ffe4 100%);
+/* 槽位 1 & 6：支援魔晶石（靛蓝） */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="1"][data-mt-wiz-slot-filled="true"],
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="6"][data-mt-wiz-slot-filled="true"] {
+  border-color: #b4bdd9;
+  background: radial-gradient(circle at 35% 32%, #d6efff 0%, #4eb6ff 30%, #1b64d6 68%, #082361 100%);
   box-shadow:
-    0 0 0 1px var(--ffx-obs-0),
-    0 0 8px rgba(82, 232, 168, 0.4),
-    inset 2px 2px 0 rgba(255, 255, 255, 0.55),
-    inset -2px -2px 0 rgba(12, 10, 34, 0.42);
+    0 0 0 1px #090914,
+    0 0 9px rgba(78, 182, 255, 0.55),
+    inset 0 0 0 1px rgba(8, 12, 20, 0.65);
 }
-.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="3"][data-mt-wiz-slot-filled="true"] {
-  border-color: #fae06b;
-  background: linear-gradient(135deg, #a89e22 0%, #f0ca3a 55%, #fff3a6 100%);
+/* 槽位 2 & 7：指令魔晶石（明黄） */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="2"][data-mt-wiz-slot-filled="true"],
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="7"][data-mt-wiz-slot-filled="true"] {
+  border-color: #b4bdd9;
+  background: radial-gradient(circle at 35% 32%, #fffbd1 0%, #ffe445 30%, #c98f0e 68%, #543703 100%);
   box-shadow:
-    0 0 0 1px var(--ffx-obs-0),
-    0 0 9px rgba(240, 202, 58, 0.44),
-    inset 2px 2px 0 rgba(255, 255, 255, 0.55),
-    inset -2px -2px 0 rgba(18, 12, 6, 0.42);
+    0 0 0 1px #090914,
+    0 0 9px rgba(255, 228, 69, 0.55),
+    inset 0 0 0 1px rgba(8, 12, 20, 0.65);
 }
+/* 槽位 3 & 8：独立魔晶石（紫晶） */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="3"][data-mt-wiz-slot-filled="true"],
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="8"][data-mt-wiz-slot-filled="true"] {
+  border-color: #b4bdd9;
+  background: radial-gradient(circle at 35% 32%, #f4dcff 0%, #c870ff 30%, #7d28c9 68%, #340b5c 100%);
+  box-shadow:
+    0 0 0 1px #090914,
+    0 0 9px rgba(200, 112, 255, 0.55),
+    inset 0 0 0 1px rgba(8, 12, 20, 0.65);
+}
+/* 槽位 4 & 9：召唤魔晶石（绯红） */
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="4"][data-mt-wiz-slot-filled="true"],
-.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="5"][data-mt-wiz-slot-filled="true"],
-.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="6"][data-mt-wiz-slot-filled="true"],
-.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="7"][data-mt-wiz-slot-filled="true"],
-.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="8"][data-mt-wiz-slot-filled="true"],
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-index="9"][data-mt-wiz-slot-filled="true"] {
-  border-color: #fff099;
-  background: linear-gradient(135deg, #d98210 0%, #f5cd17 52%, #fff8cc 100%);
+  border-color: #b4bdd9;
+  background: radial-gradient(circle at 35% 32%, #ffd9de 0%, #ff576b 30%, #c41d34 68%, #520714 100%);
   box-shadow:
-    0 0 0 1px var(--ffx-obs-0),
-    0 0 10px rgba(245, 205, 23, 0.5),
-    inset 2px 2px 0 rgba(255, 255, 255, 0.6),
-    inset -2px -2px 0 rgba(36, 18, 4, 0.42);
+    0 0 0 1px #090914,
+    0 0 10px rgba(255, 87, 107, 0.6),
+    inset 0 0 0 1px rgba(8, 12, 20, 0.65);
 }
+/* 满额连携态：银金底框与桥杆 */
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget[data-mt-wiz-budget-mode="slots"][data-mt-wiz-budget-full="true"] .mt-host-wizard-block__budget-text {
   color: var(--ffx-lv);
   text-shadow: 0 1px 0 var(--ffx-ink-line), 0 0 8px rgba(245, 205, 23, 0.35);
 }
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget[data-mt-wiz-budget-mode="slots"][data-mt-wiz-budget-full="true"] .mt-host-wizard-block__budget-slot {
+  border-color: #dce2f7;
+}
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget[data-mt-wiz-budget-mode="slots"][data-mt-wiz-budget-full="true"] .mt-host-wizard-block__budget-slot:not(:first-child)::before {
+  background: linear-gradient(180deg, #f3ebcc 0%, #b8b29c 45%, #595548 85%, #26241f 100%);
+}
+/* 超额警示态 */
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget[data-mt-wiz-budget-mode="slots"][data-mt-wiz-over="true"] .mt-host-wizard-block__budget-slot[data-mt-wiz-slot-filled="true"] {
   border-color: var(--ffx-crisis-2);
-  background: linear-gradient(135deg, var(--ffx-crisis-1) 0%, var(--ffx-crisis-2) 100%);
 }
 
 /* 车卡器悬停细则浮窗（FF10 黑曜石石板 + 青色左竖条 + 0px 像素斜切） */
