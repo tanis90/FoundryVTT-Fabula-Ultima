@@ -942,15 +942,6 @@ export function validateCreateDraft(draft, catalog) {
 	if (!toText(normalized.concept?.name)) {
 		issues.push(issue('concept', 'error', '请填写角色名称。', 'name'));
 	}
-	if (!toText(normalized.concept?.identity)) {
-		issues.push(issue('concept', 'warning', '未填写角色身份，建议补充一句身份描述。', 'identity'));
-	}
-	if (!toText(normalized.concept?.theme)) {
-		issues.push(issue('concept', 'warning', '未选择角色主题。', 'theme'));
-	}
-	if (!toText(normalized.concept?.origin)) {
-		issues.push(issue('concept', 'warning', '未填写角色起源。', 'origin'));
-	}
 
 	// --- classes ---
 	const classEntries = Object.entries(normalized.classes ?? {}).filter(([, level]) => toInt(level, 0) > 0);
@@ -1039,7 +1030,7 @@ export function validateCreateDraft(draft, catalog) {
 			if (classSpellCount > spellcastingSl) {
 				issues.push(issue('skills', 'error', `法术数量（${classSpellCount}）超过施法技能等级上限（${spellcastingSl}）。`, classKey));
 			} else if (classSpellCount < spellcastingSl) {
-				issues.push(issue('skills', 'warning', `可再选择 ${spellcastingSl - classSpellCount} 个该职业的法术。`, classKey));
+				issues.push(issue('skills', 'warning', `「${classEntry?.name ?? classKey}」还可再选择 ${spellcastingSl - classSpellCount} 个法术。`, classKey));
 			}
 		}
 	}

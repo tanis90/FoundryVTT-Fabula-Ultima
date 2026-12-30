@@ -896,6 +896,21 @@ describe('3. 规则校验（create 5 步）', () => {
 		expect(warnings.some((issue) => issue.stepId === 'equipment' && /起始资金/.test(issue.message))).toBe(true);
 	});
 
+	it('空的身份 / 主题 / 起源不产生全局警告，法术未选满提醒带职业名', () => {
+		const draft = validCreateDraft(MOCK);
+		draft.concept.identity = '';
+		draft.concept.theme = '';
+		draft.concept.origin = '';
+		const clean = issueCounts(validateCreateDraft(normalizeCreateDraft(draft), MOCK));
+		expect(clean.errors).toEqual([]);
+		expect(clean.warnings).toEqual([]);
+
+		draft.spells = [keyOf(MOCK, 'spells', 'fire')];
+		const withSpellWarn = issueCounts(validateCreateDraft(normalizeCreateDraft(draft), MOCK));
+		expect(withSpellWarn.errors).toEqual([]);
+		expect(withSpellWarn.warnings.some((issue) => issue.stepId === 'skills' && /「[^」]+」还可再选择 1 个法术。/.test(issue.message))).toBe(true);
+	});
+
 	it('legacy bonds 字段被静默接受且从不产生 bonds 校验或 stepId', () => {
 		const base = validCreateDraft(MOCK);
 		// Default when omitted
