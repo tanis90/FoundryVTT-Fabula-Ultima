@@ -177,6 +177,7 @@ const EXACT_ICON_MAP = {
   "icons/magic/death/undead-ghost-scream-teal.webp": P("icons/undead.svg"),
   "icons/magic/death/mouth-bite-fangs-vampire.webp": P("affinities/icons/dark.png"),
   "icons/magic/control/fear-fright-monster-grin-red-orange.webp": P("statuses/Shaken.webp"),
+  // Only referenced by Symbol of Metamorphosis (skills + effects), never by heroic skills such as Spider's Web.
   "icons/magic/control/encase-creature-spider-hold.webp": P("statuses/Slow.webp"),
   "icons/magic/defensive/shield-barrier-glowing-triangle-teal.webp": P("statuses/Barrier.webp"),
   "icons/magic/symbols/rune-sigil-red-orange.webp": P("compendium/weapon-modules/arcane-module.png"),
@@ -228,7 +229,6 @@ const KEYWORD_ICON_RULES = [
   [/enrag|rage|fury|anger|frenzy|provok/, P("statuses/Enraged.webp")],
   [/shaken|fear|fright|terror|panic|horror/, P("statuses/Shaken.webp")],
   [/daz|confus|stun|dizzy|halluc/, P("statuses/Dazed.webp")],
-  [/slow|hold|bind|chain|web|snare|stop|hourglass|anchor/, P("statuses/Slow.webp")],
   [/weak|drain|wither|exhaust|debuff/, P("statuses/Weak.webp")],
   [/accel|haste|quicken|speed|swift|dash|turbo|stopwatch/, P("statuses/Accelerated.webp")],
   [/barrier|ward|reflect|mirror|shell|protect|aegis/, P("statuses/Barrier.webp")],
@@ -255,14 +255,87 @@ const KEYWORD_ICON_RULES = [
   [/spell|magic|arcane|mana|ether|mystic|wizard|orb|wand|staff/, P("icons/actions/action_spell.png")],
   [/dice|d20|roll|gamble|card/, P("icons/checks/roll_base.png")],
   [/attack|strike|hit|slash|pierce|thrust|punch|kick|melee/, P("icons/actions/action_attack.png")],
+  // Keep Slow below resource, weapon, class, and magic rules; avoid matching `.webp` ("web"), "hold", "bind", etc.
+  [/\bslow\b|hourglass|sloth|snail/, P("statuses/Slow.webp")],
 ];
+
+// Exact document-name icon overrides for core and high-frequency heroic skills and class skills.
+// Checked (for `heroic-skills` and `skills` packs only, when replacing `icons/...` paths) before
+// EXACT_ICON_MAP and KEYWORD_ICON_RULES, keyed by lowercased `docName.trim()`.
+const DOC_NAME_ICON_OVERRIDES = {
+  "extra hp": P("icons/resources/hp.png"),
+  "extra mp": P("icons/resources/mp.png"),
+  "extra ip": P("icons/resources/ip.png"),
+  "extra spells": P("icons/actions/action_spell.png"),
+  "ambidextrous": P("icons/checks/check_opposed.png"),
+  "deep pockets": P("icons/resources/ip.png"),
+  "disarming rhetoric": P("compendium/classes/orator/orator.png"),
+  "chimeric mastery": P("compendium/classes/chimerist/chimerist.png"),
+  "chimeric soul": P("compendium/classes/chimerist/chimerist.png"),
+  "heroic companion": P("compendium/classes/wayfarer/wayfarer.png"),
+  "perfect aim": P("icons/weapons/bow.png"),
+  "pillage": P("compendium/classes/rogue/rogue.png"),
+  "powerful shot": P("icons/weapons/bow.png"),
+  "powerful spell": P("icons/actions/action_spell.png"),
+  "powerful strike": P("icons/actions/action_attack.png"),
+  "repetition": P("compendium/classes/orator/orator.png"),
+  "upgrade": P("compendium/classes/tinkerer/tinkerer.png"),
+  "vanish": P("compendium/classes/rogue/rogue.png"),
+  "comet": P("affinities/icons/light.png"),
+  "hope": P("affinities/icons/light.png"),
+  "volcano": P("affinities/icons/fire.png"),
+  "monkey grip": P("icons/weapons/heavy.png"),
+  "tempest strike": P("icons/weapons/sword.png"),
+  "bastion": P("icons/actions/action_guard.png"),
+  "unbreakable": P("icons/actions/action_guard.png"),
+  "magitech override": P("compendium/classes/tinkerer/gadget/magitech.png"),
+  "double arrow": P("icons/weapons/bow.png"),
+  "bullet time": P("icons/weapons/firearm.png"),
+  "blade adept": P("icons/weapons/sword.png"),
+  "triple slash": P("icons/weapons/sword.png"),
+  "duel master": P("icons/checks/check_opposed.png"),
+  "hoplite": P("icons/weapons/spear.png"),
+  "magic guard": P("icons/actions/action_guard.png"),
+  "quick scan": P("icons/checks/check_open.png"),
+  "power chord": P("compendium/classes/chanter/chanter.png"),
+  "theme song": P("compendium/classes/chanter/chanter.png"),
+  "all you can eat": P("compendium/classes/gourmet/gourmet.png"),
+  "specialty of the house": P("compendium/classes/gourmet/gourmet.png"),
+  "skillful dosage": P("compendium/classes/tinkerer/gadget/alchemy.png"),
+  "grand summoning": P("compendium/classes/arcanist/arcanist.png"),
+  "steel witch": P("compendium/classes/pilot/pilot.png"),
+  "greater chloromancy": P("compendium/classes/floralist/floralist.png"),
+  "greater theriomorphosis": P("compendium/classes/mutant/mutant.png"),
+  "greater ecdysis": P("compendium/classes/mutant/mutant.png"),
+  "paso doble": P("compendium/classes/dancer/dancer.png"),
+  "cheer up!": P("compendium/classes/orator/orator.png"),
+  "bimagus": P("icons/actions/action_spell.png"),
+  "bend magic": P("icons/actions/action_spell.png"),
+  "fitcast": P("icons/actions/action_spell.png"),
+  "pulverizing strike": P("icons/actions/action_attack.png"),
+  "pulverizing strike (variant)": P("icons/actions/action_attack.png"),
+  "hit the nerve": P("icons/weapons/dagger.png"),
+  "silent hunter": P("compendium/classes/rogue/rogue.png"),
+  "decoy bait": P("compendium/classes/wayfarer/wayfarer.png"),
+  "side by side": P("compendium/classes/wayfarer/wayfarer.png"),
+  "it lives!": P("compendium/classes/necromancer/necromancer.png"),
+  // Remaining heroic skills that previously hit Slow.webp (or non-pixel .svg) via loose keyword matches
+  "auramancer's refraction": P("icons/actions/action_guard.png"),
+  "clean slate": P("compendium/classes/symbolist/symbolist.png"),
+  "dynamic synchronization": P("compendium/classes/pilot/pilot.png"),
+  "make it or break it": P("icons/checks/roll_high.png"),
+  "mimeoclepsis": P("compendium/classes/chimerist/chimerist.png"),
+  "nebulization": P("compendium/classes/tinkerer/gadget/alchemy.png"),
+  "spider's web": P("icons/weapons/flail.png"),
+  "swirling swarm": P("icons/weapons/thrown.png"),
+};
 
 function fallbackIconForContext(packName, docType) {
   if (packName === "vehicle-modules") return P("compendium/weapon-modules/esoteric-module.png");
   if (packName === "consumables") return P("compendium/consumables/elixir.png");
   if (packName === "basic-equipment" || packName === "rare-equipment") return P("icons/actions/action_equipment.png");
   if (packName === "game-master") return docType === "spell" ? P("icons/actions/action_spell.png") : P("icons/actions/action_objective.png");
-  if (packName === "heroic-skills") return P("icons/fus-sl-star.svg");
+  if (packName === "heroic-skills") return P("icons/resources/levelup.png");
   if (packName === "skills") return docType === "spell" ? P("icons/actions/action_spell.png") : P("icons/actions/action_skill.png");
   if (packName === "npcs") return P("icons/humanoid.svg");
   if (packName === "rollable-tables") return P("icons/checks/roll_base.png");
@@ -274,6 +347,7 @@ function fallbackIconForContext(packName, docType) {
 const iconStats = {
   totalDiscovered: 0,
   totalReplaced: 0,
+  overrideMatches: 0,
   exactMatches: 0,
   keywordMatches: 0,
   fallbackMatches: 0,
@@ -287,8 +361,17 @@ function mapIcon(srcPath, { packName, docType, docName, isHtml = false }) {
   iconStats.uniqueSourceIcons.add(srcPath);
   if (isHtml) iconStats.htmlReplaced += 1;
 
-  let target = EXACT_ICON_MAP[srcPath] ?? null;
-  let method = "exact";
+  const docKey = typeof docName === "string" ? docName.trim().toLowerCase() : "";
+  const overrideTarget = (packName === "heroic-skills" || packName === "skills")
+    ? DOC_NAME_ICON_OVERRIDES[docKey]
+    : null;
+
+  let target = overrideTarget ?? null;
+  let method = "override";
+  if (!target) {
+    target = EXACT_ICON_MAP[srcPath] ?? null;
+    method = "exact";
+  }
   if (!target) {
     const haystack = `${srcPath} ${docName ?? ""}`.toLowerCase();
     for (const [re, candidate] of KEYWORD_ICON_RULES) {
@@ -306,7 +389,8 @@ function mapIcon(srcPath, { packName, docType, docName, isHtml = false }) {
 
   mustExist(target);
   iconStats.totalReplaced += 1;
-  if (method === "exact") iconStats.exactMatches += 1;
+  if (method === "override") iconStats.overrideMatches += 1;
+  else if (method === "exact") iconStats.exactMatches += 1;
   else if (method === "keyword") iconStats.keywordMatches += 1;
   else iconStats.fallbackMatches += 1;
 
@@ -641,6 +725,7 @@ const manifest = {
     brokenStaticPaths: verifyErrors.filter((e) => e.includes("broken")).length,
     checkedStaticRefs,
     uniqueSourceIcons: iconStats.uniqueSourceIcons.size,
+    overrideMatches: iconStats.overrideMatches,
     exactMatches: iconStats.exactMatches,
     keywordMatches: iconStats.keywordMatches,
     fallbackMatches: iconStats.fallbackMatches,
@@ -666,7 +751,7 @@ console.log(`  Exported packs:    ${exportedPacks.length} (${exportedPacks.reduc
 console.log(`  Deferred packs:    ${deferredPacks.length} (${deferredPacks.reduce((s, p) => s + p.docs, 0)} docs)`);
 console.log(`  Deferred entries:  ${deferredEntries.length}`);
 console.log(`  Icons discovered:  ${iconStats.totalDiscovered} (${iconStats.uniqueSourceIcons.size} unique)`);
-console.log(`  Icons replaced:    ${iconStats.totalReplaced} (exact=${iconStats.exactMatches}, keyword=${iconStats.keywordMatches}, fallback=${iconStats.fallbackMatches}, html=${iconStats.htmlReplaced})`);
+console.log(`  Icons replaced:    ${iconStats.totalReplaced} (override=${iconStats.overrideMatches}, exact=${iconStats.exactMatches}, keyword=${iconStats.keywordMatches}, fallback=${iconStats.fallbackMatches}, html=${iconStats.htmlReplaced})`);
 console.log(`  Static refs check: ${checkedStaticRefs} verified, ${manifest.iconSanitization.brokenStaticPaths} broken`);
 console.log(`  Icons residual:    ${manifest.iconSanitization.residualFoundryIcons}`);
 

@@ -1,11 +1,14 @@
 /**
  * Arcane Family host integration: card-slot adapter for the ProjectFU wizard live preview
- * (FF10 Spira Slate skin, `.fu-wiz-preview-*` contract defined in `01-host-shell.css`).
+ * (FF10 Spira Slate & Pearl + 16-bit pixel skin, `.fu-wiz-preview*` contract shared with
+ * `styles/css/spira-slate/01-host-shell.css`).
  *
  * Pure ESM with zero DOM / Foundry runtime dependencies: every input is a plain object so
  * the adapter can be exercised directly from Node or Vitest. All dynamic text coming from
  * drafts, compendium entries and actors is escaped through `esc()` before being joined into
- * HTML — never interpolate raw values.
+ * HTML — never interpolate raw values. Images never use inline JS handlers (`onerror`, etc.)
+ * so they stay compatible with strict host CSP; every `src` is escaped via `esc()` and falls
+ * back to a verified local pixel icon under `systems/projectfu/styles/static/`.
  *
  * Snapshot shape consumed by the host card slot:
  *   { id, kind, contentHash, mode, ...previewDoc fields }
@@ -16,6 +19,36 @@
 const ADAPTER_ID = 'projectfu';
 const PREVIEW_KIND = 'projectfu-wizard-preview';
 const DEFAULT_NAME = '未命名英雄';
+
+const STATIC_ROOT = 'systems/projectfu/styles/static';
+
+/** Verified local pixel icons served by Foundry / ArcaneMap from the system static folder. */
+const ICONS = Object.freeze({
+	hp: `${STATIC_ROOT}/icons/resources/hp.png`,
+	mp: `${STATIC_ROOT}/icons/resources/mp.png`,
+	ip: `${STATIC_ROOT}/icons/resources/ip.png`,
+	fp: `${STATIC_ROOT}/icons/resources/fp.png`,
+	zenit: `${STATIC_ROOT}/icons/resources/zenit.png`,
+	xp: `${STATIC_ROOT}/icons/resources/xp.png`,
+	def: `${STATIC_ROOT}/compendium/armor/bronze-shield.png`,
+	mdef: `${STATIC_ROOT}/compendium/armor/runic-shield.png`,
+	init: `${STATIC_ROOT}/statuses/Accelerated.webp`,
+	attribute: Object.freeze({
+		dex: `${STATIC_ROOT}/icons/attributes/dex.png`,
+		ins: `${STATIC_ROOT}/icons/attributes/ins.png`,
+		mig: `${STATIC_ROOT}/icons/attributes/mig.png`,
+		wlp: `${STATIC_ROOT}/icons/attributes/wlp.png`,
+	}),
+	class: `${STATIC_ROOT}/icons/checks/check_attribute.png`,
+	armor: `${STATIC_ROOT}/compendium/armor/no-armor.png`,
+	shield: `${STATIC_ROOT}/compendium/armor/bronze-shield.png`,
+	weapon: `${STATIC_ROOT}/icons/actions/action_attack.png`,
+	skill: `${STATIC_ROOT}/icons/actions/action_skill.png`,
+	spell: `${STATIC_ROOT}/icons/actions/action_spell.png`,
+	heroic: `${STATIC_ROOT}/icons/resources/levelup.png`,
+	arcanum: `${STATIC_ROOT}/compendium/classes/arcanist/arcanum_v2.png`,
+});
+
 const ATTRIBUTE_ORDER = Object.freeze(['dex', 'ins', 'mig', 'wlp']);
 const ATTRIBUTE_LABELS = Object.freeze({
 	dex: 'DEX',
@@ -37,6 +70,16 @@ const EQUIPMENT_TYPE_LABELS = Object.freeze({
 	armor: '防具',
 	shield: '盾牌',
 });
+const GADGET_TRACKS = Object.freeze([
+	Object.freeze({ key: 'alchemy', label: '炼金', icon: `${STATIC_ROOT}/compendium/classes/tinkerer/gadget/alchemy.png` }),
+	Object.freeze({ key: 'infusion', label: '灌注', icon: `${STATIC_ROOT}/compendium/classes/tinkerer/gadget/infusion-basic.png` }),
+	Object.freeze({ key: 'magitech', label: '魔科技', icon: `${STATIC_ROOT}/compendium/classes/tinkerer/gadget/magitech.png` }),
+]);
+const SLOT_SPECS = Object.freeze([
+	Object.freeze({ key: 'mainHand', label: '主手', emptyText: '空', emptyIcon: ICONS.weapon, fallbackIcon: ICONS.weapon }),
+	Object.freeze({ key: 'offHand', label: '副手', emptyText: '空', emptyIcon: ICONS.shield, fallbackIcon: ICONS.weapon }),
+	Object.freeze({ key: 'armor', label: '防具', emptyText: '无甲', emptyIcon: ICONS.armor, fallbackIcon: ICONS.armor }),
+]);
 
 // ---------------------------------------------------------------------------
 // small helpers
@@ -55,6 +98,15 @@ function esc(value) {
 		.replace(/>/g, '&gt;')
 		.replace(/"/g, '&quot;')
 		.replace(/'/g, '&#39;');
+}
+
+/**
+ * Whether a value is a non-array plain-ish object.
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isRecord(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
 
 /**
@@ -92,7 +144,7 @@ function toText(value) {
 /**
  * Read a collection (Array / Iterable / Set / Map / plain object) as an array.
  * @param {unknown} collection
- * @returns {Object[]}
+ * @returns {any[]}
  */
 function toArray(collection) {
 	if (!collection) return [];
@@ -131,7 +183,10 @@ function fnv1a(input) {
 }
 
 /**
- * Build a deterministic content hash for a preview document.
+ * Build a deterministic content hash for a normalized preview document.
+ * Every normalized field (portraits, icons, slots, arcana, gadgets, magisphere spells,
+ * DEF/M.DEF, gains, identity/theme changes, etc.) participates in this hash so the host
+ * preview refreshes whenever any visual or numeric input changes.
  * @param {Object} doc
  * @returns {string}
  */
@@ -154,6 +209,40 @@ function firstText(...candidates) {
 		if (text) return text;
 	}
 	return '';
+}
+
+/**
+ * Sanitize an icon URL/path for `<img src>`: trims whitespace and rejects script schemes.
+ * Output is still escaped with `esc()` at interpolation time.
+ * @param {unknown} value
+ * @returns {string}
+ */
+function safeIconUrl(value) {
+	const text = toText(value);
+	if (!text) return '';
+	if (/^(?:javascript|vbscript)\s*:/i.test(text)) return '';
+	return text;
+}
+
+/**
+ * Resolve an icon path or fall back to a verified local pixel icon.
+ * @param {unknown} value
+ * @param {string} fallback
+ * @returns {string}
+ */
+function iconOr(value, fallback) {
+	return safeIconUrl(value) || toText(fallback);
+}
+
+/**
+ * Category fallback icon for equipment items.
+ * @param {string} type
+ * @returns {string}
+ */
+function equipmentFallbackIcon(type) {
+	if (type === 'armor') return ICONS.armor;
+	if (type === 'shield') return ICONS.shield;
+	return ICONS.weapon;
 }
 
 /**
@@ -183,53 +272,122 @@ function readResource(system, key, sub) {
 	return readNumber(system?.resources?.[key]?.[sub], 0);
 }
 
+/**
+ * Normalize a `{ name, icon }` slot entry, returning `null` when unoccupied.
+ * @param {unknown} value
+ * @param {string} fallbackIcon
+ * @returns {{ name: string, icon: string } | null}
+ */
+function normalizeSlot(value, fallbackIcon) {
+	if (!isRecord(value)) return null;
+	const name = toText(value.name);
+	if (!name) return null;
+	return { name, icon: iconOr(value.icon, fallbackIcon) };
+}
+
+/**
+ * Normalize a `{ before, after }` change entry (identity / theme).
+ * @param {unknown} value
+ * @returns {{ before: string, after: string } | null}
+ */
+function normalizeChange(value) {
+	if (!isRecord(value)) return null;
+	const before = toText(value.before);
+	const after = toText(value.after);
+	if (!before && !after) return null;
+	return { before, after };
+}
+
 // ---------------------------------------------------------------------------
 // snapshot normalization
 // ---------------------------------------------------------------------------
 
 /**
- * Normalize a preview document into a complete, defensive snapshot.
+ * Normalize a create-mode preview document into a complete, defensive snapshot.
  * @param {Object} doc
  * @returns {Object}
  */
 function normalizeCreateDoc(doc) {
-	const concept = doc?.concept && typeof doc.concept === 'object' ? doc.concept : {};
-	const stats = doc?.stats && typeof doc.stats === 'object' ? doc.stats : {};
-	const attributes = doc?.attributes && typeof doc.attributes === 'object' ? doc.attributes : {};
+	const concept = isRecord(doc?.concept) ? doc.concept : {};
+	const stats = isRecord(doc?.stats) ? doc.stats : {};
+	const attributes = isRecord(doc?.attributes) ? doc.attributes : {};
 
 	const classes = toArray(doc?.classes)
-		.filter((entry) => entry && typeof entry === 'object')
+		.filter((entry) => isRecord(entry))
 		.map((entry) => ({
 			name: toText(entry.name),
 			level: toInt(entry.level, 0),
 			sourceLabel: toText(entry.sourceLabel),
+			icon: iconOr(entry.icon, ICONS.class),
 		}));
 
 	const skills = toArray(doc?.skills)
-		.filter((entry) => entry && typeof entry === 'object')
+		.filter((entry) => isRecord(entry))
 		.map((entry) => ({
 			name: toText(entry.name),
 			level: toInt(entry.level, 0),
 			className: toText(entry.className),
+			icon: iconOr(entry.icon, ICONS.skill),
 		}));
 
 	const spells = toArray(doc?.spells)
-		.filter((entry) => entry && typeof entry === 'object')
+		.filter((entry) => isRecord(entry))
 		.map((entry) => ({
 			name: toText(entry.name),
 			className: toText(entry.className),
+			icon: iconOr(entry.icon, ICONS.spell),
+			mpCost: toInt(entry.mpCost, 0),
 		}));
+
+	const arcana = (() => {
+		if (!isRecord(doc?.arcana)) return null;
+		const name = toText(doc.arcana.name);
+		const rawIcon = safeIconUrl(doc.arcana.icon);
+		if (!name && !rawIcon) return null;
+		return { name, icon: iconOr(rawIcon, ICONS.arcanum) };
+	})();
+
+	const gadgets = isRecord(doc?.gadgets)
+		? {
+				alchemy: toInt(doc.gadgets.alchemy, 0),
+				infusion: toInt(doc.gadgets.infusion, 0),
+				magitech: toInt(doc.gadgets.magitech, 0),
+			}
+		: null;
+
+	const magisphereSpells = toArray(doc?.magisphereSpells)
+		.filter((entry) => isRecord(entry) || toText(entry))
+		.map((entry) => (isRecord(entry) ? { name: toText(entry.name), icon: iconOr(entry.icon, ICONS.spell) } : { name: toText(entry), icon: ICONS.spell }))
+		.filter((entry) => entry.name);
 
 	const equipment = toArray(doc?.equipment)
-		.filter((entry) => entry && typeof entry === 'object')
-		.map((entry) => ({
-			name: toText(entry.name),
-			type: toText(entry.type),
-			cost: toInt(entry.cost, 0),
-		}));
+		.filter((entry) => isRecord(entry))
+		.map((entry) => {
+			const type = toText(entry.type);
+			return {
+				name: toText(entry.name),
+				type,
+				cost: toInt(entry.cost, 0),
+				icon: iconOr(entry.icon, equipmentFallbackIcon(type)),
+			};
+		});
+
+	const rawSlots = isRecord(doc?.equippedSlots) ? doc.equippedSlots : {};
+	const equippedSlots = {
+		mainHand: normalizeSlot(rawSlots.mainHand, ICONS.weapon),
+		offHand: normalizeSlot(rawSlots.offHand, ICONS.weapon),
+		armor: normalizeSlot(rawSlots.armor, ICONS.armor),
+	};
+
+	const rawSkillBonuses = isRecord(doc?.skillBonuses) ? doc.skillBonuses : {};
+	const skillBonuses = {
+		hp: toInt(rawSkillBonuses.hp, 0),
+		mp: toInt(rawSkillBonuses.mp, 0),
+		def: toInt(rawSkillBonuses.def, 0),
+	};
 
 	const bonds = toArray(doc?.bonds)
-		.filter((entry) => entry && typeof entry === 'object')
+		.filter((entry) => isRecord(entry))
 		.map((entry) => ({
 			name: toText(entry.name),
 			emotions: toArray(entry.emotions)
@@ -244,6 +402,7 @@ function normalizeCreateDoc(doc) {
 	return {
 		kind: PREVIEW_KIND,
 		mode: 'create',
+		portraitIcon: iconOr(doc?.portraitIcon, firstText(classes[0]?.icon, ICONS.class)),
 		concept: {
 			name: toText(concept.name),
 			pronouns: toText(concept.pronouns),
@@ -271,11 +430,16 @@ function normalizeCreateDoc(doc) {
 			startingRoll: stats.startingRoll === null || stats.startingRoll === undefined ? null : toInt(stats.startingRoll, 0),
 			totalZenit: toInt(stats.totalZenit, 0),
 		},
-		benefits: doc?.benefits && typeof doc.benefits === 'object' ? doc.benefits : {},
+		benefits: isRecord(doc?.benefits) ? doc.benefits : {},
+		skillBonuses,
 		classes,
 		skills,
 		spells,
+		arcana,
+		gadgets,
+		magisphereSpells,
 		equipment,
+		equippedSlots,
 		bonds,
 	};
 }
@@ -288,33 +452,47 @@ function normalizeCreateDoc(doc) {
 function normalizeAdvanceDoc(doc) {
 	const fromLevel = toInt(doc?.fromLevel, 1);
 	const toLevel = toInt(doc?.toLevel, fromLevel + 1);
+	const defBefore = toInt(doc?.defBefore, 0);
+	const mdefBefore = toInt(doc?.mdefBefore, 0);
 
-	const targetClass = doc?.targetClass && typeof doc.targetClass === 'object'
+	const targetClass = isRecord(doc?.targetClass)
 		? {
 				name: toText(doc.targetClass.name),
 				fromLevel: toInt(doc.targetClass.fromLevel, 0),
 				toLevel: toInt(doc.targetClass.toLevel, 1),
 				mastered: Boolean(doc.targetClass.mastered) || toInt(doc.targetClass.toLevel, 0) >= 10,
 				isNew: Boolean(doc.targetClass.isNew),
+				icon: iconOr(doc.targetClass.icon, ICONS.class),
 			}
 		: null;
 
-	const targetSkill = doc?.targetSkill && typeof doc.targetSkill === 'object'
+	const targetSkill = isRecord(doc?.targetSkill)
 		? {
 				name: toText(doc.targetSkill.name),
 				fromLevel: toInt(doc.targetSkill.fromLevel, 0),
 				toLevel: toInt(doc.targetSkill.toLevel, 1),
 				isNew: Boolean(doc.targetSkill.isNew),
+				icon: iconOr(doc.targetSkill.icon, ICONS.skill),
 			}
 		: null;
 
-	const newSpell = doc?.newSpell && typeof doc.newSpell === 'object' ? { name: toText(doc.newSpell.name) } : null;
-
-	const heroicSkill = doc?.heroicSkill && typeof doc.heroicSkill === 'object'
-		? { name: toText(doc.heroicSkill.name), sourceLabel: toText(doc.heroicSkill.sourceLabel) }
+	const newSpell = isRecord(doc?.newSpell)
+		? {
+				name: toText(doc.newSpell.name),
+				icon: iconOr(doc.newSpell.icon, ICONS.spell),
+				mpCost: toInt(doc.newSpell.mpCost, 0),
+			}
 		: null;
 
-	const attributeUpgrade = doc?.attributeUpgrade && typeof doc.attributeUpgrade === 'object'
+	const heroicSkill = isRecord(doc?.heroicSkill)
+		? {
+				name: toText(doc.heroicSkill.name),
+				sourceLabel: toText(doc.heroicSkill.sourceLabel),
+				icon: iconOr(doc.heroicSkill.icon, ICONS.heroic),
+			}
+		: null;
+
+	const attributeUpgrade = isRecord(doc?.attributeUpgrade)
 		? {
 				key: toText(doc.attributeUpgrade.key),
 				label: toText(doc.attributeUpgrade.label),
@@ -323,9 +501,14 @@ function normalizeAdvanceDoc(doc) {
 			}
 		: null;
 
+	const gains = toArray(doc?.gains)
+		.map((entry) => toText(entry))
+		.filter(Boolean);
+
 	return {
 		kind: PREVIEW_KIND,
 		mode: 'advance',
+		portraitIcon: iconOr(doc?.portraitIcon, firstText(targetClass?.icon, ICONS.class)),
 		actorName: toText(doc?.actorName),
 		fromLevel,
 		toLevel,
@@ -333,15 +516,34 @@ function normalizeAdvanceDoc(doc) {
 		hpAfter: toInt(doc?.hpAfter, 0),
 		mpBefore: toInt(doc?.mpBefore, 0),
 		mpAfter: toInt(doc?.mpAfter, 0),
+		defBefore,
+		defAfter: toInt(doc?.defAfter, defBefore),
+		mdefBefore,
+		mdefAfter: toInt(doc?.mdefAfter, mdefBefore),
 		expBefore: toInt(doc?.expBefore, 0),
 		expAfter: toInt(doc?.expAfter, 0),
 		spendExp: Boolean(doc?.spendExp),
+		identity: toText(doc?.identity),
+		theme: toText(doc?.theme),
+		origin: toText(doc?.origin),
 		targetClass,
 		targetSkill,
 		newSpell,
 		heroicSkill,
 		attributeUpgrade,
+		gains,
+		identityChange: normalizeChange(doc?.identityChange),
+		themeChange: normalizeChange(doc?.themeChange),
 	};
+}
+
+/**
+ * Whether an item system block marks an item as currently equipped.
+ * @param {Object} itemSystem
+ * @returns {boolean}
+ */
+function isItemEquipped(itemSystem) {
+	return Boolean(itemSystem?.equipped === true || itemSystem?.equipped?.value === true || itemSystem?.isEquipped === true || itemSystem?.isEquipped?.value === true);
 }
 
 /**
@@ -351,7 +553,7 @@ function normalizeAdvanceDoc(doc) {
  * @returns {Object}
  */
 function snapshotFromActor(actor) {
-	const system = actor?.system && typeof actor.system === 'object' ? actor.system : {};
+	const system = isRecord(actor?.system) ? actor.system : {};
 	const items = toArray(actor?.items);
 	const attributes = {};
 	for (const key of ATTRIBUTE_ORDER) attributes[key] = readActorAttribute(system, key);
@@ -361,8 +563,8 @@ function snapshotFromActor(actor) {
 		crisis: Math.floor(readResource(system, 'hp', 'max') / 2),
 		mpMax: readResource(system, 'mp', 'max'),
 		ipMax: readResource(system, 'ip', 'max') || 6,
-		def: readNumber(system?.attributes?.def?.value ?? system?.stats?.def?.value ?? system?.stats?.def, 0),
-		mdef: readNumber(system?.attributes?.mdef?.value ?? system?.stats?.mdef?.value ?? system?.stats?.mdef, 0),
+		def: readNumber(system?.attributes?.def?.value ?? system?.derived?.def?.value ?? system?.stats?.def?.value ?? system?.stats?.def, 0),
+		mdef: readNumber(system?.attributes?.mdef?.value ?? system?.derived?.mdef?.value ?? system?.stats?.mdef?.value ?? system?.stats?.mdef, 0),
 		init: readNumber(system?.attributes?.init?.value ?? system?.stats?.init?.value ?? system?.stats?.init, 0),
 		spentZenit: 0,
 		remainingBudget: 0,
@@ -374,38 +576,63 @@ function snapshotFromActor(actor) {
 	const skills = [];
 	const spells = [];
 	const equipment = [];
+	const gearBySlot = { weapon: [], armor: [], shield: [] };
 
 	for (const item of items) {
-		if (!item || typeof item !== 'object') continue;
-		const itemSystem = item.system && typeof item.system === 'object' ? item.system : {};
+		if (!isRecord(item)) continue;
+		const itemSystem = isRecord(item.system) ? item.system : {};
 		const type = toText(item.type ?? itemSystem.type);
 		const name = toText(item.name);
 		if (!name) continue;
+		const rawImg = item.img ?? itemSystem.img;
 
 		if (type === 'class') {
 			classes.push({
 				name,
 				level: readNumber(itemSystem.level, 0),
 				sourceLabel: firstText(itemSystem.sourceLabel, itemSystem.source, ''),
+				icon: iconOr(rawImg, ICONS.class),
 			});
 		} else if (type === 'skill') {
 			skills.push({
 				name,
 				level: readNumber(itemSystem.level, 0),
 				className: firstText(itemSystem.class?.value, itemSystem.class, ''),
+				icon: iconOr(rawImg, ICONS.skill),
 			});
 		} else if (type === 'spell') {
-			spells.push({ name, className: firstText(itemSystem.class?.value, itemSystem.class, '') });
+			spells.push({
+				name,
+				className: firstText(itemSystem.class?.value, itemSystem.class, ''),
+				icon: iconOr(rawImg, ICONS.spell),
+				mpCost: readNumber(itemSystem.mpCost ?? itemSystem.cost?.amount, 0),
+			});
 		} else if (type === 'weapon' || type === 'armor' || type === 'shield') {
-			equipment.push({ name, type, cost: readNumber(itemSystem.cost, 0) });
+			const icon = iconOr(rawImg, equipmentFallbackIcon(type));
+			const equipped = isItemEquipped(itemSystem);
+			equipment.push({ name, type, cost: readNumber(itemSystem.cost, 0), icon });
+			if (gearBySlot[type]) gearBySlot[type].push({ name, icon, equipped });
 		}
 	}
+
+	const pickGear = (list, preferEquipped = true) => {
+		if (!list.length) return null;
+		const chosen = (preferEquipped ? list.find((entry) => entry.equipped) : null) ?? list[0];
+		return { name: chosen.name, icon: chosen.icon };
+	};
+
+	const weapons = gearBySlot.weapon;
+	const mainWeapon = weapons.find((entry) => entry.equipped) ?? weapons[0] ?? null;
+	const offWeapon = mainWeapon ? weapons.find((entry) => entry !== mainWeapon && entry.equipped) ?? weapons.find((entry) => entry !== mainWeapon) ?? null : null;
+	const mainHandEntry = mainWeapon ? { name: mainWeapon.name, icon: mainWeapon.icon } : null;
+	const offHandEntry = pickGear(gearBySlot.shield) ?? (offWeapon ? { name: offWeapon.name, icon: offWeapon.icon } : null);
+	const armorEntry = pickGear(gearBySlot.armor);
 
 	const level = readNumber(system?.level, 0) || classes.reduce((sum, entry) => sum + entry.level, 0) || 1;
 
 	const bonds = [];
 	for (const bond of toArray(system?.bonds)) {
-		if (!bond || typeof bond !== 'object') continue;
+		if (!isRecord(bond)) continue;
 		const name = toText(bond.name ?? bond.label);
 		if (!name) continue;
 		bonds.push({ name, emotions: BOND_AXES.map((axis) => toText(bond[axis])).filter(Boolean) });
@@ -414,12 +641,13 @@ function snapshotFromActor(actor) {
 	return normalizeCreateDoc({
 		kind: PREVIEW_KIND,
 		mode: 'create',
+		portraitIcon: firstText(classes[0]?.icon, ICONS.class),
 		concept: {
 			name: toText(actor?.name),
 			pronouns: '',
-			identity: firstText(system?.concept?.identity, ''),
-			theme: firstText(system?.concept?.theme, ''),
-			origin: firstText(system?.concept?.origin, ''),
+			identity: firstText(system?.concept?.identity, system?.traits?.identity?.value, ''),
+			theme: firstText(system?.concept?.theme, system?.traits?.theme?.value, ''),
+			origin: firstText(system?.concept?.origin, system?.traits?.origin?.value, ''),
 		},
 		level,
 		attributes,
@@ -428,6 +656,7 @@ function snapshotFromActor(actor) {
 		skills,
 		spells,
 		equipment,
+		equippedSlots: { mainHand: mainHandEntry, offHand: offHandEntry, armor: armorEntry },
 		bonds,
 	});
 }
@@ -438,10 +667,10 @@ function snapshotFromActor(actor) {
  * @returns {Object}
  */
 function normalizeSnapshot(doc) {
-	if (doc && typeof doc === 'object' && doc.kind === PREVIEW_KIND) {
+	if (isRecord(doc) && doc.kind === PREVIEW_KIND) {
 		return doc.mode === 'advance' ? normalizeAdvanceDoc(doc) : normalizeCreateDoc(doc);
 	}
-	if (doc && typeof doc === 'object') return snapshotFromActor(doc);
+	if (isRecord(doc)) return snapshotFromActor(doc);
 	return normalizeCreateDoc({});
 }
 
@@ -450,55 +679,162 @@ function normalizeSnapshot(doc) {
 // ---------------------------------------------------------------------------
 
 /**
- * Render one clumped resource bar row.
- * @param {Object} options
+ * Render a pixel `<img>` with safe escaped `src`, fixed aspect dimensions and no inline JS.
+ * Returns `''` when no usable icon path exists.
+ * @param {string} className
+ * @param {unknown} src
+ * @param {number} size
  * @returns {string}
  */
-function renderBarRow({ modifier, label, value, fillPercent }) {
-	const width = Math.max(0, Math.min(100, fillPercent));
-	return (
-		`<div class="fu-wiz-bar-row ${modifier}">` +
-		`<span class="fu-wiz-bar-label">${esc(label)}</span>` +
-		`<span class="fu-wiz-bar-value">${esc(value)}</span>` +
-		`<span class="fu-wiz-bar-track" role="progressbar" aria-hidden="true">` +
-		`<span class="fu-wiz-bar-fill ${modifier}" style="width:${width}%"></span>` +
-		`</span>` +
-		`</div>`
-	);
+function renderPixelImg(className, src, size) {
+	const cleanSrc = safeIconUrl(src);
+	if (!cleanSrc) return '';
+	return `<img class="${esc(className)}" data-fu-pixel="true" src="${esc(cleanSrc)}" alt="" width="${esc(size)}" height="${esc(size)}" decoding="async">`;
 }
 
 /**
- * Render a stat cell for the 4-attribute grid / derived stats.
- * @param {string} label
- * @param {string} value
- * @returns {string}
- */
-function renderStatCell(label, value) {
-	return (
-		`<div class="fu-wiz-stat-cell">` +
-		`<span class="fu-wiz-stat-label">${esc(label)}</span>` +
-		`<strong class="fu-wiz-stat-value">${esc(value)}</strong>` +
-		`</div>`
-	);
-}
-
-/**
- * Render the preview banner.
+ * Render the FF10 banner (pixel portrait + body name/traits + obsidian medallion).
  * @param {Object} options
  * @returns {string}
  */
-function renderBanner({ name, lvLabel, identity, theme, origin }) {
-	const meta = [identity, theme, origin]
-		.filter((part) => toText(part))
-		.map((part) => esc(part))
-		.join(' · ');
+function renderBanner({ mode, name, portraitIcon, medallionLevel, fromLevel, toLevel, identity, theme, origin }) {
+	const identityText = toText(identity);
+	const themeText = toText(theme);
+	const originText = toText(origin);
+	const traits =
+		(identityText ? `<span class="fu-wiz-preview-identity">${esc(identityText)}</span>` : '') +
+		(themeText ? `<span class="fu-wiz-preview-theme">${esc(themeText)}</span>` : '') +
+		(originText ? `<span class="fu-wiz-preview-origin">${esc(originText)}</span>` : '');
+
+	const lvRange = mode === 'advance' ? `<span class="fu-wiz-preview-lv-range">LV ${esc(fromLevel)} → LV ${esc(toLevel)}</span>` : '';
+
 	return (
 		`<div class="fu-wiz-preview-banner">` +
+		`<div class="fu-wiz-preview-portrait">${renderPixelImg('fu-wiz-preview-portrait-img', iconOr(portraitIcon, ICONS.class), 64)}</div>` +
+		`<div class="fu-wiz-preview-banner-body">` +
 		`<h3 class="fu-wiz-preview-name">${esc(name)}</h3>` +
-		`<span class="fu-wiz-preview-lv">${esc(lvLabel)}</span>` +
-		(meta ? `<div class="fu-wiz-preview-identity">${meta}</div>` : '') +
+		lvRange +
+		`<div class="fu-wiz-preview-traits">${traits}</div>` +
+		`</div>` +
+		`<div class="fu-wiz-preview-medallion"><span class="fu-wiz-preview-medallion-label">LV</span><span class="fu-wiz-preview-medallion-val">${esc(medallionLevel)}</span></div>` +
 		`</div>`
 	);
+}
+
+/**
+ * Render create-mode HP / MP bars and segmented IP gauge.
+ * @param {Object} stats
+ * @returns {string}
+ */
+function renderCreateBars(stats) {
+	const hpMax = Math.max(0, toInt(stats.hpMax, 0));
+	const crisis = toInt(stats.crisis, Math.floor(hpMax / 2));
+	const mpMax = Math.max(0, toInt(stats.mpMax, 0));
+	const ipMax = Math.max(0, toInt(stats.ipMax, 0));
+	const segmentCount = Math.max(6, Math.min(12, ipMax));
+
+	const barRow = (modifier, iconSrc, label, trackHtml, valueText) =>
+		`<div class="fu-wiz-bar ${modifier}">` +
+		renderPixelImg('fu-wiz-icon', iconSrc, 32) +
+		`<span class="fu-wiz-bar-label">${esc(label)}</span>` +
+		trackHtml +
+		`<span class="fu-wiz-bar-value">${esc(valueText)}</span>` +
+		`</div>`;
+
+	const gaugeTrack = (modifier, max) =>
+		`<div class="fu-wiz-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="${esc(max)}" aria-valuenow="${esc(max)}">` +
+		`<div class="fu-wiz-bar-fill ${modifier}" style="width:${max > 0 ? 100 : 0}%"></div>` +
+		`</div>`;
+
+	const segments = Array.from({ length: segmentCount }, () => '<span class="fu-wiz-ip-seg is-filled"></span>').join('');
+
+	return (
+		`<div class="fu-wiz-preview-bars">` +
+		barRow('is-hp', ICONS.hp, 'HP', gaugeTrack('is-hp', hpMax), `${hpMax} / ${hpMax} (危机 ${crisis})`) +
+		barRow('is-mp', ICONS.mp, 'MP', gaugeTrack('is-mp', mpMax), `${mpMax} / ${mpMax}`) +
+		barRow('is-ip', ICONS.ip, 'IP', `<div class="fu-wiz-ip-segments">${segments}</div>`, `${ipMax} / ${ipMax}`) +
+		`</div>`
+	);
+}
+
+/**
+ * Render one compact stat chip with a pixel icon.
+ * @param {string} iconSrc
+ * @param {string} label
+ * @param {string|number} value
+ * @returns {string}
+ */
+function renderStatChip(iconSrc, label, value) {
+	return (
+		`<div class="fu-wiz-stat-chip">` +
+		renderPixelImg('fu-wiz-icon', iconSrc, 32) +
+		`<span class="fu-wiz-stat-chip-label">${esc(label)}</span> ` +
+		`<strong class="fu-wiz-stat-chip-value">${esc(value)}</strong>` +
+		`</div>`
+	);
+}
+
+/**
+ * Render the 5-chip compact derived stat strip.
+ * @param {Object} stats
+ * @returns {string}
+ */
+function renderCreateStatStrip(stats) {
+	const totalZenit = toInt(stats.totalZenit, 0);
+	return (
+		`<div class="fu-wiz-preview-stat-strip">` +
+		renderStatChip(ICONS.def, '物防', toInt(stats.def, 0)) +
+		renderStatChip(ICONS.mdef, '魔防', toInt(stats.mdef, 0)) +
+		renderStatChip(ICONS.init, '先攻', toInt(stats.init, 0)) +
+		renderStatChip(ICONS.fp, '物语点', 3) +
+		renderStatChip(ICONS.zenit, '资金', `${totalZenit}Z`) +
+		`</div>`
+	);
+}
+
+/**
+ * Render the 2×2 attribute grid (DEX / INS / MIG / WLP).
+ * @param {Object} attributes
+ * @returns {string}
+ */
+function renderCreateAttributeGrid(attributes) {
+	const cells = ATTRIBUTE_ORDER.map((key) => {
+		const die = toInt(attributes?.[key], 0);
+		const dieLabel = die > 0 ? `d${die}` : '—';
+		return (
+			`<div class="fu-wiz-attr-cell">` +
+			renderPixelImg('fu-wiz-icon', ICONS.attribute[key], 32) +
+			`<span class="fu-wiz-attr-code">${esc(ATTRIBUTE_LABELS[key])}</span> ` +
+			`<strong class="fu-wiz-attr-die">${esc(dieLabel)}</strong>` +
+			`</div>`
+		);
+	});
+	return `<div class="fu-wiz-preview-grid is-attrs">${cells.join('')}</div>`;
+}
+
+/**
+ * Render the equipped slots block (主手 / 副手 / 防具).
+ * @param {Object} equippedSlots
+ * @returns {string}
+ */
+function renderCreateSlots(equippedSlots) {
+	const slots = isRecord(equippedSlots) ? equippedSlots : {};
+	const rows = SLOT_SPECS.map((spec) => {
+		const slot = slots[spec.key];
+		const occupied = isRecord(slot) && Boolean(toText(slot.name));
+		const iconSrc = occupied ? iconOr(slot.icon, spec.fallbackIcon) : spec.emptyIcon;
+		const text = occupied ? toText(slot.name) : spec.emptyText;
+		const rowClass = occupied ? 'fu-wiz-slot-row' : 'fu-wiz-slot-row is-empty';
+		const nameClass = occupied ? 'fu-wiz-slot-name' : 'fu-wiz-slot-name is-muted';
+		return (
+			`<div class="${rowClass}">` +
+			`<span class="fu-wiz-slot-label">${esc(spec.label)}</span>` +
+			renderPixelImg('fu-wiz-icon', iconSrc, 32) +
+			` <span class="${nameClass}">${esc(text)}</span>` +
+			`</div>`
+		);
+	});
+	return `<div class="fu-wiz-preview-slots">${rows.join('')}</div>`;
 }
 
 /**
@@ -513,14 +849,14 @@ function renderSection(title, content) {
 }
 
 /**
- * Render a list of `li` items, or empty string when there are none.
- * @param {string[]} items
+ * Render a `<ul class="fu-wiz-preview-list">` of pre-built `<li>` rows, or `''` when empty.
+ * @param {string[]} rows
  * @returns {string}
  */
-function renderList(items) {
-	const clean = items.filter((item) => typeof item === 'string' && item.length > 0);
+function renderRowList(rows) {
+	const clean = (rows ?? []).filter((row) => typeof row === 'string' && row.length > 0);
 	if (!clean.length) return '';
-	return `<ul class="fu-wiz-preview-list">${clean.map((item) => `<li>${item}</li>`).join('')}</ul>`;
+	return `<ul class="fu-wiz-preview-list">${clean.join('')}</ul>`;
 }
 
 /**
@@ -535,145 +871,202 @@ function renderBadge(text, modifier) {
 }
 
 /**
- * Render the shared banner + bars + grid block for create mode.
- * @param {Object} snap
+ * Render one `<li class="fu-wiz-preview-row">` entry with optional pixel icon, name and badges.
+ * @param {Object} options
  * @returns {string}
  */
-function renderCreateHero(snap) {
-	const name = firstText(snap.concept.name, DEFAULT_NAME);
-	const identity = firstText(snap.concept.identity, '');
-	const theme = firstText(snap.concept.theme, '');
-	const origin = firstText(snap.concept.origin, '');
-	const stats = snap.stats;
-
-	const hpMax = Math.max(0, toInt(stats.hpMax, 0));
-	const mpMax = Math.max(0, toInt(stats.mpMax, 0));
-	const ipMax = Math.max(0, toInt(stats.ipMax, 0));
-
-	const banner = renderBanner({
-		name,
-		lvLabel: `LV ${toInt(snap.level, 0)}`,
-		identity,
-		theme,
-		origin,
-	});
-
-	const bars =
-		`<div class="fu-wiz-preview-bars">` +
-		renderBarRow({
-			modifier: 'is-hp',
-			label: `HP · 危机 ${toInt(stats.crisis, Math.floor(hpMax / 2))}`,
-			value: `${hpMax}`,
-			fillPercent: hpMax > 0 ? 100 : 0,
-		}) +
-		renderBarRow({ modifier: 'is-mp', label: 'MP', value: `${mpMax}`, fillPercent: mpMax > 0 ? 100 : 0 }) +
-		renderBarRow({ modifier: 'is-ip', label: 'IP', value: `${ipMax}`, fillPercent: ipMax > 0 ? 100 : 0 }) +
-		`</div>`;
-
-	const cells = [];
-	for (const key of ATTRIBUTE_ORDER) {
-		const die = toInt(snap.attributes[key], 0);
-		cells.push(renderStatCell(ATTRIBUTE_LABELS[key], die > 0 ? `d${die}` : '—'));
-	}
-	cells.push(renderStatCell('DEF', `${toInt(stats.def, 0)}`));
-	cells.push(renderStatCell('M.DEF', `${toInt(stats.mdef, 0)}`));
-	cells.push(renderStatCell('先攻', `${toInt(stats.init, 0)}`));
-
-	const grid = `<div class="fu-wiz-preview-grid">${cells.join('')}</div>`;
-
-	return `${banner}${bars}${grid}`;
+function renderBuildRow({ icon, name, badges }) {
+	const iconHtml = icon ? renderPixelImg('fu-wiz-row-icon', icon, 32) : '';
+	const badgeHtml = (badges ?? []).filter(Boolean).join('');
+	return `<li class="fu-wiz-preview-row">${iconHtml}<span class="fu-wiz-preview-row-name">${esc(firstText(name, '—'))}</span>${badgeHtml}</li>`;
 }
 
 /**
- * Render the "职业与装备" body sections for create mode.
+ * Render the build summary sections (classes, skills, spells, arcana, gadgets, magisphere, equipment).
  * @param {Object} snap
  * @returns {string}
  */
-function renderCreateBuild(snap) {
-	const stats = snap.stats;
-	const sections = [];
+function renderCreateBuildSections(snap) {
+	const classes = toArray(snap?.classes);
+	const skills = toArray(snap?.skills);
+	const spells = toArray(snap?.spells);
+	const magisphereSpells = toArray(snap?.magisphereSpells);
+	const equipment = toArray(snap?.equipment);
 
-	const classItems = (snap.classes ?? []).map((entry) => {
-		const name = firstText(entry.name, '—');
-		const level = toInt(entry.level, 0);
-		let out = `${esc(name)} Lv.${esc(level)}`;
-		if (entry.sourceLabel) out += ` ${renderBadge(entry.sourceLabel, 'is-source')}`;
-		return out;
+	const classRows = classes.map((entry) => {
+		const item = isRecord(entry) ? entry : {};
+		return renderBuildRow({
+			icon: iconOr(item.icon, ICONS.class),
+			name: item.name,
+			badges: [renderBadge(`Lv.${toInt(item.level, 0)}`, 'is-level'), item.sourceLabel ? renderBadge(item.sourceLabel, 'is-source') : ''],
+		});
 	});
-	const classSection = renderSection('职业', renderList(classItems));
 
-	const skillItems = (snap.skills ?? []).map((entry) => {
-		const level = toInt(entry.level, 0);
-		const owner = entry.className ? ` ${renderBadge(entry.className, 'is-class')}` : '';
-		return `${esc(firstText(entry.name, '—'))} <span class="fu-wiz-preview-skill-level">SL ${esc(level)}</span>${owner}`;
+	const skillRows = skills.map((entry) => {
+		const item = isRecord(entry) ? entry : {};
+		return renderBuildRow({
+			icon: iconOr(item.icon, ICONS.skill),
+			name: item.name,
+			badges: [renderBadge(`SL ${toInt(item.level, 0)}`, 'is-skill'), item.className ? renderBadge(item.className, 'is-class') : ''],
+		});
 	});
-	const spellItems = (snap.spells ?? []).map((entry) => {
-		const owner = entry.className ? ` ${renderBadge(entry.className, 'is-class')}` : '';
-		return `${esc(firstText(entry.name, '—'))}${owner}`;
-	});
-	const skillSpellItems = [...skillItems, ...spellItems];
-	const skillSection = renderSection('技能与法术', renderList(skillSpellItems));
 
-	const equipItems = (snap.equipment ?? []).map((entry) => {
-		const cost = toInt(entry.cost, 0);
-		const costText = cost > 0 ? ` <span class="fu-wiz-preview-cost">${esc(cost)} Z</span>` : '';
-		const typeBadge = entry.type ? ` ${renderBadge(EQUIPMENT_TYPE_LABELS[entry.type] ?? entry.type, 'is-equip')}` : '';
-		return `${esc(firstText(entry.name, '—'))}${typeBadge}${costText}`;
+	const spellRows = spells.map((entry) => {
+		const item = isRecord(entry) ? entry : {};
+		const mpCost = toInt(item.mpCost, 0);
+		return renderBuildRow({
+			icon: iconOr(item.icon, ICONS.spell),
+			name: item.name,
+			badges: [renderBadge(`${mpCost} MP`, 'is-mp'), item.className ? renderBadge(item.className, 'is-class') : ''],
+		});
 	});
-	const equipSection = renderSection('装备', renderList(equipItems));
 
-	const spentZenit = toInt(stats.spentZenit, 0);
-	const remainingBudget = toInt(stats.remainingBudget, 0);
-	const totalZenit = toInt(stats.totalZenit, 0);
-	const zenitLine =
+	const arcanaRows = isRecord(snap?.arcana) && toText(snap.arcana.name)
+		? [
+				renderBuildRow({
+					icon: iconOr(snap.arcana.icon, ICONS.arcanum),
+					name: snap.arcana.name,
+					badges: [],
+				}),
+			]
+		: [];
+
+	const gadgetRows = snap?.gadgets && isRecord(snap.gadgets)
+		? GADGET_TRACKS.map((track) => ({ track, value: toInt(snap.gadgets[track.key], 0) }))
+				.filter(({ value }) => value > 0)
+				.map(({ track, value }) =>
+					renderBuildRow({
+						icon: track.icon,
+						name: track.label,
+						badges: [renderBadge(`Lv.${value}`, 'is-gadget')],
+					}),
+				)
+		: [];
+
+	const magisphereRows = magisphereSpells.map((entry) => {
+		const item = isRecord(entry) ? entry : { name: entry };
+		return renderBuildRow({
+			icon: iconOr(item.icon, ICONS.spell),
+			name: item.name,
+			badges: [],
+		});
+	});
+
+	const equipRows = equipment.map((entry) => {
+		const item = isRecord(entry) ? entry : {};
+		const type = toText(item.type);
+		const cost = toInt(item.cost, 0);
+		const typeLabel = EQUIPMENT_TYPE_LABELS[type] ?? type;
+		return renderBuildRow({
+			icon: iconOr(item.icon, equipmentFallbackIcon(type)),
+			name: item.name,
+			badges: [typeLabel ? renderBadge(typeLabel, 'is-equip') : '', cost > 0 ? renderBadge(`${cost} Z`, 'is-cost') : ''],
+		});
+	});
+
+	return (
+		renderSection('职业', renderRowList(classRows)) +
+		renderSection('技能', renderRowList(skillRows)) +
+		renderSection('法术', renderRowList(spellRows)) +
+		(arcanaRows.length ? renderSection('契约秘术', renderRowList(arcanaRows)) : '') +
+		(gadgetRows.length ? renderSection('小发明', renderRowList(gadgetRows)) : '') +
+		(magisphereRows.length ? renderSection('魔球法术', renderRowList(magisphereRows)) : '') +
+		renderSection('装备', renderRowList(equipRows))
+	);
+}
+
+/**
+ * Render the Zenit wallet strip.
+ * @param {Object} stats
+ * @returns {string}
+ */
+function renderWallet(stats) {
+	const spentZenit = toInt(stats?.spentZenit, 0);
+	const remainingBudget = toInt(stats?.remainingBudget, 0);
+	const totalZenit = toInt(stats?.totalZenit, 0);
+	return (
 		`<div class="fu-wiz-preview-wallet">` +
 		`<span class="fu-wiz-preview-wallet-item">已花 <strong>${esc(spentZenit)}</strong> Z</span>` +
 		`<span class="fu-wiz-preview-wallet-item">预算余 <strong>${esc(remainingBudget)}</strong> Z</span>` +
 		`<span class="fu-wiz-preview-wallet-item">起始合计 <strong>${esc(totalZenit)}</strong> Z</span>` +
-		`</div>`;
-
-	const bondItems = (snap.bonds ?? []).map((bond) => {
-		const emotions = (bond.emotions ?? [])
-			.map((emotion) => EMOTION_LABELS[toText(emotion).toLowerCase()] ?? toText(emotion))
-			.filter(Boolean)
-			.map((label) => renderBadge(label, 'is-bond'))
-			.join(' ');
-		return `${esc(firstText(bond.name, '—'))}${emotions ? ` ${emotions}` : ''}`;
-	});
-	const bondSection = renderSection('羁绊', renderList(bondItems));
-
-	sections.push(classSection, skillSection, `${equipSection}${zenitLine}`, bondSection);
-	return sections.join('');
+		`</div>`
+	);
 }
 
 /**
- * Render the create-mode tabs.
+ * Render optional legacy bonds (only when non-empty).
+ * @param {unknown} bonds
+ * @returns {string}
+ */
+function renderBondsSection(bonds) {
+	const list = toArray(bonds).filter((bond) => isRecord(bond) && toText(bond.name));
+	if (!list.length) return '';
+	const rows = list.map((bond) => {
+		const emotions = toArray(bond.emotions)
+			.map((emotion) => EMOTION_LABELS[toText(emotion).toLowerCase()] ?? toText(emotion))
+			.filter(Boolean)
+			.map((label) => renderBadge(label, 'is-bond'));
+		return renderBuildRow({ icon: '', name: bond.name, badges: emotions });
+	});
+	return renderSection('羁绊', renderRowList(rows));
+}
+
+/**
+ * Render create-mode HTML for the given tab. The default `overview` tab is a complete
+ * live character card (banner, gauges, stats, attributes, equipped slots and full build
+ * summary) so users do not need to switch tabs to see their build.
  * @param {string} tabId
  * @param {Object} snap
  * @returns {string}
  */
 function renderCreateHtml(tabId, snap) {
-	const hero = renderCreateHero(snap);
-	const isBuild = tabId === 'build';
-	if (isBuild) {
-		return `<div class="fu-wiz-preview">${hero}${renderCreateBuild(snap)}</div>`;
+	const safeSnap = isRecord(snap) ? snap : {};
+	const concept = isRecord(safeSnap.concept) ? safeSnap.concept : {};
+	const stats = isRecord(safeSnap.stats) ? safeSnap.stats : {};
+	const classes = toArray(safeSnap.classes);
+	const firstClassIcon = isRecord(classes[0]) ? classes[0].icon : '';
+
+	const banner = renderBanner({
+		mode: 'create',
+		name: firstText(concept.name, DEFAULT_NAME),
+		portraitIcon: iconOr(safeSnap.portraitIcon, firstText(firstClassIcon, ICONS.class)),
+		medallionLevel: toInt(safeSnap.level, 0),
+		identity: concept.identity,
+		theme: concept.theme,
+		origin: concept.origin,
+	});
+
+	const buildSections = renderCreateBuildSections(safeSnap);
+	const wallet = renderWallet(stats);
+	const bondsSection = renderBondsSection(safeSnap.bonds);
+
+	if (tabId === 'build') {
+		return `<div class="fu-wiz-preview" data-mode="create">${banner}${buildSections}${wallet}${bondsSection}</div>`;
 	}
-	return `<div class="fu-wiz-preview">${hero}</div>`;
+
+	const heroBlocks =
+		renderCreateBars(stats) +
+		renderCreateStatStrip(stats) +
+		renderCreateAttributeGrid(isRecord(safeSnap.attributes) ? safeSnap.attributes : {}) +
+		renderCreateSlots(safeSnap.equippedSlots);
+
+	return `<div class="fu-wiz-preview" data-mode="create">${banner}${heroBlocks}${buildSections}${wallet}${bondsSection}</div>`;
 }
 
 /**
- * Render one advancement diff row.
+ * Render one advancement diff row with an optional leading pixel icon.
  * @param {Object} options
  * @returns {string}
  */
-function renderDiffRow({ modifier, label, detail, delta, deltaSign, deltaClass }) {
+function renderDiffRow({ icon, modifier, label, detail, delta, deltaSign, deltaClass }) {
 	const sign = deltaSign === '+' ? '+' : deltaSign === '-' ? '-' : '';
 	const classes = ['fu-wiz-diff-row', modifier].filter(Boolean).join(' ');
 	const deltaClasses = ['fu-wiz-diff-delta', deltaClass].filter(Boolean).join(' ');
 	const deltaAttrs = sign ? ` data-sign="${esc(sign)}"` : '';
+	const iconHtml = icon ? renderPixelImg('fu-wiz-icon', icon, 32) : '';
 	return (
 		`<div class="${classes}">` +
-		`<span class="fu-wiz-diff-main"><span class="fu-wiz-diff-label">${esc(label)}</span> <span class="fu-wiz-diff-detail">${detail}</span></span>` +
+		`<span class="fu-wiz-diff-main">${iconHtml}<span class="fu-wiz-diff-label">${esc(label)}</span> <span class="fu-wiz-diff-detail">${detail}</span></span>` +
 		`<span class="${deltaClasses}"${deltaAttrs}>${esc(delta)}</span>` +
 		`</div>`
 	);
@@ -683,109 +1076,147 @@ function renderDiffRow({ modifier, label, detail, delta, deltaSign, deltaClass }
  * Format a signed delta text from before/after numbers.
  * @param {number} before
  * @param {number} after
- * @returns {{ delta: number, sign: '+'|'-'|'', text: string }}
+ * @returns {{ delta: number, sign: '+'|'-'|'', text: string, deltaClass: string }}
  */
 function signedDelta(before, after) {
 	const delta = toInt(after, 0) - toInt(before, 0);
-	if (delta === 0) return { delta, sign: '', text: '±0' };
-	if (delta > 0) return { delta, sign: '+', text: `+${delta}` };
-	return { delta, sign: '-', text: `${delta}` };
+	if (delta === 0) return { delta, sign: '', text: '±0', deltaClass: 'is-zero' };
+	if (delta > 0) return { delta, sign: '+', text: `+${delta}`, deltaClass: 'is-positive' };
+	return { delta, sign: '-', text: `${delta}`, deltaClass: 'is-negative' };
 }
 
 /**
- * Render the advance-mode diff body.
+ * Render a numeric before → after resource diff row.
+ * @param {string} icon
+ * @param {string} label
+ * @param {number} before
+ * @param {number} after
+ * @returns {string}
+ */
+function renderResourceDiffRow(icon, label, before, after) {
+	const d = signedDelta(before, after);
+	return renderDiffRow({
+		icon,
+		modifier: d.sign === '+' ? 'is-up' : d.sign === '-' ? 'is-spend' : '',
+		label,
+		detail: `${esc(toInt(before, 0))} → ${esc(toInt(after, 0))}`,
+		delta: d.text,
+		deltaSign: d.sign,
+		deltaClass: d.deltaClass,
+	});
+}
+
+/**
+ * Render the advance-mode diff + gains summary HTML.
  * @param {Object} snap
  * @returns {string}
  */
 function renderAdvanceHtml(snap) {
-	const name = firstText(snap.actorName, DEFAULT_NAME);
+	const safeSnap = isRecord(snap) ? snap : {};
+	const identityChange = normalizeChange(safeSnap.identityChange);
+	const themeChange = normalizeChange(safeSnap.themeChange);
+
 	const banner = renderBanner({
-		name,
-		lvLabel: `LV ${toInt(snap.fromLevel, 0)} → LV ${toInt(snap.toLevel, 0)}`,
+		mode: 'advance',
+		name: firstText(safeSnap.actorName, DEFAULT_NAME),
+		portraitIcon: iconOr(safeSnap.portraitIcon, firstText(safeSnap.targetClass?.icon, ICONS.class)),
+		medallionLevel: toInt(safeSnap.toLevel, 0),
+		fromLevel: toInt(safeSnap.fromLevel, 0),
+		toLevel: toInt(safeSnap.toLevel, 0),
+		identity: firstText(safeSnap.identity, identityChange?.after),
+		theme: firstText(safeSnap.theme, themeChange?.after),
+		origin: safeSnap.origin,
 	});
 
 	const rows = [];
 
-	const hp = signedDelta(snap.hpBefore, snap.hpAfter);
-	rows.push(
-		renderDiffRow({
-			modifier: hp.sign === '+' ? 'is-up' : hp.sign === '-' ? 'is-spend' : '',
-			label: 'HP 最大值',
-			detail: `${esc(toInt(snap.hpBefore, 0))} → ${esc(toInt(snap.hpAfter, 0))}`,
-			delta: hp.text,
-			deltaSign: hp.sign,
-			deltaClass: hp.sign === '+' ? 'is-positive' : hp.sign === '-' ? 'is-negative' : '',
-		}),
-	);
+	rows.push(renderResourceDiffRow(ICONS.hp, 'HP 最大值', toInt(safeSnap.hpBefore, 0), toInt(safeSnap.hpAfter, 0)));
+	rows.push(renderResourceDiffRow(ICONS.mp, 'MP 最大值', toInt(safeSnap.mpBefore, 0), toInt(safeSnap.mpAfter, 0)));
 
-	const mp = signedDelta(snap.mpBefore, snap.mpAfter);
-	rows.push(
-		renderDiffRow({
-			modifier: mp.sign === '+' ? 'is-up' : mp.sign === '-' ? 'is-spend' : '',
-			label: 'MP 最大值',
-			detail: `${esc(toInt(snap.mpBefore, 0))} → ${esc(toInt(snap.mpAfter, 0))}`,
-			delta: mp.text,
-			deltaSign: mp.sign,
-			deltaClass: mp.sign === '+' ? 'is-positive' : mp.sign === '-' ? 'is-negative' : '',
-		}),
-	);
+	const defBefore = toInt(safeSnap.defBefore, 0);
+	const defAfter = toInt(safeSnap.defAfter, defBefore);
+	if (defAfter !== defBefore) {
+		rows.push(renderResourceDiffRow(ICONS.def, '物防 DEF', defBefore, defAfter));
+	}
 
-	const exp = signedDelta(snap.expBefore, snap.expAfter);
+	const mdefBefore = toInt(safeSnap.mdefBefore, 0);
+	const mdefAfter = toInt(safeSnap.mdefAfter, mdefBefore);
+	if (mdefAfter !== mdefBefore) {
+		rows.push(renderResourceDiffRow(ICONS.mdef, '魔防 M.DEF', mdefBefore, mdefAfter));
+	}
+
+	const expBefore = toInt(safeSnap.expBefore, 0);
+	const expAfter = toInt(safeSnap.expAfter, 0);
+	const exp = signedDelta(expBefore, expAfter);
 	rows.push(
 		renderDiffRow({
+			icon: ICONS.xp,
 			modifier: 'is-exp',
 			label: '经验值 EXP',
-			detail: `${esc(toInt(snap.expBefore, 0))} → ${esc(toInt(snap.expAfter, 0))}`,
-			delta: exp.sign === '-' ? `${exp.delta}` : exp.text,
+			detail: `${esc(expBefore)} → ${esc(expAfter)}`,
+			delta: exp.text,
 			deltaSign: exp.sign,
-			deltaClass: 'is-deduct is-exp',
+			deltaClass: exp.sign === '-' ? 'is-deduct is-exp' : exp.sign === '+' ? 'is-positive' : 'is-zero is-exp',
 		}),
 	);
 
-	if (snap.targetClass) {
-		const cls = snap.targetClass;
-		const mastered = Boolean(cls.mastered) || toInt(cls.toLevel, 0) >= 10;
+	if (isRecord(safeSnap.targetClass)) {
+		const cls = safeSnap.targetClass;
+		const fromLevel = toInt(cls.fromLevel, 0);
+		const toLevel = toInt(cls.toLevel, 1);
+		const mastered = Boolean(cls.mastered) || toLevel >= 10;
 		const detail =
 			`<span class="fu-wiz-diff-target">${esc(firstText(cls.name, '—'))}</span>` +
-			` <span class="fu-wiz-diff-levels">Lv.${esc(toInt(cls.fromLevel, 0))} → Lv.${esc(toInt(cls.toLevel, 0))}</span>` +
+			` <span class="fu-wiz-diff-levels">Lv.${esc(fromLevel)} → Lv.${esc(toLevel)}</span>` +
 			(cls.isNew ? ` ${renderBadge('新职业', 'is-class')}` : '') +
 			(mastered ? ` ${renderBadge('★ 精通', 'is-class')}` : '');
+		const d = signedDelta(fromLevel, toLevel);
 		rows.push(
 			renderDiffRow({
+				icon: iconOr(cls.icon, ICONS.class),
 				modifier: 'is-gain',
 				label: '职业',
 				detail,
-				delta: `+${Math.max(0, toInt(cls.toLevel, 0) - toInt(cls.fromLevel, 0))}`,
-				deltaSign: '+',
-				deltaClass: 'is-positive',
+				delta: d.text,
+				deltaSign: d.sign,
+				deltaClass: d.deltaClass,
 			}),
 		);
 	}
 
-	if (snap.targetSkill) {
-		const skill = snap.targetSkill;
+	if (isRecord(safeSnap.targetSkill)) {
+		const skill = safeSnap.targetSkill;
+		const fromLevel = toInt(skill.fromLevel, 0);
+		const toLevel = toInt(skill.toLevel, 1);
 		const detail =
 			`<span class="fu-wiz-diff-target">${esc(firstText(skill.name, '—'))}</span>` +
-			` <span class="fu-wiz-diff-levels">SL ${esc(toInt(skill.fromLevel, 0))} → ${esc(toInt(skill.toLevel, 0))}</span>` +
+			` <span class="fu-wiz-diff-levels">SL ${esc(fromLevel)} → ${esc(toLevel)}</span>` +
 			(skill.isNew ? ` ${renderBadge('新技能', 'is-skill')}` : '');
+		const d = signedDelta(fromLevel, toLevel);
 		rows.push(
 			renderDiffRow({
+				icon: iconOr(skill.icon, ICONS.skill),
 				modifier: 'is-gain',
 				label: '技能',
 				detail,
-				delta: `+${Math.max(0, toInt(skill.toLevel, 0) - toInt(skill.fromLevel, 0))}`,
-				deltaSign: '+',
-				deltaClass: 'is-positive',
+				delta: d.text,
+				deltaSign: d.sign,
+				deltaClass: d.deltaClass,
 			}),
 		);
 	}
 
-	if (snap.newSpell) {
+	if (isRecord(safeSnap.newSpell)) {
+		const mpCost = toInt(safeSnap.newSpell.mpCost, 0);
 		rows.push(
 			renderDiffRow({
+				icon: iconOr(safeSnap.newSpell.icon, ICONS.spell),
 				modifier: 'is-gain',
 				label: '法术',
-				detail: `<span class="fu-wiz-diff-target">${esc(firstText(snap.newSpell.name, '—'))}</span> ${renderBadge('新法术', 'is-skill')}`,
+				detail:
+					`<span class="fu-wiz-diff-target">${esc(firstText(safeSnap.newSpell.name, '—'))}</span>` +
+					` ${renderBadge('新法术', 'is-skill')}` +
+					(mpCost > 0 ? ` ${renderBadge(`${mpCost} MP`, 'is-mp')}` : ''),
 				delta: '+1',
 				deltaSign: '+',
 				deltaClass: 'is-positive',
@@ -793,46 +1224,74 @@ function renderAdvanceHtml(snap) {
 		);
 	}
 
-	if (snap.heroicSkill) {
-		const heroic = snap.heroicSkill;
+	if (isRecord(safeSnap.heroicSkill)) {
+		const heroic = safeSnap.heroicSkill;
 		const detail =
 			`<span class="fu-wiz-diff-target">${esc(firstText(heroic.name, '—'))}</span>` +
+			` ${renderBadge('英雄技能', 'is-skill')}` +
 			(heroic.sourceLabel ? ` ${renderBadge(heroic.sourceLabel, 'is-source')}` : '');
 		rows.push(
 			renderDiffRow({
+				icon: iconOr(heroic.icon, ICONS.heroic),
 				modifier: 'is-gain',
-				label: '里程碑 · 英雄技能',
+				label: '里程碑',
 				detail,
 				delta: '★',
 				deltaSign: '',
-				deltaClass: '',
+				deltaClass: 'is-positive',
 			}),
 		);
 	}
 
-	if (snap.attributeUpgrade) {
-		const upgrade = snap.attributeUpgrade;
-		const label = firstText(upgrade.label, ATTRIBUTE_LABELS[upgrade.key] ?? upgrade.key, '属性');
+	if (isRecord(safeSnap.attributeUpgrade)) {
+		const upgrade = safeSnap.attributeUpgrade;
+		const attrLabel = firstText(upgrade.label, ATTRIBUTE_LABELS[upgrade.key], upgrade.key, '属性');
 		const fromDie = toInt(upgrade.fromDie, 0);
 		const toDie = toInt(upgrade.toDie, 0);
+		const up = toDie > fromDie;
 		rows.push(
 			renderDiffRow({
+				icon: ICONS.attribute[upgrade.key] ?? ICONS.skill,
 				modifier: 'is-gain',
-				label: `里程碑 · ${label}`,
-				detail: `<span class="fu-wiz-diff-levels">d${esc(fromDie)} → d${esc(toDie)}</span>`,
-				delta: toDie > fromDie ? `+${toDie - fromDie}` : '±0',
-				deltaSign: toDie > fromDie ? '+' : '',
-				deltaClass: toDie > fromDie ? 'is-positive' : '',
+				label: '里程碑',
+				detail:
+					`<span class="fu-wiz-diff-target">${esc(attrLabel)}</span> ` +
+					`<span class="fu-wiz-diff-levels">d${esc(fromDie)} → d${esc(toDie)}</span>` +
+					` ${renderBadge('属性升阶', 'is-class')}`,
+				delta: up ? `+${toDie - fromDie}` : '±0',
+				deltaSign: up ? '+' : '',
+				deltaClass: up ? 'is-positive' : 'is-zero',
 			}),
 		);
 	}
 
-	return (
-		`<div class="fu-wiz-preview fu-wiz-preview--advance">` +
-		banner +
-		`<div class="fu-wiz-diff"><h4 class="fu-wiz-diff-title">升级对比</h4>${rows.join('')}</div>` +
-		`</div>`
-	);
+	const gains = toArray(safeSnap.gains)
+		.map((gain) => toText(gain))
+		.filter(Boolean);
+	const gainItemsHtml = gains.length
+		? `<ul class="fu-wiz-preview-gains-list">${gains.map((gain) => `<li class="fu-wiz-preview-gain-item">${esc(gain)}</li>`).join('')}</ul>`
+		: '';
+
+	const changeHighlight = (change, label, modifier) => {
+		if (!change) return '';
+		const beforeText = change.before || '—';
+		const afterText = change.after || '—';
+		return (
+			`<div class="fu-wiz-preview-gain-change ${modifier}">` +
+			`<span class="fu-wiz-preview-gain-change-label">${esc(label)}</span> ` +
+			`<span class="fu-wiz-preview-gain-change-value">${esc(beforeText)} → ${esc(afterText)}</span>` +
+			`</div>`
+		);
+	};
+	const changesHtml =
+		changeHighlight(identityChange, '身份', 'is-identity') + changeHighlight(themeChange, '主题', 'is-theme');
+
+	const gainsSection =
+		gainItemsHtml || changesHtml
+			? `<section class="fu-wiz-preview-gains"><h4 class="fu-wiz-preview-gains-title">本次升级获得</h4>${gainItemsHtml}${changesHtml}</section>`
+			: '';
+
+	return `<div class="fu-wiz-preview" data-mode="advance">${banner}<div class="fu-wiz-diff"><h4 class="fu-wiz-diff-title">升级对比</h4>${rows.join('')}</div>${gainsSection}</div>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -905,7 +1364,7 @@ export function createProjectFuCardAdapter() {
 			},
 
 			/**
-			 * Concise header subtitle: character name + remaining Zenit.
+			 * Concise header subtitle: character name + remaining Zenit (plain text, not HTML).
 			 * @param {Object} snap
 			 * @returns {string}
 			 */
@@ -926,7 +1385,7 @@ export function createProjectFuCardAdapter() {
 			 * @returns {string}
 			 */
 			html(tabId, snap, opts) {
-				const safeSnap = snap && typeof snap === 'object' ? snap : {};
+				const safeSnap = isRecord(snap) ? snap : {};
 				if (safeSnap.mode === 'advance') return renderAdvanceHtml(safeSnap);
 				return renderCreateHtml(tabId, safeSnap);
 			},

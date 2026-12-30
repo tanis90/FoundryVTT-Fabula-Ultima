@@ -136,6 +136,28 @@ function readActorNumber(actor, path, fallback = 0) {
 }
 
 /**
+ * Read an actor's current identity / theme / origin string from either `system.traits.<key>.value`
+ * or FU's `system.resources.<key>.name`.
+ * @param {Object} actor
+ * @param {string} key
+ * @returns {string}
+ */
+function readActorTraitValue(actor, key) {
+	const candidates = [
+		readActorSystem(actor, `traits.${key}.value`),
+		readActorSystem(actor, `resources.${key}.name`),
+		readActorSystem(actor, `resources.${key}.value`),
+		readActorSystem(actor, `traits.${key}`),
+	];
+	for (const raw of candidates) {
+		if (raw === null || raw === undefined) continue;
+		if (typeof raw === 'object' && 'value' in raw) return toText(raw.value);
+		if (typeof raw !== 'object') return toText(raw);
+	}
+	return '';
+}
+
+/**
  * Read an actor attribute die (`base` preferred, then `current`).
  * @param {Object} actor
  * @param {string} key
@@ -273,6 +295,130 @@ function withLevel(item, level) {
 }
 
 /**
+ * Set a single attribute entry on an `attributes`-like object, preserving `{ value }` shape
+ * when present and plain strings when present.
+ * @param {Object | undefined} container
+ * @param {string} field
+ * @param {string} value
+ * @returns {Object}
+ */
+function withAttributeField(container, field, value) {
+	const next = container && typeof container === 'object' ? { ...container } : {};
+	const current = next[field];
+	if (current && typeof current === 'object' && !Array.isArray(current)) next[field] = { ...current, value };
+	else if (typeof current === 'string') next[field] = value;
+	else next[field] = { value };
+	return next;
+}
+
+/**
+ * Apply Chimerist's chosen casting attribute (`ins` or `mig`, paired with `wlp`) onto an
+ * embedded spell item without clobbering unrelated `attributes` / `rollInfo` fields.
+ * @param {Object} item
+ * @param {'ins'|'mig'|''} attr
+ */
+function applyChimeristAttr(item, attr) {
+	if (attr !== 'ins' && attr !== 'mig') return;
+	item.system = item.system && typeof item.system === 'object' ? item.system : {};
+	item.system.attributes = withAttributeField(
+		withAttributeField(item.system.attributes, 'primary', attr),
+		'secondary',
+		'wlp',
+	);
+	const rollInfo = item.system.rollInfo && typeof item.system.rollInfo === 'object' ? { ...item.system.rollInfo } : {};
+	rollInfo.attributes = withAttributeField(
+		withAttributeField(rollInfo.attributes, 'primary', attr),
+		'secondary',
+		'wlp',
+	);
+	item.system.rollInfo = rollInfo;
+	item.system.chimeristAttr = attr;
+}
+
+/**
+ * Find a catalog gadget `classFeature` entry for a track (`alchemy` / `infusion` / `magitech`).
+ * @param {Object} catalog
+ * @param {string} track
+ * @returns {Object | undefined}
+ */
+function findGadgetEntryForTrack(catalog, track) {
+	const targetFuid = `gadget-${track}`;
+	const nameRe = new RegExp(`^gadget\\s*-\\s*${track}\\b`, 'i');
+	const pools = [catalog?.gadgets ?? [], (catalog?.skills ?? []).filter((entry) => entry?.type === 'classFeature')];
+	for (const pool of pools) {
+		const hit = pool.find((entry) => normalizeFuid(entry?.fuid) === targetFuid || nameRe.test(String(entry?.name ?? '')));
+		if (hit) return hit;
+	}
+	return undefined;
+}
+
+/**
+ * Decorate an embedded gadget feature item with tier information while preserving `system.data`.
+ * @param {Object} item
+ * @param {string} track
+ * @param {number} tier
+ */
+function withGadgetTier(item, track, tier) {
+	const level = Math.max(1, Math.min(3, toInt(tier, 1)));
+	withLevel(item, level);
+	item.system.gadget = {
+		...(item.system.gadget && typeof item.system.gadget === 'object' ? item.system.gadget : {}),
+		track,
+		tier: level,
+		rank: level >= 3 ? 'superior' : level === 2 ? 'advanced' : 'basic',
+	};
+}
+
+/**
+ * Resolve a catalog entry from a catalog key or a FUID within candidate list names.
+ * @param {Object} catalog
+ * @param {string} keyOrFuid
+ * @param {string[]} listNames
+ * @returns {Object | undefined}
+ */
+function resolveKeyOrFuid(catalog, keyOrFuid, listNames) {
+	const clean = toText(keyOrFuid);
+	if (!clean) return undefined;
+	const direct = catalog?.byKey?.get(clean);
+	if (direct) return direct;
+	for (const listName of listNames) {
+		const pool = catalog?.[listName] ?? [];
+		const hit = findEntryByFuidCached(catalog, clean, listName);
+		const byKey = Array.isArray(pool) ? pool.find((entry) => entry?.key === clean) : undefined;
+		if (byKey) return byKey;
+		if (hit) return hit;
+	}
+	return undefined;
+}
+
+/**
+ * Compute which embedded weapon IDs occupy `mainHand` and `offHand`.
+ * Dual-wielding two one-handed weapons fills both hands when no shield is equipped.
+ * @param {Array<{ id: string, twoHanded: boolean }>} weaponIds
+ * @param {string | null} shieldId
+ * @returns {{ mainHand: string | null, offHand: string | null }}
+ */
+function computeWeaponHands(weaponIds, shieldId) {
+	const result = { mainHand: null, offHand: null };
+	if (!weaponIds.length) {
+		if (shieldId) result.offHand = shieldId;
+		return result;
+	}
+	const primary = weaponIds[0];
+	result.mainHand = primary.id;
+	if (primary.twoHanded) {
+		result.offHand = primary.id;
+		return result;
+	}
+	if (!shieldId) {
+		const secondary = weaponIds.slice(1).find((weapon) => !weapon.twoHanded);
+		if (secondary) result.offHand = secondary.id;
+	}
+	if (!result.offHand && shieldId) result.offHand = shieldId;
+	return result;
+}
+
+/**
  * Build the Foundry Actor.create payload for a normalized `create` draft.
  *
  * @param {Object} rawDraft
@@ -325,36 +471,77 @@ export function buildCreatePlan(rawDraft, mode, ctx, catalog) {
 	}
 
 	// Spells.
+	const chimeristAttr = draft.chimeristAttr;
+	const embeddedSpellKeys = new Set();
 	for (const spellKey of draft.spells ?? []) {
 		const spellEntry = catalog?.byKey?.get(spellKey);
 		if (!spellEntry) continue;
+		embeddedSpellKeys.add(spellEntry.key);
 		const spellId = uniqueId('spell', spellEntry.key);
 		const spellItem = cloneItemForEmbed(spellEntry, { _id: spellId, name: spellEntry.name, type: spellEntry.type || 'spell' });
+		applyChimeristAttr(spellItem, chimeristAttr);
+		items.push(spellItem);
+	}
+
+	// Chosen Arcanum (Arcanist Bind and Summon sub-choice).
+	const embeddedFeatureKeys = new Set();
+	if (draft.arcanumKey) {
+		const arcanumEntry = resolveKeyOrFuid(catalog, draft.arcanumKey, ['arcana', 'skills']);
+		if (arcanumEntry && !embeddedFeatureKeys.has(arcanumEntry.key)) {
+			embeddedFeatureKeys.add(arcanumEntry.key);
+			const arcanumId = uniqueId('arcanum', arcanumEntry.key);
+			items.push(cloneItemForEmbed(arcanumEntry, { _id: arcanumId, name: arcanumEntry.name, type: arcanumEntry.type || 'classFeature' }));
+		}
+	}
+
+	// Tinkerer Gadget tracks (`classFeature` items carrying tier info in `system`).
+	for (const track of ['alchemy', 'infusion', 'magitech']) {
+		const tier = toInt(draft.gadgets?.[track], 0);
+		if (tier <= 0) continue;
+		const gadgetEntry = findGadgetEntryForTrack(catalog, track);
+		if (!gadgetEntry || embeddedFeatureKeys.has(`${gadgetEntry.key}#${track}`)) continue;
+		embeddedFeatureKeys.add(`${gadgetEntry.key}#${track}`);
+		const gadgetId = uniqueId('gadget', `${gadgetEntry.key}#${track}`);
+		const gadgetItem = cloneItemForEmbed(gadgetEntry, { _id: gadgetId, name: gadgetEntry.name, type: gadgetEntry.type || 'classFeature' });
+		withGadgetTier(gadgetItem, track, tier);
+		items.push(gadgetItem);
+	}
+
+	// Magisphere spells (Tinkerer Magitech SL >= 3 sub-choice).
+	for (const magiKey of draft.magisphereSpells ?? []) {
+		const spellEntry = resolveKeyOrFuid(catalog, magiKey, ['spells']);
+		if (!spellEntry || embeddedSpellKeys.has(spellEntry.key)) continue;
+		embeddedSpellKeys.add(spellEntry.key);
+		const spellId = uniqueId('magisphere-spell', spellEntry.key);
+		const spellItem = cloneItemForEmbed(spellEntry, { _id: spellId, name: spellEntry.name, type: spellEntry.type || 'spell' });
+		applyChimeristAttr(spellItem, chimeristAttr);
 		items.push(spellItem);
 	}
 
 	// Equipment: weapons, armor, shield.
-	const equipped = { mainHand: null, offHand: null, armor: null };
 	const weaponIds = [];
-	for (const weaponKey of draft.equipment?.weapons ?? []) {
+	const rawWeapons = Array.isArray(draft.equipment?.weapons)
+		? draft.equipment.weapons
+		: Object.entries(draft.equipment?.weapons ?? {}).flatMap(([key, qty]) => Array(Math.max(0, toInt(qty, 0))).fill(key));
+	for (let idx = 0; idx < rawWeapons.length; idx += 1) {
+		const weaponKey = rawWeapons[idx];
 		const weaponEntry = catalog?.byKey?.get(weaponKey);
 		if (!weaponEntry) continue;
-		const weaponId = uniqueId('weapon', weaponEntry.key);
+		const weaponId = uniqueId('weapon', `${weaponKey}#${idx}`);
 		const weaponItem = cloneItemForEmbed(weaponEntry, { _id: weaponId, name: weaponEntry.name, type: weaponEntry.type || 'weapon' });
 		items.push(weaponItem);
 		weaponIds.push({ id: weaponId, twoHanded: readStringField(weaponEntry.system?.hands) === 'two-handed' });
 	}
 
-	if (weaponIds.length > 0) {
-		const primary = weaponIds[0];
-		equipped.mainHand = primary.id;
-		if (primary.twoHanded) {
-			equipped.offHand = primary.id;
-		} else {
-			const secondary = weaponIds.slice(1).find((weapon) => !weapon.twoHanded);
-			if (secondary) equipped.offHand = secondary.id;
-		}
+	const shieldEntry = draft.equipment?.shield ? catalog?.byKey?.get(draft.equipment.shield) : null;
+	let shieldId = null;
+	if (shieldEntry) {
+		shieldId = uniqueId('shield', shieldEntry.key);
+		items.push(cloneItemForEmbed(shieldEntry, { _id: shieldId, name: shieldEntry.name, type: shieldEntry.type || 'shield' }));
 	}
+
+	const hands = computeWeaponHands(weaponIds, shieldId);
+	const equipped = { mainHand: hands.mainHand, offHand: hands.offHand, armor: null };
 
 	const armorEntry = draft.equipment?.armor ? catalog?.byKey?.get(draft.equipment.armor) : null;
 	if (armorEntry) {
@@ -363,20 +550,7 @@ export function buildCreatePlan(rawDraft, mode, ctx, catalog) {
 		equipped.armor = armorId;
 	}
 
-	const shieldEntry = draft.equipment?.shield ? catalog?.byKey?.get(draft.equipment.shield) : null;
-	if (shieldEntry) {
-		const shieldId = uniqueId('shield', shieldEntry.key);
-		items.push(cloneItemForEmbed(shieldEntry, { _id: shieldId, name: shieldEntry.name, type: shieldEntry.type || 'shield' }));
-		const twoHandedInMain = Boolean(weaponIds[0]?.twoHanded);
-		if (!twoHandedInMain && !equipped.offHand) equipped.offHand = shieldId;
-	}
-
-	const bonds = (draft.bonds ?? []).map((bond) => ({
-		name: toText(bond?.name),
-		admInf: normalizeFuid(bond?.admInf),
-		loyMis: normalizeFuid(bond?.loyMis),
-		affHat: normalizeFuid(bond?.affHat),
-	}));
+	const bonds = [];
 
 	const actor = {
 		name: toText(draft.concept.name) || '未命名英雄',
@@ -548,14 +722,66 @@ export function buildUpdatePlan(rawDraft, mode, actor, ctx, catalog) {
 	if (draft.newSpellKey) {
 		const spellEntry = catalog?.byKey?.get(draft.newSpellKey) ?? findEntryByFuidCached(catalog, draft.newSpellKey, 'spells');
 		if (spellEntry) {
-			let spellId = stableId('spell', spellEntry.key);
-			let guard = 0;
-			while (usedIds.has(spellId) && guard < 32) {
-				guard += 1;
-				spellId = stableId('spell', `${spellEntry.key}:${guard}`);
+			const spellId = allocUniqueItemId('spell', spellEntry.key);
+			const spellItem = cloneItemForEmbed(spellEntry, { _id: spellId, name: spellEntry.name, type: spellEntry.type || 'spell' });
+			applyChimeristAttr(spellItem, draft.chimeristAttr);
+			nextItems.push(spellItem);
+		}
+	}
+
+	// Helper for allocating non-colliding deterministic item ids on update.
+	function allocUniqueItemId(prefix, seed) {
+		let id = stableId(prefix, seed);
+		let guard = 0;
+		while (usedIds.has(id) && guard < 32) {
+			guard += 1;
+			id = stableId(prefix, `${seed}:${guard}`);
+		}
+		usedIds.add(id);
+		return id;
+	}
+
+	// --- magisphere spells (Tinkerer Magitech sub-choice) ---
+	const existingItemFuids = new Set(
+		nextItems
+			.map((item) => normalizeFuid(item?.system?.fuid ?? item?.fuid))
+			.filter(Boolean),
+	);
+	const newSpellFuid = draft.newSpellKey ? normalizeFuid((catalog?.byKey?.get(draft.newSpellKey) ?? findEntryByFuidCached(catalog, draft.newSpellKey, 'spells'))?.fuid ?? draft.newSpellKey) : '';
+	const embeddedMagisphereKeys = new Set();
+	for (const magiKey of draft.magisphereSpells ?? []) {
+		const spellEntry = resolveKeyOrFuid(catalog, magiKey, ['spells']);
+		if (!spellEntry || embeddedMagisphereKeys.has(spellEntry.key)) continue;
+		embeddedMagisphereKeys.add(spellEntry.key);
+		if (spellEntry.fuid && existingItemFuids.has(normalizeFuid(spellEntry.fuid))) continue;
+		if (newSpellFuid && normalizeFuid(spellEntry.fuid) === newSpellFuid) continue;
+		const spellId = allocUniqueItemId('magisphere-spell', spellEntry.key);
+		const spellItem = cloneItemForEmbed(spellEntry, { _id: spellId, name: spellEntry.name, type: spellEntry.type || 'spell' });
+		applyChimeristAttr(spellItem, draft.chimeristAttr);
+		nextItems.push(spellItem);
+	}
+
+	// --- gadget feature (Tinkerer Gadget sub-choice) ---
+	if (draft.gadgetTrack) {
+		const gadgetEntry = findGadgetEntryForTrack(catalog, draft.gadgetTrack);
+		if (gadgetEntry) {
+			const gadgetFuid = normalizeFuid(gadgetEntry.fuid);
+			const existingIndex = findItemIndex(
+				(item) =>
+					(gadgetFuid && normalizeFuid(item?.system?.fuid) === gadgetFuid) ||
+					normalizeFuid(item?.system?.gadget?.track) === draft.gadgetTrack,
+			);
+			if (existingIndex >= 0) {
+				const current = nextItems[existingIndex];
+				current.system = current.system && typeof current.system === 'object' ? current.system : {};
+				const currentTier = readNumberField(current.system?.gadget?.tier ?? current.system?.level?.value, 0);
+				withGadgetTier(current, draft.gadgetTrack, Math.min(3, currentTier + 1));
+			} else {
+				const gadgetId = allocUniqueItemId('gadget', `${gadgetEntry.key}#${draft.gadgetTrack}`);
+				const gadgetItem = cloneItemForEmbed(gadgetEntry, { _id: gadgetId, name: gadgetEntry.name, type: gadgetEntry.type || 'classFeature' });
+				withGadgetTier(gadgetItem, draft.gadgetTrack, 1);
+				nextItems.push(gadgetItem);
 			}
-			usedIds.add(spellId);
-			nextItems.push(cloneItemForEmbed(spellEntry, { _id: spellId, name: spellEntry.name, type: spellEntry.type || 'spell' }));
 		}
 	}
 
@@ -614,6 +840,18 @@ export function buildUpdatePlan(rawDraft, mode, actor, ctx, catalog) {
 			projectfu: { wizardRevision: nextRevision, wizardUpdatedAt: now },
 		},
 	});
+
+	// Role Arc identity / theme updates (dot-path patch keys expanded by the host commit layer).
+	const currentIdentity = readActorTraitValue(actor, 'identity');
+	if (draft.identity && draft.identity !== currentIdentity) {
+		actorPatch['system.traits.identity.value'] = draft.identity;
+		actorPatch.system.resources.identity = { name: draft.identity };
+	}
+	const currentTheme = readActorTraitValue(actor, 'theme');
+	if (draft.theme && draft.theme !== currentTheme) {
+		actorPatch['system.traits.theme.value'] = draft.theme;
+		actorPatch.system.resources.theme = { name: draft.theme };
+	}
 
 	return {
 		actorId: baseCtx.actorId,

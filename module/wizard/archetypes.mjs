@@ -40,6 +40,10 @@ import { findEntryByFuid, normalizeFuid } from './catalog.mjs';
  * @property {ArchetypeSkillRef[]} skills
  * @property {ArchetypeSpellRef[]} spells
  * @property {ArchetypeEquipmentRef[]} equipment
+ * @property {{ alchemy: number, infusion: number, magitech: number }} [gadgets]
+ * @property {string[]} [magisphereSpells]
+ * @property {string} [arcanumFuid]
+ * @property {'ins'|'mig'} [chimeristAttr]
  */
 
 /**
@@ -59,6 +63,7 @@ export const CLASSIC_ARCHETYPES = [
 		labelEn: 'Alchemist',
 		preset: 'standard',
 		attributes: { dex: 8, ins: 10, mig: 6, wlp: 8 },
+		gadgets: { alchemy: 1, infusion: 0, magitech: 0 },
 		classes: [
 			{ fuid: 'tinkerer', level: 3 },
 			{ fuid: 'wayfarer', level: 2 },
@@ -120,6 +125,7 @@ export const CLASSIC_ARCHETYPES = [
 		labelEn: 'Gunslinger',
 		preset: 'standard',
 		attributes: { dex: 10, ins: 8, mig: 8, wlp: 6 },
+		gadgets: { alchemy: 0, infusion: 2, magitech: 0 },
 		classes: [
 			{ fuid: 'sharpshooter', level: 3 },
 			{ fuid: 'tinkerer', level: 2 },
@@ -161,6 +167,8 @@ export const CLASSIC_ARCHETYPES = [
 		labelEn: 'Magitech Engineer',
 		preset: 'standard',
 		attributes: { dex: 8, ins: 10, mig: 6, wlp: 8 },
+		gadgets: { alchemy: 0, infusion: 0, magitech: 3 },
+		magisphereSpells: ['elemental-shroud', 'flare', 'heal'],
 		classes: [
 			{ fuid: 'loremaster', level: 2 },
 			{ fuid: 'tinkerer', level: 3 },
@@ -178,6 +186,7 @@ export const CLASSIC_ARCHETYPES = [
 		labelEn: 'Monster Mage',
 		preset: 'standard',
 		attributes: { dex: 8, ins: 6, mig: 10, wlp: 8 },
+		chimeristAttr: 'mig',
 		classes: [
 			{ fuid: 'chimerist', level: 3 },
 			{ fuid: 'wayfarer', level: 1 },
@@ -385,6 +394,7 @@ export const CLASSIC_ARCHETYPES = [
 		labelEn: 'Summoner',
 		preset: 'standard',
 		attributes: { dex: 8, ins: 8, mig: 6, wlp: 10 },
+		arcanumFuid: 'arcanum-of-the-tower',
 		classes: [
 			{ fuid: 'arcanist', level: 3 },
 			{ fuid: 'spiritist', level: 2 },
@@ -506,9 +516,16 @@ function pickEntry(list, fuid) {
  *     skills: Record<string, Record<string, number>>,
  *     spells: string[],
  *     equipment: { weapons: string[], armor: string | null, shield: string | null },
+ *     arcanumKey: string,
+ *     chimeristAttr: 'ins'|'mig'|'',
+ *     gadgets: { alchemy: number, infusion: number, magitech: number },
+ *     magisphereSpells: string[],
  *   },
  *   missing: string[],
  * }}
+ *
+ * Note: narrative `concept` fields are intentionally never part of `patch` — applying an
+ * archetype resets build choices and sub-choices while preserving the player's character concept.
  */
 export function resolveArchetype(archetypeId, catalog) {
 	const archetype = getArchetype(archetypeId);
@@ -520,6 +537,10 @@ export function resolveArchetype(archetypeId, catalog) {
 		skills: {},
 		spells: [],
 		equipment: { weapons: [], armor: null, shield: null },
+		arcanumKey: '',
+		chimeristAttr: '',
+		gadgets: { alchemy: 0, infusion: 0, magitech: 0 },
+		magisphereSpells: [],
 	};
 
 	if (!archetype) {
@@ -601,6 +622,32 @@ export function resolveArchetype(archetypeId, catalog) {
 			continue;
 		}
 		missing.push(`equipment:${equipmentRef.fuid}`);
+	}
+
+	// Class sub-choices: structural fields resolved against the catalog.
+	patch.chimeristAttr = archetype.chimeristAttr === 'ins' || archetype.chimeristAttr === 'mig' ? archetype.chimeristAttr : '';
+	if (archetype.gadgets && typeof archetype.gadgets === 'object') {
+		for (const track of ['alchemy', 'infusion', 'magitech']) {
+			patch.gadgets[track] = Math.max(0, Math.min(3, Math.trunc(Number(archetype.gadgets[track]) || 0)));
+		}
+	}
+
+	if (archetype.arcanumFuid) {
+		const arcanaPool = Array.isArray(catalog?.arcana) && catalog.arcana.length > 0
+			? catalog.arcana
+			: catalogSkills.filter((entry) => entry.type === 'classFeature');
+		const arcanumEntry = pickEntry(arcanaPool, archetype.arcanumFuid);
+		if (arcanumEntry) patch.arcanumKey = arcanumEntry.key;
+		else missing.push(`arcanum:${archetype.arcanumFuid}`);
+	}
+
+	for (const fuid of archetype.magisphereSpells ?? []) {
+		const spellEntry = pickEntry(catalogSpells, fuid);
+		if (!spellEntry) {
+			missing.push(`magisphereSpell:${fuid}`);
+			continue;
+		}
+		if (!patch.magisphereSpells.includes(spellEntry.key)) patch.magisphereSpells.push(spellEntry.key);
 	}
 
 	return { archetype, patch, missing };

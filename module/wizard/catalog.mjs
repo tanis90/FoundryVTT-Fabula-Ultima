@@ -31,6 +31,111 @@ export const CUSTOM_CLASS_BUCKET = '__custom__';
 /** Item document types surfaced by the wizard catalog. */
 export const CATALOG_ITEM_TYPES = Object.freeze(['class', 'skill', 'classFeature', 'miscAbility', 'spell', 'heroic', 'weapon', 'armor', 'shield', 'accessory', 'consumable']);
 
+/** Static root prefix used by system compendium pixel icons. */
+const STATIC_ROOT = 'systems/projectfu/styles/static';
+
+/** Verified pixel fallback icons keyed by wizard category. */
+const CATEGORY_FALLBACK_ICONS = Object.freeze({
+	class: `${STATIC_ROOT}/icons/checks/check_attribute.png`,
+	skill: `${STATIC_ROOT}/icons/actions/action_skill.png`,
+	spell: `${STATIC_ROOT}/icons/actions/action_spell.png`,
+	heroic: `${STATIC_ROOT}/icons/resources/levelup.png`,
+	arcanum: `${STATIC_ROOT}/compendium/classes/arcanist/arcanum_v2.png`,
+	gadget: `${STATIC_ROOT}/compendium/classes/tinkerer/tinkerer_gadgets.png`,
+	armor: `${STATIC_ROOT}/compendium/armor/no-armor.png`,
+	shield: `${STATIC_ROOT}/compendium/armor/bronze-shield.png`,
+});
+
+/** Weapon category pixel icons (all verified 64x64 PNGs under `styles/static/`). */
+const WEAPON_CATEGORY_ICONS = Object.freeze({
+	arcane: `${STATIC_ROOT}/icons/weapons/arcane.png`,
+	bow: `${STATIC_ROOT}/icons/weapons/bow.png`,
+	brawling: `${STATIC_ROOT}/icons/weapons/brawling.png`,
+	dagger: `${STATIC_ROOT}/icons/weapons/dagger.png`,
+	firearm: `${STATIC_ROOT}/icons/weapons/firearm.png`,
+	flail: `${STATIC_ROOT}/icons/weapons/flail.png`,
+	heavy: `${STATIC_ROOT}/icons/weapons/heavy.png`,
+	spear: `${STATIC_ROOT}/icons/weapons/spear.png`,
+	sword: `${STATIC_ROOT}/icons/weapons/sword.png`,
+	thrown: `${STATIC_ROOT}/icons/weapons/thrown.png`,
+});
+
+const DEFAULT_WEAPON_FALLBACK_ICON = `${STATIC_ROOT}/icons/actions/action_attack.png`;
+
+/**
+ * Whether an icon path is a generic Foundry placeholder rather than real art.
+ * @param {unknown} img
+ * @returns {boolean}
+ */
+export function isPlaceholderIcon(img) {
+	const value = String(img ?? '').trim();
+	if (!value) return true;
+	return /^icons\/svg\//i.test(value) || /mystery-man/i.test(value) || /item-bag/i.test(value);
+}
+
+/**
+ * Resolve the pixel fallback icon path for a wizard category (and optional entry).
+ * @param {string} fallbackCategory
+ * @param {Object | null} [entry]
+ * @returns {string}
+ */
+function fallbackIconForCategory(fallbackCategory, entry) {
+	const category = String(fallbackCategory ?? '').trim().toLowerCase();
+	if (category === 'weapon') {
+		const rawCategory = entry?.system?.category;
+		const weaponCategory = String(
+			rawCategory && typeof rawCategory === 'object' && 'value' in rawCategory ? rawCategory.value : (rawCategory ?? ''),
+		)
+			.trim()
+			.toLowerCase();
+		return WEAPON_CATEGORY_ICONS[weaponCategory] ?? DEFAULT_WEAPON_FALLBACK_ICON;
+	}
+	return CATEGORY_FALLBACK_ICONS[category] ?? CATEGORY_FALLBACK_ICONS.skill;
+}
+
+/**
+ * Infer a fallback icon category from a catalog entry when none is supplied.
+ * @param {Object | null | undefined} entry
+ * @returns {string}
+ */
+function inferFallbackCategory(entry) {
+	const type = String(entry?.type ?? '').trim();
+	if (type === 'weapon') return 'weapon';
+	if (type === 'armor') return 'armor';
+	if (type === 'shield') return 'shield';
+	if (type === 'heroic') return 'heroic';
+	if (type === 'spell') return 'spell';
+	if (type === 'class') return 'class';
+	if (type === 'classFeature') {
+		const name = String(entry?.name ?? '');
+		if (/^arcanum\b/i.test(name)) return 'arcanum';
+		if (/^gadget\s*-/i.test(name)) return 'gadget';
+	}
+	return 'skill';
+}
+
+/**
+ * Resolve `{ icon, iconFallback }` props using the L1 pixel-icon fallback policy.
+ *
+ * - System entries with real art keep `entry.img` as `icon` and the pixel fallback as `iconFallback`.
+ * - Custom/user/world entries with real art also keep `entry.img` + `iconFallback`.
+ * - Placeholder (`icons/svg/...`, mystery-man, item-bag) or empty images resolve straight to the
+ *   verified pixel fallback icon (`{ icon: fallback }`).
+ * - `entry = null` is allowed and returns `{ icon: fallback }`.
+ *
+ * @param {Object | null | undefined} entry
+ * @param {string} [fallbackCategory]
+ * @returns {{ icon: string, iconFallback?: string }}
+ */
+export function resolveIconProps(entry, fallbackCategory) {
+	const category = fallbackCategory ? String(fallbackCategory).trim().toLowerCase() : inferFallbackCategory(entry);
+	const fallback = fallbackIconForCategory(category, entry);
+	if (!entry || typeof entry !== 'object') return { icon: fallback };
+	const img = String(entry.img ?? '').trim();
+	if (isPlaceholderIcon(img)) return { icon: fallback };
+	return { icon: img, iconFallback: fallback };
+}
+
 /** Pack document types we never need to read. */
 const SKIPPED_PACK_TYPES = new Set(['Actor', 'RollTable', 'ActiveEffect', 'JournalEntry', 'Macro', 'Scene', 'Playlist']);
 
@@ -186,6 +291,63 @@ export function buildCatalogKey(source, packId, id) {
 }
 
 /**
+ * Read a numeric/string field value (`{ value }` or plain).
+ * @param {unknown} field
+ * @returns {unknown}
+ */
+function unwrapFieldValue(field) {
+	if (field && typeof field === 'object' && 'value' in field) return field.value;
+	return field;
+}
+
+/** System keys mirrored from top-level raw fields only when absent on `system`. */
+const SYSTEM_MIRROR_KEYS = Object.freeze([
+	'category',
+	'hands',
+	'attributes',
+	'accuracy',
+	'damage',
+	'cost',
+	'isMartial',
+	'def',
+	'mdef',
+	'init',
+	'mpCost',
+	'maxTargets',
+	'target',
+	'duration',
+	'isOffensive',
+	'opportunity',
+	'level',
+	'class',
+	'summary',
+	'requirements',
+	'featureType',
+]);
+
+/**
+ * Whether a name is an Arcanum classFeature entry.
+ * @param {Object} entry
+ * @returns {boolean}
+ */
+function isArcanumClassFeature(entry) {
+	if (entry?.type !== 'classFeature') return false;
+	if (/^\[handout\s*:/i.test(entry.name)) return false;
+	return entry.system?.featureType === 'projectfu.arcanum' || /^arcanum\b/i.test(entry.name);
+}
+
+/**
+ * Whether a name is a Gadget classFeature entry (`Gadget - Alchemy`, etc.).
+ * @param {Object} entry
+ * @returns {boolean}
+ */
+function isGadgetClassFeature(entry) {
+	if (entry?.type !== 'classFeature') return false;
+	if (/^\[handout\s*:/i.test(entry.name)) return false;
+	return /^gadget\s*-/i.test(entry.name);
+}
+
+/**
  * Build a `CatalogEntry` from a raw document or index entry.
  *
  * @param {Object} raw
@@ -193,7 +355,28 @@ export function buildCatalogKey(source, packId, id) {
  * @returns {CatalogEntry}
  */
 function toCatalogEntry(raw, meta) {
-	const system = raw?.system && typeof raw.system === 'object' ? raw.system : {};
+	const rawSystem = raw?.system && typeof raw.system === 'object' ? raw.system : {};
+	const system = { ...rawSystem };
+	for (const key of SYSTEM_MIRROR_KEYS) {
+		if (system[key] === undefined && raw?.[key] !== undefined) system[key] = raw[key];
+	}
+	if (system.requirements === undefined && system.requirement !== undefined) {
+		system.requirements = system.requirement;
+	}
+	// Convenience aliases for rule tags (non-destructive; `doc` stays verbatim for embedding).
+	if (system.mpCost === undefined && system.cost !== undefined) {
+		const costAmount = system.cost && typeof system.cost === 'object' ? (system.cost.amount ?? system.cost.value) : undefined;
+		const mpCost = Number(unwrapFieldValue(costAmount));
+		if (Number.isFinite(mpCost)) system.mpCost = mpCost;
+	}
+	if (system.maxTargets === undefined && system.targeting && typeof system.targeting === 'object') {
+		const maxTargets = Number(unwrapFieldValue(system.targeting.max));
+		if (Number.isFinite(maxTargets)) system.maxTargets = maxTargets;
+	}
+	if (system.target === undefined && system.targeting && typeof system.targeting === 'object') {
+		const target = String(unwrapFieldValue(system.targeting.rule) ?? '').trim();
+		if (target) system.target = target;
+	}
 	const classValue = normalizeFuid(system?.class?.value ?? '');
 	const type = readEntryType(raw);
 	const id = String(raw?.id ?? raw?._id ?? '');
@@ -301,12 +484,38 @@ async function readPackIndex(compendium, packId) {
 }
 
 /**
- * Whether an index entry carries enough data to be used without a document fetch.
+ * Whether an index entry carries enough subtype-specific data to be used without a document fetch.
+ * Compendium index entries often omit critical fields (e.g. `class.system.benefits`,
+ * `weapon.system.isMartial`/`hands`, `spell.system.duration`/`isOffensive`), so require them here
+ * to trigger `compendium.getDocument()` backfill.
  * @param {Object} entry
  * @returns {boolean}
  */
 function hasUsableSystem(entry) {
-	return Boolean(entry?.system && typeof entry.system === 'object') && Boolean(readEntryType(entry));
+	const sys = entry?.system;
+	if (!sys || typeof sys !== 'object') return false;
+	const rawType = readEntryType(entry);
+	if (!rawType) return false;
+	const type = rawType === ITEM_PACK_TYPE ? readRawSubtype(entry) : rawType;
+	if (type === 'class') {
+		return Boolean(sys.benefits && typeof sys.benefits === 'object');
+	}
+	if (type === 'weapon') {
+		const hasAcc = sys.attributes !== undefined || sys.accuracy !== undefined || sys.rollInfo !== undefined;
+		return sys.hands !== undefined && sys.isMartial !== undefined && hasAcc;
+	}
+	if (type === 'armor' || type === 'shield') {
+		return sys.def !== undefined && sys.isMartial !== undefined && sys.init !== undefined;
+	}
+	if (type === 'spell') {
+		const hasTargets = sys.maxTargets !== undefined || sys.target !== undefined;
+		const hasOffense = sys.isOffensive !== undefined || sys.hasRoll !== undefined;
+		return sys.duration !== undefined && hasTargets && hasOffense;
+	}
+	if (type === 'classFeature') {
+		return sys.featureType !== undefined;
+	}
+	return true;
 }
 
 /**
@@ -430,24 +639,42 @@ export async function loadWizardCatalog(ctx = {}) {
 			}
 		}
 
-		if (pending.length && typeof compendium.getDocument === 'function') {
-			for (let i = 0; i < pending.length; i += BACKFILL_BATCH_SIZE) {
-				const batch = pending.slice(i, i + BACKFILL_BATCH_SIZE);
-				const docs = await Promise.all(
-					batch.map(async ({ entryId }) => {
-						try {
-							return await compendium.getDocument(packId, entryId);
-						} catch {
-							return null;
+		if (pending.length) {
+			if (typeof compendium.getDocument === 'function') {
+				for (let i = 0; i < pending.length; i += BACKFILL_BATCH_SIZE) {
+					const batch = pending.slice(i, i + BACKFILL_BATCH_SIZE);
+					const docs = await Promise.all(
+						batch.map(async ({ entryId }) => {
+							try {
+								return await compendium.getDocument(packId, entryId);
+							} catch {
+								return null;
+							}
+						}),
+					);
+					docs.forEach((doc, idx) => {
+						const { raw, entryId } = batch[idx];
+						if (doc) {
+							const merged = doc.system || doc.type ? doc : { ...raw, ...doc };
+							finalizePackEntry(merged, raw, entryId, packId, source, sourceLabel, entries, signatureLookup, sourceIdLookup);
+						} else if (raw?.system && typeof raw.system === 'object') {
+							const entryType = readEntryType(raw);
+							const concreteType = entryType === ITEM_PACK_TYPE ? readRawSubtype(raw) : entryType;
+							if (CATALOG_ITEM_TYPES.includes(concreteType)) {
+								finalizePackEntry(raw, raw, entryId, packId, source, sourceLabel, entries, signatureLookup, sourceIdLookup);
+							}
 						}
-					}),
-				);
-				docs.forEach((doc, idx) => {
-					if (!doc) return;
-					const { raw, entryId } = batch[idx];
-					const merged = doc.system || doc.type ? doc : { ...raw, ...doc };
-					finalizePackEntry(merged, raw, entryId, packId, source, sourceLabel, entries, signatureLookup, sourceIdLookup);
-				});
+					});
+				}
+			} else {
+				for (const { raw, entryId } of pending) {
+					if (!raw?.system || typeof raw.system !== 'object') continue;
+					const entryType = readEntryType(raw);
+					const concreteType = entryType === ITEM_PACK_TYPE ? readRawSubtype(raw) : entryType;
+					if (CATALOG_ITEM_TYPES.includes(concreteType)) {
+						finalizePackEntry(raw, raw, entryId, packId, source, sourceLabel, entries, signatureLookup, sourceIdLookup);
+					}
+				}
 			}
 		}
 	}
@@ -492,6 +719,8 @@ export async function loadWizardCatalog(ctx = {}) {
 	const shields = [];
 	const consumables = [];
 	const accessories = [];
+	const arcana = [];
+	const gadgets = [];
 
 	for (const entry of entries) {
 		switch (entry.type) {
@@ -527,6 +756,8 @@ export async function loadWizardCatalog(ctx = {}) {
 			default:
 				break;
 		}
+		if (isArcanumClassFeature(entry)) arcana.push(entry);
+		if (isGadgetClassFeature(entry)) gadgets.push(entry);
 	}
 
 	// Class bucket resolution: fuid OR slugified name.
@@ -569,6 +800,8 @@ export async function loadWizardCatalog(ctx = {}) {
 		weapons,
 		armors,
 		shields,
+		arcana,
+		gadgets,
 		consumables,
 		accessories,
 		byKey,

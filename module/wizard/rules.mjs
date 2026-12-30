@@ -5,7 +5,7 @@
  * Pure ESM, zero DOM / Foundry runtime dependency.
  */
 
-import { findEntryByFuid, normalizeFuid } from './catalog.mjs';
+import { findEntryByFuid, normalizeFuid, normalizeName } from './catalog.mjs';
 
 /** Max number of bonds a character may have. */
 export const MAX_BONDS = 6;
@@ -24,8 +24,17 @@ export const ATTRIBUTE_LABELS = Object.freeze({
 	wlp: '意志 WLP',
 });
 
-/** Valid base dice sizes. */
+/** Valid base dice sizes (includes d12 for Lv 20/40 advancement milestones). */
 export const DIE_SIZES = Object.freeze([6, 8, 10, 12]);
+
+/** Legal base dice sizes during character creation (no d12 at creation). */
+export const CREATE_DIE_SIZES = Object.freeze([6, 8, 10]);
+
+/** Universal core heroic skill FUIDs. */
+export const UNIVERSAL_HEROIC_FUIDS = Object.freeze(new Set(['ambidextrous', 'extra-hp', 'extra-mp', 'extra-ip', 'extra-spells']));
+
+/** Gadget tracks supported by the Tinkerer sub-choice. */
+export const GADGET_TRACKS = Object.freeze(['alchemy', 'infusion', 'magitech']);
 
 /** The three recommended attribute presets (核心规则书 创建角色 p163). */
 export const ATTRIBUTE_PRESETS = Object.freeze([
@@ -139,6 +148,138 @@ function findPreset(presetId) {
 	return ATTRIBUTE_PRESETS.find((preset) => preset.id === normalized);
 }
 
+/**
+ * Clamp an integer into `[min, max]`.
+ * @param {unknown} value
+ * @param {number} min
+ * @param {number} max
+ * @returns {number}
+ */
+function clampInt(value, min, max) {
+	return Math.max(min, Math.min(max, toInt(value, 0)));
+}
+
+/**
+ * Normalize gadget track allocation into `{ alchemy, infusion, magitech }` ints `0..3`.
+ * @param {unknown} raw
+ * @returns {{ alchemy: number, infusion: number, magitech: number }}
+ */
+function normalizeGadgets(raw) {
+	const source = raw && typeof raw === 'object' ? raw : {};
+	return {
+		alchemy: clampInt(source.alchemy, 0, 3),
+		infusion: clampInt(source.infusion, 0, 3),
+		magitech: clampInt(source.magitech, 0, 3),
+	};
+}
+
+/**
+ * Normalize a `chimeristAttr` value to `'ins' | 'mig' | ''`.
+ * @param {unknown} value
+ * @returns {'ins'|'mig'|''}
+ */
+function normalizeChimeristAttr(value) {
+	const normalized = normalizeFuid(value);
+	return normalized === 'ins' || normalized === 'mig' ? normalized : '';
+}
+
+/**
+ * Dedupe non-empty strings from an array-like value.
+ * @param {unknown} value
+ * @returns {string[]}
+ */
+function normalizeStringList(value) {
+	if (!Array.isArray(value)) return [];
+	const seen = new Set();
+	const out = [];
+	for (const entry of value) {
+		const text = toText(entry);
+		if (!text || seen.has(text)) continue;
+		seen.add(text);
+		out.push(text);
+	}
+	return out;
+}
+
+/**
+ * Convert a raw `equipment.weapons` value (array or `{ [key]: qty }` record) into a string array.
+ * @param {unknown} rawWeapons
+ * @returns {string[]}
+ */
+function weaponListFromRaw(rawWeapons) {
+	if (Array.isArray(rawWeapons)) return rawWeapons.map((k) => toText(k)).filter(Boolean);
+	if (rawWeapons && typeof rawWeapons === 'object') {
+		const out = [];
+		for (const [rawKey, qtyRaw] of Object.entries(rawWeapons)) {
+			const key = toText(rawKey);
+			const qty = clampInt(qtyRaw, 0, 10);
+			if (!key) continue;
+			for (let i = 0; i < qty; i += 1) out.push(key);
+		}
+		return out;
+	}
+	return [];
+}
+
+/**
+ * Collect nested split-key fragments (e.g. `skills['system:projectfu']['classes:xxx']`) back into
+ * `{ [classKey]: { [skillKey]: level } }` maps. Host `expandPatchPaths` splits dots at the top level,
+ * which can nest catalog keys containing dots — leaf skill maps have non-object values.
+ * @param {unknown} node
+ * @param {string} prefix
+ * @param {Record<string, Object>} out
+ */
+function collectSkillMaps(node, prefix, out) {
+	if (!node || typeof node !== 'object' || Array.isArray(node)) return;
+	for (const [rawKey, value] of Object.entries(node)) {
+		if (!rawKey || !value || typeof value !== 'object' || Array.isArray(value)) continue;
+		const fullKey = prefix ? `${prefix}.${rawKey}` : rawKey;
+		const values = Object.values(value);
+		const isLeafMap = values.every((entry) => entry === null || typeof entry !== 'object');
+		if (isLeafMap) out[fullKey] = { ...(out[fullKey] ?? {}), ...value };
+		else collectSkillMaps(value, fullKey, out);
+	}
+}
+
+/**
+ * Given current attributes (`{ preset, dex, ins, mig, wlp }`), assign `targetDie` to `attrKey`
+ * using the chosen preset's dice pool: assign from unassigned pool dice when available,
+ * otherwise swap with the attribute currently holding `targetDie`. Never permits d12 in
+ * creation presets (`6 / 8 / 10` only).
+ *
+ * @param {Object} attributes
+ * @param {"dex"|"ins"|"mig"|"wlp"} attrKey
+ * @param {number} targetDie
+ * @returns {Object}
+ */
+export function assignAttributeDie(attributes, attrKey, targetDie) {
+	const next = { ...(attributes && typeof attributes === 'object' ? attributes : {}) };
+	const preset = findPreset(next.preset);
+	const key = toText(attrKey);
+	const die = toInt(targetDie, 0);
+	if (!preset || !ATTRIBUTE_KEYS.includes(key)) return next;
+	if (!preset.dice.includes(die) || !CREATE_DIE_SIZES.includes(die)) return next;
+	if (toInt(next[key], 0) === die) return next;
+
+	const currentDice = ATTRIBUTE_KEYS.map((attr) => toInt(next[attr], 0));
+	const poolCount = preset.dice.filter((d) => d === die).length;
+	const currentCount = currentDice.filter((d) => d === die).length;
+
+	if (currentCount < poolCount) {
+		next[key] = die;
+		return next;
+	}
+
+	const swapKey = ATTRIBUTE_KEYS.find((attr) => attr !== key && toInt(next[attr], 0) === die);
+	if (swapKey) {
+		next[swapKey] = toInt(next[key], 0);
+		next[key] = die;
+		return next;
+	}
+
+	return next;
+}
+
 // ---------------------------------------------------------------------------
 // Draft normalization
 // ---------------------------------------------------------------------------
@@ -166,7 +307,7 @@ function normalizeBond(bond) {
  */
 function normalizeEquipmentDraft(raw) {
 	const e = raw && typeof raw === 'object' ? raw : {};
-	const weapons = Array.isArray(e.weapons) ? e.weapons.map((k) => toText(k)).filter(Boolean) : [];
+	const weapons = weaponListFromRaw(e.weapons);
 	const armorRaw = e.armor ?? e.armorKey ?? null;
 	const shieldRaw = e.shield ?? e.shieldKey ?? null;
 	return {
@@ -187,6 +328,10 @@ function normalizeEquipmentDraft(raw) {
  *   attributes: { preset: string, dex: number, ins: number, mig: number, wlp: number },
  *   skills: Record<string, Record<string, number>>,
  *   spells: string[],
+ *   arcanumKey: string,
+ *   chimeristAttr: 'ins'|'mig'|'',
+ *   gadgets: { alchemy: number, infusion: number, magitech: number },
+ *   magisphereSpells: string[],
  *   equipment: { weapons: string[], armor: string | null, shield: string | null },
  *   startingRoll: number | null,
  *   bonds: Array<Object>,
@@ -224,7 +369,9 @@ export function normalizeCreateDraft(raw) {
 
 	const skills = {};
 	if (source.skills && typeof source.skills === 'object') {
-		for (const [classKey, map] of Object.entries(source.skills)) {
+		const flatSkillMaps = {};
+		collectSkillMaps(source.skills, '', flatSkillMaps);
+		for (const [classKey, map] of Object.entries(flatSkillMaps)) {
 			const cleanClassKey = toText(classKey);
 			if (!cleanClassKey || !map || typeof map !== 'object') continue;
 			const cleanMap = {};
@@ -237,7 +384,7 @@ export function normalizeCreateDraft(raw) {
 		}
 	}
 
-	const spells = Array.isArray(source.spells) ? source.spells.map((k) => toText(k)).filter(Boolean) : [];
+	const spells = normalizeStringList(source.spells);
 
 	const equipment = normalizeEquipmentDraft(source.equipment);
 
@@ -254,6 +401,10 @@ export function normalizeCreateDraft(raw) {
 		attributes,
 		skills,
 		spells,
+		arcanumKey: toText(source.arcanumKey ?? ''),
+		chimeristAttr: normalizeChimeristAttr(source.chimeristAttr),
+		gadgets: normalizeGadgets(source.gadgets),
+		magisphereSpells: normalizeStringList(source.magisphereSpells),
 		equipment,
 		startingRoll,
 		bonds,
@@ -275,6 +426,11 @@ export function normalizeCreateDraft(raw) {
  *   newSpellKey: string,
  *   heroicSkillKey: string,
  *   attributeKey: string,
+ *   identity: string,
+ *   theme: string,
+ *   chimeristAttr: 'ins'|'mig'|'',
+ *   gadgetTrack: 'alchemy'|'infusion'|'magitech'|'',
+ *   magisphereSpells: string[],
  * }}
  */
 export function normalizeAdvanceDraft(raw, actor) {
@@ -293,6 +449,11 @@ export function normalizeAdvanceDraft(raw, actor) {
 		newSpellKey: toText(source.newSpellKey ?? ''),
 		heroicSkillKey: toText(source.heroicSkillKey ?? ''),
 		attributeKey: toText(source.attributeKey ?? ''),
+		identity: toText(source.identity ?? ''),
+		theme: toText(source.theme ?? ''),
+		chimeristAttr: normalizeChimeristAttr(source.chimeristAttr),
+		gadgetTrack: GADGET_TRACKS.includes(normalizeFuid(source.gadgetTrack)) ? normalizeFuid(source.gadgetTrack) : '',
+		magisphereSpells: normalizeStringList(source.magisphereSpells),
 	};
 }
 
@@ -350,6 +511,7 @@ export function computeFreeBenefits(selectedClasses) {
 function resolveSelectedClasses(draft, catalog) {
 	const classes = [];
 	for (const classKey of Object.keys(draft.classes ?? {})) {
+		if (toInt(draft.classes[classKey], 0) <= 0) continue;
 		const entry = catalog?.byKey?.get(classKey);
 		if (entry) classes.push(entry);
 	}
@@ -364,7 +526,7 @@ function resolveSelectedClasses(draft, catalog) {
  */
 function resolveSelectedEquipment(draft, catalog) {
 	const weapons = [];
-	for (const key of draft.equipment?.weapons ?? []) {
+	for (const key of weaponListFromRaw(draft.equipment?.weapons)) {
 		const entry = catalog?.byKey?.get(key);
 		if (entry) weapons.push(entry);
 	}
@@ -419,12 +581,13 @@ export function isMartialEquipment(entry) {
  *   spentZenit: number, remainingBudget: number,
  *   startingRoll: number | null, totalZenit: number,
  *   benefits: Object,
+ *   skillBonuses: { hp: number, mp: number, def: number },
  *   selectedClasses: Object[],
  *   selectedEquipment: { weapons: Object[], armor: Object | null, shield: Object | null },
  * }}
  */
 export function computeDerivedStats(draft, catalog) {
-	const normalized = draft?.concept ? draft : normalizeCreateDraft(draft);
+	const normalized = normalizeCreateDraft(draft);
 	const selectedClasses = resolveSelectedClasses(normalized, catalog);
 	const selectedEquipment = resolveSelectedEquipment(normalized, catalog);
 	const benefits = computeFreeBenefits(selectedClasses);
@@ -435,13 +598,31 @@ export function computeDerivedStats(draft, catalog) {
 	const dex = attributeDie(normalized, 'dex');
 	const ins = attributeDie(normalized, 'ins');
 
-	const hpMax = level + mig * 5 + benefits.hp;
-	const crisis = Math.floor(hpMax / 2);
-	const mpMax = level + wlp * 5 + benefits.mp;
-	const ipMax = 6 + benefits.ip;
-
 	const armor = selectedEquipment.armor;
 	const shield = selectedEquipment.shield;
+
+	// Static skill bonuses: Guardian Fortress (+3 HP / SL), Loremaster Focused (+3 MP / SL),
+	// Rogue Dodge (+1 DEF / SL when unarmored or wearing non-martial armor and no shield).
+	const skillBonuses = { hp: 0, mp: 0, def: 0 };
+	const canUseDodge = !shield && (!armor || !isMartialEquipment(armor));
+	for (const skillMap of Object.values(normalized.skills ?? {})) {
+		if (!skillMap || typeof skillMap !== 'object') continue;
+		for (const [skillKey, slRaw] of Object.entries(skillMap)) {
+			const sl = toInt(slRaw, 0);
+			if (sl <= 0) continue;
+			const skillEntry = catalog?.byKey?.get(skillKey);
+			const fuid = normalizeFuid(skillEntry?.fuid ?? (!String(skillKey).includes(':') ? skillKey : ''));
+			const name = normalizeName(skillEntry?.name);
+			if (fuid === 'fortress' || name === 'fortress' || skillEntry?.name === '不动要塞') skillBonuses.hp += sl * 3;
+			if (fuid === 'focused' || name === 'focused' || skillEntry?.name === '集中') skillBonuses.mp += sl * 3;
+			if (canUseDodge && (fuid === 'dodge' || name === 'dodge' || skillEntry?.name === '闪避')) skillBonuses.def += sl;
+		}
+	}
+
+	const hpMax = level + mig * 5 + benefits.hp + skillBonuses.hp;
+	const crisis = Math.floor(hpMax / 2);
+	const mpMax = level + wlp * 5 + benefits.mp + skillBonuses.mp;
+	const ipMax = 6 + benefits.ip;
 
 	let def = dex;
 	if (armor) {
@@ -453,6 +634,7 @@ export function computeDerivedStats(draft, catalog) {
 	if (shield) {
 		def += readNumberField(shield.system?.def, 0);
 	}
+	def += skillBonuses.def;
 
 	let mdef = ins;
 	if (armor) mdef += readNumberField(armor.system?.mdef, 0);
@@ -483,6 +665,7 @@ export function computeDerivedStats(draft, catalog) {
 		startingRoll,
 		totalZenit,
 		benefits,
+		skillBonuses,
 		selectedClasses,
 		selectedEquipment,
 	};
@@ -592,6 +775,7 @@ export function extractActorAdvanceContext(actor) {
 	const classes = [];
 	const skills = [];
 	const spells = [];
+	const heroics = [];
 
 	for (const item of items) {
 		if (!item) continue;
@@ -610,11 +794,13 @@ export function extractActorAdvanceContext(actor) {
 				name,
 				fuid,
 				classValue: normalizeFuid(system?.class?.value ?? ''),
-				level: toInt(system?.level?.value, 0),
-				max: toInt(system?.level?.max, 10),
+				level: readNumberField(system?.level, 0),
+				max: readNumberField(system?.level?.max, 10),
 			});
 		} else if (type === 'spell') {
 			spells.push({ id, name, fuid });
+		} else if (type === 'heroic') {
+			heroics.push({ id, name, fuid });
 		}
 	}
 
@@ -635,6 +821,7 @@ export function extractActorAdvanceContext(actor) {
 		nonMasteredCount,
 		skills,
 		spells,
+		heroics,
 		wizardRevision: Number(wizardRevisionRaw) || 0,
 	};
 }
@@ -691,6 +878,28 @@ function skillLevelSumForClass(draft, classKey) {
 }
 
 /**
+ * Highest SL recorded for a skill with the given FUID across all draft class skill maps.
+ * @param {Object} draft Normalized create draft.
+ * @param {Object} catalog
+ * @param {string} targetFuid
+ * @returns {number}
+ */
+function skillSlByFuid(draft, catalog, targetFuid) {
+	let best = 0;
+	for (const map of Object.values(draft?.skills ?? {})) {
+		if (!map || typeof map !== 'object') continue;
+		for (const [skillKey, slRaw] of Object.entries(map)) {
+			const sl = toInt(slRaw, 0);
+			if (sl <= 0) continue;
+			const skillEntry = catalog?.byKey?.get(skillKey);
+			const fuid = normalizeFuid(skillEntry?.fuid ?? (!String(skillKey).includes(':') ? skillKey : ''));
+			if (fuid === targetFuid) best = Math.max(best, sl);
+		}
+	}
+	return best;
+}
+
+/**
  * Determine whether the draft's selected classes grant a given martial benefit.
  * @param {Object[]} selectedClasses
  * @param {"melee"|"ranged"|"armor"|"shields"} benefitKey
@@ -711,7 +920,8 @@ function requiredMartialBenefit(entry) {
 	if (entry.type === 'armor') return 'armor';
 	if (entry.type === 'shield') return 'shields';
 	if (entry.type === 'weapon') {
-		const weaponType = toText(entry.system?.type?.value ?? '');
+		const rawWeaponType = entry.system?.type;
+		const weaponType = toText(rawWeaponType && typeof rawWeaponType === 'object' ? rawWeaponType.value : rawWeaponType).toLowerCase();
 		return weaponType === 'ranged' ? 'ranged' : 'melee';
 	}
 	return null;
@@ -725,7 +935,7 @@ function requiredMartialBenefit(entry) {
  * @returns {Array<{ stepId: string, severity: "error"|"warning", message: string, itemId?: string }>}
  */
 export function validateCreateDraft(draft, catalog) {
-	const normalized = draft?.concept ? draft : normalizeCreateDraft(draft);
+	const normalized = normalizeCreateDraft(draft);
 	const issues = [];
 
 	// --- concept ---
@@ -771,12 +981,15 @@ export function validateCreateDraft(draft, catalog) {
 		issues.push(issue('classes', 'error', '存在未在当前合集包中找到的职业。', 'classes'));
 	}
 
-	// --- attributes ---
+	// --- attributes (create mode: d6 / d8 / d10 only, never d12) ---
 	const preset = findPreset(normalized.attributes?.preset);
 	if (!preset) {
 		issues.push(issue('attributes', 'error', '请选择一个属性阵型。', 'preset'));
 	} else {
 		const dice = ATTRIBUTE_KEYS.map((key) => attributeDie(normalized, key));
+		if (dice.some((die) => !CREATE_DIE_SIZES.includes(die))) {
+			issues.push(issue('attributes', 'error', '创建角色属性骰仅允许 d6 / d8 / d10（禁止 d12）。', 'attributes'));
+		}
 		if (!sameDiceMultiset(dice, preset.dice)) {
 			issues.push(issue('attributes', 'error', `属性骰必须与所选阵型「${preset.label}」匹配（${preset.dice.map((d) => 'd' + d).join('/')}）。`, 'attributes'));
 		}
@@ -851,6 +1064,35 @@ export function validateCreateDraft(draft, catalog) {
 		}
 	}
 
+	// --- class sub-choices (nested on skills step) ---
+	const bindAndSummonSl = skillSlByFuid(normalized, catalog, 'bind-and-summon');
+	if (bindAndSummonSl >= 1) {
+		const arcanaList = Array.isArray(catalog?.arcana) ? catalog.arcana : [];
+		if (arcanaList.length > 0 && !toText(normalized.arcanumKey)) {
+			issues.push(issue('skills', 'error', '秘术师（Arcanist）：请选择一个契约秘术（Arcanum）。', 'arcanumKey'));
+		}
+	}
+
+	const spellMimicSl = skillSlByFuid(normalized, catalog, 'spell-mimic');
+	const ritualChimerismSl = skillSlByFuid(normalized, catalog, 'ritual-chimerism');
+	if (spellMimicSl >= 1 || ritualChimerismSl >= 1) {
+		if (normalized.chimeristAttr !== 'ins' && normalized.chimeristAttr !== 'mig') {
+			issues.push(issue('skills', 'error', '奇美拉师（Chimerist）：请选择魔法属性（[INS + WLP] 或 [MIG + WLP]）。', 'chimeristAttr'));
+		}
+	}
+
+	const gadgetsSl = skillSlByFuid(normalized, catalog, 'gadgets');
+	if (gadgetsSl >= 1) {
+		const g = normalizeGadgets(normalized.gadgets);
+		const sum = g.alchemy + g.infusion + g.magitech;
+		if (sum !== gadgetsSl) {
+			issues.push(issue('skills', 'error', `小发明（Gadgets）：炼金/注入/魔科投入之和需等于技能等级 ${gadgetsSl}（当前 ${sum}，单项 0–3）。`, 'gadgets'));
+		}
+		if (g.magitech >= 3 && (normalized.magisphereSpells?.length ?? 0) !== 3) {
+			issues.push(issue('skills', 'error', '魔科（Magitech）达到 3 点：请选择正好 3 个魔球法术（Magisphere Spells）。', 'magisphereSpells'));
+		}
+	}
+
 	// --- equipment ---
 	const equipment = resolveSelectedEquipment(normalized, catalog);
 	const selectedEquipmentEntries = [...equipment.weapons];
@@ -863,7 +1105,7 @@ export function validateCreateDraft(draft, catalog) {
 		issues.push(issue('equipment', 'error', `装备总价（${spent}Z）超过起始预算 ${STARTING_BUDGET}Z。`, 'equipment'));
 	}
 
-	for (const key of [...normalized.equipment.weapons, normalized.equipment.armor, normalized.equipment.shield].filter(Boolean)) {
+	for (const key of [...weaponListFromRaw(normalized.equipment?.weapons), normalized.equipment.armor, normalized.equipment.shield].filter(Boolean)) {
 		const entry = catalog?.byKey?.get(key);
 		if (!entry) {
 			issues.push(issue('equipment', 'error', '存在未在当前合集包中找到的装备。', key));
@@ -880,23 +1122,286 @@ export function validateCreateDraft(draft, catalog) {
 		issues.push(issue('equipment', 'warning', '尚未投掷起始资金（2d6×10）。', 'startingRoll'));
 	}
 
-	// --- bonds (optional, 0–6) ---
-	const bonds = Array.isArray(normalized.bonds) ? normalized.bonds : [];
-	if (bonds.length > MAX_BONDS) {
-		issues.push(issue('bonds', 'error', `羁绊数量不能超过 ${MAX_BONDS} 条（当前 ${bonds.length}）。`));
-	}
-	bonds.forEach((bond, index) => {
-		const name = toText(bond?.name);
-		const emotionCount = [bond?.admInf, bond?.loyMis, bond?.affHat].filter((value) => toText(value)).length;
-		if (!name) {
-			issues.push(issue('bonds', 'error', `第 ${index + 1} 条羁绊缺少羁绊对象名称。`, `bond:${index}`));
-		}
-		if (emotionCount === 0) {
-			issues.push(issue('bonds', 'error', `第 ${index + 1} 条羁绊未选择任何情感。`, `bond:${index}`));
-		}
-	});
-
 	return issues;
+}
+
+/** Known class metadata keyed by normalized FUID (Chinese labels for UI chrome, English names verbatim). */
+export const CLASS_PREREQ_INFO = Object.freeze({
+	elementalist: Object.freeze({ zh: '元素师', en: 'Elementalist' }),
+	entropist: Object.freeze({ zh: '熵师', en: 'Entropist' }),
+	spiritist: Object.freeze({ zh: '灵术师', en: 'Spiritist' }),
+	chimerist: Object.freeze({ zh: '奇美拉师', en: 'Chimerist' }),
+	arcanist: Object.freeze({ zh: '秘术师', en: 'Arcanist' }),
+	darkblade: Object.freeze({ zh: '暗刃', en: 'Darkblade' }),
+	fury: Object.freeze({ zh: '狂怒者', en: 'Fury' }),
+	guardian: Object.freeze({ zh: '守卫者', en: 'Guardian' }),
+	loremaster: Object.freeze({ zh: '博学者', en: 'Loremaster' }),
+	orator: Object.freeze({ zh: '演说家', en: 'Orator' }),
+	rogue: Object.freeze({ zh: '游荡者', en: 'Rogue' }),
+	sharpshooter: Object.freeze({ zh: '神射手', en: 'Sharpshooter' }),
+	tinkerer: Object.freeze({ zh: '工匠', en: 'Tinkerer' }),
+	wayfarer: Object.freeze({ zh: '旅者', en: 'Wayfarer' }),
+	weaponmaster: Object.freeze({ zh: '武器大师', en: 'Weaponmaster' }),
+	commander: Object.freeze({ zh: '指挥官', en: 'Commander' }),
+	invoker: Object.freeze({ zh: '祈唤师', en: 'Invoker' }),
+	pilot: Object.freeze({ zh: '机师', en: 'Pilot' }),
+	floralist: Object.freeze({ zh: '花匠', en: 'Floralist' }),
+	mutant: Object.freeze({ zh: '变异者', en: 'Mutant' }),
+	dancer: Object.freeze({ zh: '舞者', en: 'Dancer' }),
+	'ace-of-cards': Object.freeze({ zh: '卡牌王牌', en: 'Ace of Cards' }),
+	esper: Object.freeze({ zh: '超能者', en: 'Esper' }),
+	gourmet: Object.freeze({ zh: '美食家', en: 'Gourmet' }),
+	necromancer: Object.freeze({ zh: '死灵法师', en: 'Necromancer' }),
+	chanter: Object.freeze({ zh: '吟唱者', en: 'Chanter' }),
+	symbolist: Object.freeze({ zh: '符文学家', en: 'Symbolist' }),
+	merchant: Object.freeze({ zh: '商人', en: 'Merchant' }),
+});
+
+/** Explicit heroic -> prerequisite skill FUIDs. */
+const HEROIC_SKILL_PREREQS = Object.freeze({
+	'heroic-companion': Object.freeze(['faithful-companion']),
+	'perfect-aim': Object.freeze(['warning-shot']),
+	pillage: Object.freeze(['soul-steal']),
+});
+
+/** Skill labels that may appear in `requirements` / Requirements prose. */
+const PREREQ_SKILL_DICTIONARY = Object.freeze([
+	{ fuid: 'faithful-companion', label: 'Faithful Companion' },
+	{ fuid: 'warning-shot', label: 'Warning Shot' },
+	{ fuid: 'soul-steal', label: 'Soul Steal' },
+	{ fuid: 'condemn', label: 'Condemn' },
+	{ fuid: 'encourage', label: 'Encourage' },
+	{ fuid: 'counterattack', label: 'Counterattack' },
+	{ fuid: 'shadow-strike', label: 'Shadow Strike' },
+	{ fuid: 'my-trust-in-you', label: 'My Trust in You' },
+	{ fuid: 'spell-mimic', label: 'Spell Mimic' },
+	{ fuid: 'high-speed', label: 'High Speed' },
+	{ fuid: 'dodge', label: 'Dodge' },
+	{ fuid: 'stolen-time', label: 'Stolen Time' },
+	{ fuid: 'akromorphosis', label: 'Akromorphosis' },
+	{ fuid: 'invocation', label: 'Invocation' },
+	{ fuid: 'visionary', label: 'Visionary' },
+	{ fuid: 'chloromancy', label: 'Chloromancy' },
+	{ fuid: 'compression-tech', label: 'Compression Tech' },
+	{ fuid: 'follow-my-lead', label: 'Follow My Lead' },
+	{ fuid: 'knowledge-is-power', label: 'Knowledge is Power' },
+	{ fuid: 'drain-spirit', label: 'Drain Spirit' },
+	{ fuid: 'drain-vigor', label: 'Drain Vigor' },
+	{ fuid: 'genoclepsis', label: 'Genoclepsis' },
+	{ fuid: 'charging-cavalry', label: 'Charging Cavalry' },
+]);
+
+/** Heroic skills that may be acquired more than once (FUID -> max acquisitions). */
+const REPEATABLE_HEROIC_MAX = Object.freeze({
+	'chimeric-mastery': 2,
+	anatomist: 3,
+});
+
+/**
+ * Strip HTML tags and collapse whitespace.
+ * @param {unknown} value
+ * @returns {string}
+ */
+function stripHtmlText(value) {
+	return String(value ?? '')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/&nbsp;/gi, ' ')
+		.replace(/&amp;/gi, '&')
+		.replace(/\s+/g, ' ')
+		.trim();
+}
+
+/**
+ * Extract the `Requirements:` sentence from a heroic description (plain text after HTML strip).
+ * @param {unknown} description
+ * @returns {string}
+ */
+function extractRequirementsSegment(description) {
+	const text = stripHtmlText(description);
+	if (!text) return '';
+	const match = text.match(/Requirements\s*:\s*([\s\S]*?)(?:\.\s|$)/i);
+	if (match) return match[1].trim();
+	const sentence = text.split(/\.\s+/).find((part) => /mastered|requires/i.test(part));
+	return sentence ? sentence.trim() : '';
+}
+
+/**
+ * Escape a literal string for RegExp construction.
+ * @param {string} value
+ * @returns {string}
+ */
+function escapeRegExp(value) {
+	return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
+ * Match known class FUIDs inside free text (class names, FUIDs, comma / "or" lists).
+ * Returned FUIDs are ordered by first appearance in the text.
+ * @param {string} text
+ * @returns {string[]}
+ */
+function matchClassFuidsInText(text) {
+	const clean = stripHtmlText(text);
+	if (!clean) return [];
+	const found = [];
+	for (const [fuid, info] of Object.entries(CLASS_PREREQ_INFO)) {
+		const pattern = info.en
+			.split(/\s+/)
+			.map((part) => escapeRegExp(part))
+			.join('[-\\s_]+');
+		const re = new RegExp(`(^|[^a-zA-Z])(${pattern})(?=$|[^a-zA-Z])`, 'i');
+		const match = re.exec(clean);
+		if (match) found.push({ fuid, index: match.index + match[1].length });
+	}
+	found.sort((a, b) => a.index - b.index);
+	return [...new Set(found.map((entry) => entry.fuid))];
+}
+
+/**
+ * Humanize a FUID as a fallback display label.
+ * @param {string} fuid
+ * @returns {string}
+ */
+function humanizeFuid(fuid) {
+	return String(fuid)
+		.split(/[-_\s]+/)
+		.filter(Boolean)
+		.map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+		.join(' ');
+}
+
+/**
+ * Count owned items matching a predicate across context collections without double counting.
+ * @param {Object} actorCtx
+ * @param {(fuid: string, name: string) => boolean} predicate
+ * @returns {number}
+ */
+function countOwnedByPredicate(actorCtx, predicate) {
+	let maxCount = 0;
+	for (const pool of [actorCtx?.heroics, actorCtx?.skills, actorCtx?.items]) {
+		const list = readCollection(pool);
+		if (!list.length) continue;
+		let count = 0;
+		for (const item of list) {
+			if (!item) continue;
+			const fuid = normalizeFuid(item.fuid ?? item.system?.fuid);
+			const name = normalizeName(item.name);
+			if (predicate(fuid, name)) count += 1;
+		}
+		maxCount = Math.max(maxCount, count);
+	}
+	return maxCount;
+}
+
+/**
+ * Evaluate a heroic skill's eligibility for an advancing character.
+ *
+ * @param {Object} heroicEntry Catalog heroic entry (`type: 'heroic'`).
+ * @param {Object} actorCtx Advance context (from `extractActorAdvanceContext` or compatible object).
+ * @param {Object} targetClass Target class descriptor (`{ effective: { fuid }, nextClassLevel }`).
+ * @returns {{ eligible: boolean, reason: string, badge: string }}
+ */
+export function checkHeroicPrerequisites(heroicEntry, actorCtx, targetClass) {
+	const system = heroicEntry?.system ?? heroicEntry?.doc?.system ?? {};
+	const heroicFuid = normalizeFuid(heroicEntry?.fuid ?? system.fuid ?? heroicEntry?.doc?.fuid);
+	const heroicNameNorm = normalizeName(heroicEntry?.name ?? heroicEntry?.doc?.name);
+
+	const requirementsRaw = system?.requirements?.value ?? system?.requirements ?? system?.requirement?.value ?? '';
+	const requirementsText = stripHtmlText(typeof requirementsRaw === 'string' || typeof requirementsRaw === 'number' ? requirementsRaw : '');
+	const rawClassField = system?.class?.value ?? (typeof system?.class === 'string' ? system.class : '');
+	const classFieldText = toText(rawClassField);
+	const descReqText = extractRequirementsSegment(system?.description ?? heroicEntry?.doc?.system?.description ?? '');
+
+	const fromClassField = matchClassFuidsInText(classFieldText);
+	const fromRequirements = matchClassFuidsInText(requirementsText);
+	const fromDesc = matchClassFuidsInText(descReqText);
+
+	const mergedList = [];
+	for (const fuid of [...fromRequirements, ...fromClassField]) {
+		if (!mergedList.includes(fuid)) mergedList.push(fuid);
+	}
+	const requiredClassFuids = mergedList.length > 0 ? mergedList : fromDesc;
+
+	const isCoreUniversal = UNIVERSAL_HEROIC_FUIDS.has(heroicFuid);
+	const isUniversal =
+		isCoreUniversal ||
+		(requiredClassFuids.length === 0 && !/master/i.test(`${requirementsText} ${descReqText}`));
+
+	let badge = '通用';
+	if (!isUniversal) {
+		if (requiredClassFuids.length === 1) {
+			badge = `${CLASS_PREREQ_INFO[requiredClassFuids[0]]?.zh ?? humanizeFuid(requiredClassFuids[0])}精通专属`;
+		} else {
+			badge = '精通专属';
+		}
+	}
+
+	let maxAllowed = REPEATABLE_HEROIC_MAX[heroicFuid] ?? 1;
+	const descPlain = stripHtmlText(system?.description ?? '');
+	if (/acquired up to twice/i.test(descPlain)) maxAllowed = 2;
+	else if (/acquired up to three times/i.test(descPlain)) maxAllowed = 3;
+
+	let ownedCount = countOwnedByPredicate(actorCtx, (fuid, name) => {
+		if (heroicFuid && fuid === heroicFuid) return true;
+		return Boolean(heroicNameNorm) && name === heroicNameNorm;
+	});
+	if (actorCtx?.alreadyOwned === true) ownedCount = Math.max(ownedCount, 1);
+	if (ownedCount >= maxAllowed) {
+		return { eligible: false, reason: '已习得该英雄技能', badge };
+	}
+
+	if (isCoreUniversal || (isUniversal && requiredClassFuids.length === 0)) {
+		return { eligible: true, reason: '', badge: isUniversal ? '通用' : badge };
+	}
+
+	const reasons = [];
+
+	const masteredFuids = new Set();
+	for (const cls of readCollection(actorCtx?.classes)) {
+		const level = readNumberField(cls?.level ?? cls?.system?.level, 0);
+		if (level >= CLASS_MAX_LEVEL) masteredFuids.add(normalizeFuid(cls?.fuid ?? cls?.system?.fuid));
+	}
+	const targetFuid = normalizeFuid(targetClass?.effective?.fuid ?? targetClass?.fuid);
+	if (targetFuid && toInt(targetClass?.nextClassLevel, 0) >= CLASS_MAX_LEVEL) {
+		masteredFuids.add(targetFuid);
+	}
+
+	if (requiredClassFuids.length > 0) {
+		const listSource = requirementsText || classFieldText || descReqText;
+		const anyOf = !/\b(both|all of)\b/i.test(listSource);
+		const satisfied = anyOf
+			? requiredClassFuids.some((fuid) => masteredFuids.has(fuid))
+			: requiredClassFuids.every((fuid) => masteredFuids.has(fuid));
+		if (!satisfied) {
+			const labels = requiredClassFuids.map((fuid) => CLASS_PREREQ_INFO[fuid]?.zh ?? humanizeFuid(fuid));
+			reasons.push(`需精通 ${labels.join(' 或 ')}`);
+		}
+	}
+
+	const requiredSkillFuids = new Set(HEROIC_SKILL_PREREQS[heroicFuid] ?? []);
+	const skillScanText = `${requirementsText} ${descReqText}`;
+	for (const entry of PREREQ_SKILL_DICTIONARY) {
+		const pattern = entry.label.split(/\s+/).map(escapeRegExp).join('\\s+');
+		const re = new RegExp(`(^|[^a-zA-Z])${pattern}(?=$|[^a-zA-Z])`, 'i');
+		if (re.test(skillScanText)) requiredSkillFuids.add(entry.fuid);
+	}
+
+	for (const skillFuid of requiredSkillFuids) {
+		const dictEntry = PREREQ_SKILL_DICTIONARY.find((entry) => entry.fuid === skillFuid);
+		const label = dictEntry?.label ?? humanizeFuid(skillFuid);
+		const labelNorm = normalizeName(label);
+		const owned = countOwnedByPredicate(actorCtx, (fuid, name) => {
+			if (fuid && fuid === skillFuid) return true;
+			return Boolean(name) && name === labelNorm;
+		}) > 0;
+		if (!owned) reasons.push(`需先习得 ${label}`);
+	}
+
+	return {
+		eligible: reasons.length === 0,
+		reason: reasons.join('；'),
+		badge,
+	};
 }
 
 /**
@@ -992,15 +1497,48 @@ export function validateAdvanceDraft(draft, actor, catalog) {
 		}
 	}
 
+	// Class-specific sub-choices during advancement.
+	if (chosenSkill) {
+		const chosenFuid = normalizeFuid(chosenSkill.fuid);
+		if (chosenFuid === 'spell-mimic' || chosenFuid === 'ritual-chimerism') {
+			if (normalized.chimeristAttr !== 'ins' && normalized.chimeristAttr !== 'mig') {
+				issues.push(issue('advance-skill', 'error', '请选择奇美拉魔法属性（[INS + WLP] 或 [MIG + WLP]）。', 'chimeristAttr'));
+			}
+		}
+		if (chosenFuid === 'gadgets') {
+			if (!GADGET_TRACKS.includes(normalized.gadgetTrack)) {
+				issues.push(issue('advance-skill', 'error', '请选择本次提升的小发明分支（Alchemy / Infusion / Magitech）。', 'gadgetTrack'));
+			} else if (normalized.gadgetTrack === 'magitech' && chosenSkillLevel >= 3) {
+				if (normalized.magisphereSpells.length !== 3) {
+					issues.push(issue('advance-skill', 'error', '魔科（Magitech）达到 3 级：请选择正好 3 个魔球法术。', 'magisphereSpells'));
+				}
+			}
+		}
+	}
+
 	// --- advance-milestone ---
+	let selectedHeroicEntry = null;
 	if (targetClassLevel >= CLASS_MAX_LEVEL) {
 		if (!normalized.heroicSkillKey) {
 			issues.push(issue('advance-milestone', 'error', '职业升至 10 级时必须选择 1 项英雄技能。', 'heroicSkillKey'));
 		} else {
-			const heroicEntry = catalog?.byKey?.get(normalized.heroicSkillKey) ?? findEntryByFuid(catalog?.heroics ?? [], normalized.heroicSkillKey);
-			if (!heroicEntry) {
+			selectedHeroicEntry = catalog?.byKey?.get(normalized.heroicSkillKey) ?? findEntryByFuid(catalog?.heroics ?? [], normalized.heroicSkillKey);
+			if (!selectedHeroicEntry) {
 				issues.push(issue('advance-milestone', 'error', '所选英雄技能未在当前合集包中找到。', normalized.heroicSkillKey));
 			}
+		}
+	} else if (normalized.heroicSkillKey) {
+		selectedHeroicEntry = catalog?.byKey?.get(normalized.heroicSkillKey) ?? findEntryByFuid(catalog?.heroics ?? [], normalized.heroicSkillKey);
+	}
+
+	if (selectedHeroicEntry) {
+		const prereq = checkHeroicPrerequisites(
+			selectedHeroicEntry,
+			ctx,
+			{ effective: { fuid: targetClassFuid, name: existingClass?.name ?? '' }, nextClassLevel: targetClassLevel },
+		);
+		if (!prereq.eligible) {
+			issues.push(issue('advance-milestone', 'error', prereq.reason || '不满足所选英雄技能的前置条件。', normalized.heroicSkillKey));
 		}
 	}
 
@@ -1018,4 +1556,195 @@ export function validateAdvanceDraft(draft, actor, catalog) {
 	}
 
 	return issues;
+}
+
+// ---------------------------------------------------------------------------
+// patch application helper (host kernel and tests)
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether a value is a plain record (not an array / class instance).
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+function isPlainRecord(value) {
+	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+/**
+ * Deep-clone plain data (JSON-compatible draft content).
+ * @template T
+ * @param {T} value
+ * @returns {T}
+ */
+function clonePlainData(value) {
+	if (Array.isArray(value)) return value.map(clonePlainData);
+	if (isPlainRecord(value)) {
+		const out = {};
+		for (const [key, entry] of Object.entries(value)) out[key] = clonePlainData(entry);
+		return /** @type {T} */ (out);
+	}
+	return value;
+}
+
+/**
+ * Non-destructive deep merge for draft objects (arrays and scalars replace).
+ * @param {Object} base
+ * @param {Object} patch
+ * @returns {Object}
+ */
+function deepMergeDraft(base, patch) {
+	const out = { ...(isPlainRecord(base) ? base : {}) };
+	if (!isPlainRecord(patch)) return out;
+	for (const [key, value] of Object.entries(patch)) {
+		if (value === undefined) continue;
+		if (isPlainRecord(value) && isPlainRecord(out[key])) out[key] = deepMergeDraft(out[key], value);
+		else out[key] = clonePlainData(value);
+	}
+	return out;
+}
+
+/**
+ * Merge a `{ [weaponKey]: qty }` allocation record over an existing weapon array.
+ * @param {string[]} currentWeapons
+ * @param {Object} record
+ * @returns {string[]}
+ */
+function mergeWeaponQuantities(currentWeapons, record) {
+	const order = [];
+	const counts = new Map();
+	for (const key of currentWeapons) {
+		if (!key) continue;
+		if (!counts.has(key)) order.push(key);
+		counts.set(key, (counts.get(key) ?? 0) + 1);
+	}
+	for (const [rawKey, qtyRaw] of Object.entries(record ?? {})) {
+		const key = toText(rawKey);
+		if (!key) continue;
+		const qty = clampInt(qtyRaw, 0, 10);
+		if (!counts.has(key)) order.push(key);
+		counts.set(key, qty);
+	}
+	const out = [];
+	for (const key of order) {
+		const qty = counts.get(key) ?? 0;
+		for (let i = 0; i < qty; i += 1) out.push(key);
+	}
+	return out;
+}
+
+/**
+ * Apply a draft patch (`{ [dotPath]: value }` or nested partial object) and return a normalized
+ * draft. Specializes `equipment.weapons` quantity records, `gadgets` track maps, partial `classes`
+ * and `skills.<classKey>` maps, and top-level `identity` / `theme` fields.
+ *
+ * @param {Object} rawDraft
+ * @param {Object} patch
+ * @param {"create"|"advance"} [mode]
+ * @param {Object} [actor]
+ * @returns {Object}
+ */
+export function applyPatch(rawDraft, patch, mode = 'create', actor = null) {
+	if (!isPlainRecord(patch)) {
+		return mode === 'advance' ? normalizeAdvanceDraft(rawDraft, actor) : normalizeCreateDraft(rawDraft);
+	}
+
+	// Expand top-level dot paths; keep everything after the first dot intact for keys like `skills.<classKey>`.
+	const expanded = {};
+	for (const [rawKey, value] of Object.entries(patch)) {
+		if (value === undefined) continue;
+		const key = String(rawKey);
+		if (!key.includes('.')) {
+			expanded[key] = isPlainRecord(value) && isPlainRecord(expanded[key]) ? deepMergeDraft(expanded[key], value) : clonePlainData(value);
+			continue;
+		}
+		const firstDot = key.indexOf('.');
+		const head = key.slice(0, firstDot);
+		const tail = key.slice(firstDot + 1);
+		expanded[head] = expanded[head] ?? {};
+		if (!isPlainRecord(expanded[head])) expanded[head] = {};
+		expanded[head] = deepMergeDraft(expanded[head], { [tail]: value });
+	}
+
+	if (mode === 'advance') {
+		const base = isPlainRecord(rawDraft) ? clonePlainData(rawDraft) : {};
+		const merged = deepMergeDraft(base, expanded);
+		// Convenience: concept.identity / concept.theme patches map onto advance identity / theme.
+		if (isPlainRecord(merged.concept)) {
+			if (typeof expanded.concept?.identity === 'string') merged.identity = expanded.concept.identity;
+			if (typeof expanded.concept?.theme === 'string') merged.theme = expanded.concept.theme;
+		}
+		if (isPlainRecord(expanded.magisphereSpells) && Array.isArray(rawDraft?.magisphereSpells)) {
+			merged.magisphereSpells = rawDraft.magisphereSpells;
+		}
+		return normalizeAdvanceDraft(merged, actor);
+	}
+
+	const base = isPlainRecord(rawDraft) ? clonePlainData(rawDraft) : {};
+	const merged = deepMergeDraft(base, expanded);
+
+	// weapons: record maps merge quantities into existing array; arrays replace wholesale.
+	const rawWeaponPatch = expanded.equipment?.weapons;
+	if (rawWeaponPatch !== undefined) {
+		const currentWeapons = weaponListFromRaw(base.equipment?.weapons);
+		const nextWeapons = Array.isArray(rawWeaponPatch)
+			? weaponListFromRaw(rawWeaponPatch)
+			: isPlainRecord(rawWeaponPatch)
+				? mergeWeaponQuantities(currentWeapons, rawWeaponPatch)
+				: [];
+		merged.equipment = isPlainRecord(merged.equipment) ? merged.equipment : {};
+		merged.equipment.weapons = nextWeapons;
+	}
+
+	// gadgets: merge partial track maps and clamp 0..3.
+	if (expanded.gadgets !== undefined) {
+		const partialGadgets = isPlainRecord(expanded.gadgets) ? expanded.gadgets : {};
+		merged.gadgets = normalizeGadgets({ ...(base.gadgets ?? {}), ...partialGadgets });
+	}
+
+	// classes: non-empty partial map merges (preserving other classes); `{}` or array clears/replaces.
+	if (isPlainRecord(expanded.classes)) {
+		const keys = Object.keys(expanded.classes);
+		merged.classes = keys.length === 0 ? {} : { ...(base.classes ?? {}), ...expanded.classes };
+	}
+
+	// skills: merge per-class maps (preserving other skills/classes); explicit `{}` replaces.
+	if (expanded.skills !== undefined) {
+		if (isPlainRecord(expanded.skills) && Object.keys(expanded.skills).length > 0) {
+			const flatBaseSkills = {};
+			collectSkillMaps(base.skills, '', flatBaseSkills);
+			const nextSkills = {};
+			for (const [classKey, map] of Object.entries(flatBaseSkills)) {
+				const cleanMap = {};
+				for (const [sk, sl] of Object.entries(map)) {
+					if (sl && typeof sl === 'object') continue;
+					if (toInt(sl, 0) > 0) cleanMap[sk] = toInt(sl, 0);
+				}
+				nextSkills[classKey] = cleanMap;
+			}
+			const incomingFlat = {};
+			collectSkillMaps(expanded.skills, '', incomingFlat);
+			for (const [classKey, skillMap] of Object.entries(incomingFlat)) {
+				const nextMap = { ...(nextSkills[classKey] ?? {}) };
+				for (const [sk, sl] of Object.entries(skillMap)) {
+					if (toInt(sl, 0) <= 0) delete nextMap[sk];
+					else nextMap[sk] = toInt(sl, 0);
+				}
+				nextSkills[classKey] = nextMap;
+			}
+			merged.skills = nextSkills;
+		} else if (isPlainRecord(expanded.skills)) {
+			merged.skills = {};
+		}
+	}
+
+	// identity / theme convenience top-level keys map onto concept fields in create mode.
+	if (typeof expanded.identity === 'string') {
+		merged.concept = { ...(isPlainRecord(merged.concept) ? merged.concept : {}), identity: expanded.identity };
+	}
+	if (typeof expanded.theme === 'string') {
+		merged.concept = { ...(isPlainRecord(merged.concept) ? merged.concept : {}), theme: expanded.theme };
+	}
+
+	return normalizeCreateDraft(merged);
 }
