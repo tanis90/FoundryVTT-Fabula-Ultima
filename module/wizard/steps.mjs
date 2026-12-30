@@ -46,6 +46,212 @@ const displayClassName = (classEntryOrName, fallback = '') => {
 };
 
 // ---------------------------------------------------------------------------
+// plain-text hover rule tooltips (no raw HTML; CompatTooltipManager renders text)
+// ---------------------------------------------------------------------------
+
+/**
+ * Strip HTML tags & Foundry enrichers into concise plain multiline text.
+ * @param {unknown} raw
+ * @param {number} [maxLen]
+ * @returns {string}
+ */
+function stripRuleHtml(raw, maxLen = 460) {
+	let text = String(raw ?? '');
+	if (!text.trim()) return '';
+	text = text
+		.replace(/<\s*br\s*\/?>/gi, '\n')
+		.replace(/<\s*hr\s*\/?>/gi, '\n')
+		.replace(/<\s*li\b[^>]*>/gi, '\n• ')
+		.replace(/<\/\s*(?:p|div|h[1-6]|li|tr)\s*>/gi, '\n')
+		.replace(/<[^>]+>/g, '');
+	text = text
+		.replace(/&nbsp;/gi, ' ')
+		.replace(/&amp;/gi, '&')
+		.replace(/&lt;/gi, '‹')
+		.replace(/&gt;/gi, '›')
+		.replace(/&quot;/gi, '"')
+		.replace(/&#39;/gi, "'");
+	text = text
+		.replace(/@UUID\[[^\]]+\]\{([^}]+)\}/gi, '$1')
+		.replace(/@UUID\[[^\]]+\]/gi, '')
+		.replace(/@LOSS\[\s*([^\]]+?)\s*\]/gi, (_, inner) => `失去 ${inner.toUpperCase()}`)
+		.replace(/@GAIN\[\s*([^\]]+?)\s*\]/gi, (_, inner) => `回复 ${inner.toUpperCase()}`)
+		.replace(/@DMG\[\s*([^\]]+?)\s*\]/gi, (_, inner) => `${inner} 伤害`)
+		.replace(/@EFFECT\[\s*([^\]]+?)\s*\]/gi, (_, inner) => `[${inner}]`)
+		.replace(/@ICON\[[^\]]+\]/gi, '');
+	text = text
+		.replace(/[ \t]+\n/g, '\n')
+		.replace(/\n[ \t]+/g, '\n')
+		.replace(/[ \t]{2,}/g, ' ')
+		.replace(/\n{3,}/g, '\n\n')
+		.trim();
+	if (text.length > maxLen) {
+		text = `${text.slice(0, maxLen).trimEnd()}…`;
+	}
+	return text;
+}
+
+function joinTooltipLines(lines) {
+	return lines
+		.map((line) => String(line ?? '').trim())
+		.filter(Boolean)
+		.join('\n')
+		.replace(/[<>]/g, '');
+}
+
+function readSummaryText(entry) {
+	return stripRuleHtml(entry?.system?.summary?.value ?? entry?.system?.summary ?? '', 220);
+}
+
+function readDescText(entry, maxLen = 420) {
+	const raw =
+		entry?.system?.description ??
+		entry?.doc?.system?.description ??
+		entry?.system?.data?.description ??
+		entry?.doc?.system?.data?.description ??
+		'';
+	return stripRuleHtml(raw, maxLen);
+}
+
+function buildClassTooltip(entry) {
+	if (!entry) return '';
+	const benefits = classBenefitTags(entry).map((tag) => (typeof tag === 'string' ? tag : tag.label));
+	const lines = [displayEntryName(entry)];
+	if (benefits.length > 0) lines.push(`免费增益：${benefits.join(' · ')}`);
+	const summary = readSummaryText(entry);
+	const desc = readDescText(entry, 340);
+	if (summary) lines.push(summary);
+	if (desc && desc !== summary) lines.push(desc);
+	return joinTooltipLines(lines);
+}
+
+function buildSkillTooltip(entry, max = 10) {
+	if (!entry) return '';
+	const lines = [displayEntryName(entry), `技能上限：SL ${max}`];
+	const summary = readSummaryText(entry);
+	const desc = readDescText(entry, 420);
+	if (summary) lines.push(summary);
+	if (desc && desc !== summary) lines.push(desc);
+	return joinTooltipLines(lines);
+}
+
+function buildSpellTooltip(entry) {
+	if (!entry) return '';
+	const system = entry.system ?? {};
+	const mpCost = readNumberField(system.mpCost !== undefined ? system.mpCost : system.cost?.amount);
+	const meta = [];
+	if (mpCost > 0) meta.push(`消耗：${mpCost} MP`);
+	const duration = readStringField(system.duration);
+	if (duration) meta.push(`持续：${duration}`);
+	const maxTargets = readNumberField(system.maxTargets);
+	if (maxTargets > 0) meta.push(`目标：最多 ${maxTargets}`);
+	if (readBoolField(system.isOffensive ?? system.hasRoll)) meta.push('攻击法术（需魔法检定）');
+	const lines = [displayEntryName(entry)];
+	if (meta.length > 0) lines.push(meta.join(' · '));
+	const opportunity = stripRuleHtml(system.opportunity, 160);
+	if (opportunity) lines.push(`机会：${opportunity}`);
+	const summary = readSummaryText(entry);
+	const desc = readDescText(entry, 360);
+	if (summary) lines.push(summary);
+	if (desc && desc !== summary) lines.push(desc);
+	return joinTooltipLines(lines);
+}
+
+function buildWeaponTooltip(weapon) {
+	if (!weapon) return '';
+	const cost = equipmentCostOf(weapon);
+	const group = WEAPON_GROUP_LABELS[readStringField(weapon.system?.category)] ?? '武器';
+	const hands = isTwoHanded(weapon) ? '双手' : '单手';
+	const range = readStringField(weapon.system?.type) === 'ranged' ? '远程' : '近战';
+	const martial = isMartial(weapon) ? ' · 武艺 ♦' : '';
+	const { accuracyLabel, damageLabel } = weaponFormulaLabels(weapon);
+	const lines = [
+		displayEntryName(weapon),
+		`${cost}Z · ${group} · ${hands}${range}${martial}`,
+		`命中：${accuracyLabel}  |  伤害：${damageLabel}`,
+	];
+	const quality = stripRuleHtml(weapon.system?.quality?.value ?? weapon.system?.quality, 220);
+	if (quality) lines.push(`品质：${quality}`);
+	const desc = readDescText(weapon, 260);
+	if (desc && desc !== quality) lines.push(desc);
+	return joinTooltipLines(lines);
+}
+
+function buildArmorTooltip(armor) {
+	if (!armor) return '';
+	const cost = equipmentCostOf(armor);
+	const martial = isMartial(armor);
+	const defObj = armor.system?.def ?? {};
+	const defVal = readNumberField(defObj);
+	const defFixed = martial || defObj.attribute === '' || defObj.attribute === undefined || defObj.attribute === null;
+	const mdefVal = readNumberField(armor.system?.mdef);
+	const initVal = readNumberField(armor.system?.init);
+	const lines = [
+		displayEntryName(armor),
+		`${cost}Z · ${martial ? '重甲 ♦（需武艺防具权限）' : '轻甲'}`,
+		`物防：${defFixed ? `${defVal}（固定）` : `DEX${defVal >= 0 ? `+${defVal}` : defVal}`}  |  魔防：INS${mdefVal >= 0 ? `+${mdefVal}` : mdefVal}  |  先攻：${initVal >= 0 ? `+${initVal}` : initVal}`,
+	];
+	const quality = stripRuleHtml(armor.system?.quality?.value ?? armor.system?.quality, 220);
+	if (quality) lines.push(`品质：${quality}`);
+	const desc = readDescText(armor, 260);
+	if (desc && desc !== quality) lines.push(desc);
+	return joinTooltipLines(lines);
+}
+
+function buildShieldTooltip(shield) {
+	if (!shield) return '';
+	const cost = equipmentCostOf(shield);
+	const martial = isMartial(shield);
+	const defVal = readNumberField(shield.system?.def);
+	const mdefVal = readNumberField(shield.system?.mdef);
+	const initVal = readNumberField(shield.system?.init);
+	const lines = [
+		displayEntryName(shield),
+		`${cost}Z · ${martial ? '武艺盾牌 ♦（需武艺盾牌权限）' : '盾牌'}`,
+		`物防 +${defVal}  |  魔防 +${mdefVal}  |  先攻 ${initVal >= 0 ? `+${initVal}` : initVal}`,
+	];
+	const quality = stripRuleHtml(shield.system?.quality?.value ?? shield.system?.quality, 220);
+	if (quality) lines.push(`品质：${quality}`);
+	const desc = readDescText(shield, 260);
+	if (desc && desc !== quality) lines.push(desc);
+	return joinTooltipLines(lines);
+}
+
+function buildFeatureTooltip(entry, fallbackHint = '') {
+	if (!entry) return fallbackHint ? joinTooltipLines([fallbackHint]) : '';
+	const lines = [displayEntryName(entry)];
+	const req = stripRuleHtml(entry.system?.requirements?.value ?? entry.system?.requirements, 180);
+	if (req) lines.push(`前置要求：${req}`);
+	const summary = readSummaryText(entry);
+	if (summary) lines.push(summary);
+	const desc = readDescText(entry, 380);
+	if (desc && desc !== summary) lines.push(desc);
+	const data = entry.system?.data ?? entry.doc?.system?.data ?? {};
+	const merge = stripRuleHtml(data?.merge, 180);
+	const pulse = stripRuleHtml(data?.pulse, 180);
+	const dismiss = stripRuleHtml(data?.dismiss, 180);
+	if (merge) lines.push(`融合：${merge}`);
+	if (pulse) lines.push(`脉动：${pulse}`);
+	if (dismiss) lines.push(`解除：${dismiss}`);
+	if (lines.length === 1 && fallbackHint) lines.push(fallbackHint);
+	return joinTooltipLines(lines);
+}
+
+function buildArchetypeTooltip(archetype, allClasses) {
+	const classParts = (archetype.classes ?? []).map((classRef) => {
+		const entry = findEntryByFuid(allClasses, classRef.fuid);
+		return `${entry ? displayEntryName(entry) : classRef.fuid} Lv.${classRef.level}`;
+	});
+	const presetLabel = ATTRIBUTE_PRESETS.find((p) => p.id === archetype.preset)?.label ?? archetype.preset;
+	return joinTooltipLines([
+		`${archetype.labelZh}（${archetype.labelEn}）`,
+		`职业：${classParts.join(' + ')}`,
+		`属性阵型：${presetLabel}`,
+		'点击一键套用（保留已有角色姓名与背景）',
+	]);
+}
+
+// ---------------------------------------------------------------------------
 // constants
 // ---------------------------------------------------------------------------
 
@@ -667,6 +873,7 @@ function describeClassesStep(draft, catalog) {
 			label: `${archetype.labelZh}（${archetype.labelEn}）`,
 			detail: ATTRIBUTE_PRESETS.find((p) => p.id === archetype.preset)?.label ?? archetype.preset,
 			tags,
+			tooltip: buildArchetypeTooltip(archetype, allClasses),
 			...iconProps,
 			intent: { actionId: `apply-archetype:${archetype.id}` },
 			...(isActive ? { badge: '已套用' } : {}),
@@ -692,6 +899,7 @@ function describeClassesStep(draft, catalog) {
 				id: entry.key,
 				label: displayEntryName(entry),
 				detail: entry.sourceLabel,
+				tooltip: buildClassTooltip(entry),
 				...resolveIconProps(entry, 'class'),
 				tags: classBenefitTags(entry),
 				value,
@@ -718,7 +926,7 @@ function describeClassesStep(draft, catalog) {
 			kind: 'allocate',
 			path: 'classes',
 			title: '职业等级分配',
-			budget: { label: '职业等级', remaining, total: STARTING_LEVEL, text: `剩余 ${remaining} / ${STARTING_LEVEL} 级` },
+			budget: { label: '职业等级', mode: 'slots', remaining, total: STARTING_LEVEL, text: `已选 ${totalAssigned} / ${STARTING_LEVEL} 级` },
 			items: buildClassItems(primaryClasses),
 		},
 	];
@@ -728,7 +936,7 @@ function describeClassesStep(draft, catalog) {
 			kind: 'allocate',
 			path: 'classes',
 			title: '扩展 / 自定义职业（可选）',
-			budget: { label: '职业等级', remaining, total: STARTING_LEVEL, text: `剩余 ${remaining} / ${STARTING_LEVEL} 级` },
+			budget: { label: '职业等级', mode: 'slots', remaining, total: STARTING_LEVEL, text: `已选 ${totalAssigned} / ${STARTING_LEVEL} 级` },
 			items: buildClassItems(extraClasses),
 		});
 	}
@@ -772,7 +980,7 @@ function describeSkillsStep(draft, catalog) {
 			kind: 'allocate',
 			path: `skills.${classKey}`,
 			title: `${className} · 技能`,
-			budget: { label: `${className} 技能点`, remaining, total: classLevel, text: `剩余 ${remaining} / ${classLevel} 点` },
+			budget: { label: `${className} 技能点`, mode: 'slots', remaining, total: classLevel, text: `已分配 ${usedSl} / ${classLevel} 点` },
 			items: classSkills.map((skill) => {
 				const value = toInt(skillMap[skill.key], 0);
 				const max = readNumberField(skill.system?.level?.max) || 10;
@@ -785,6 +993,7 @@ function describeSkillsStep(draft, catalog) {
 					id: skill.key,
 					label: displayEntryName(skill),
 					detail: skill.sourceLabel,
+					tooltip: buildSkillTooltip(skill, max),
 					...resolveIconProps(skill, 'skill'),
 					tags,
 					value,
@@ -818,6 +1027,7 @@ function describeSkillsStep(draft, catalog) {
 					id: spell.key,
 					label: displayEntryName(spell),
 					detail: spellFormulaSummary(spell),
+					tooltip: buildSpellTooltip(spell),
 					...resolveIconProps(spell, 'spell'),
 					tags: spellTags(spell),
 					intent: { actionId: `toggle-spell:${spell.key}` },
@@ -839,6 +1049,7 @@ function describeSkillsStep(draft, catalog) {
 					id: arc.key,
 					label: displayEntryName(arc),
 					detail: arc.sourceLabel,
+					tooltip: buildFeatureTooltip(arc, '秘术师契约秘术'),
 					...resolveIconProps(arc, 'arcanum'),
 					tags: arcanaDomainTags(arc),
 					intent: { actionId: `set-arcanum:${arc.key}` },
@@ -870,14 +1081,15 @@ function describeSkillsStep(draft, catalog) {
 			const alchemy = toInt(draft.gadgets?.alchemy, 0);
 			const infusion = toInt(draft.gadgets?.infusion, 0);
 			const magitech = toInt(draft.gadgets?.magitech, 0);
-			const gadgetsRem = gadgetsSl - (alchemy + infusion + magitech);
+			const usedGadgets = alchemy + infusion + magitech;
+			const gadgetsRem = gadgetsSl - usedGadgets;
 			const trackHints = { alchemy: '药水调配', infusion: '武器/防具临时注入', magitech: '3 点解锁魔球法术' };
 			blocks.push({
 				kind: 'allocate',
 				path: 'gadgets',
 				variant: 'nested',
 				title: `${className} · 小发明分支（Gadgets）`,
-				budget: { label: '小发明点数', remaining: gadgetsRem, total: gadgetsSl, text: `剩余 ${gadgetsRem} / ${gadgetsSl} 点` },
+				budget: { label: '小发明点数', mode: 'slots', remaining: gadgetsRem, total: gadgetsSl, text: `已投入 ${usedGadgets} / ${gadgetsSl} 点` },
 				items: GADGET_TRACKS.map((track) => {
 					const value = toInt(draft.gadgets?.[track], 0);
 					const gadgetEntry = gadgetEntryForTrack(catalog, track);
@@ -888,6 +1100,7 @@ function describeSkillsStep(draft, catalog) {
 						id: track,
 						label: GADGET_TRACK_LABELS[track],
 						detail: trackHints[track],
+						tooltip: buildFeatureTooltip(gadgetEntry, `${GADGET_TRACK_LABELS[track]}：${trackHints[track]}`),
 						...iconProps,
 						tags: [],
 						value,
@@ -919,6 +1132,7 @@ function describeSkillsStep(draft, catalog) {
 						id: spell.key,
 						label: displayEntryName(spell),
 						detail: spellFormulaSummary(spell),
+						tooltip: buildSpellTooltip(spell),
 						...resolveIconProps(spell, 'spell'),
 						tags: spellTags(spell),
 					})),
@@ -958,6 +1172,7 @@ function describeSkillsStep(draft, catalog) {
 				id: skill.key,
 				label: displayEntryName(skill),
 				detail: skill.sourceLabel,
+				tooltip: buildSkillTooltip(skill, readNumberField(skill.system?.level?.max) || 10),
 				...resolveIconProps(skill, 'skill'),
 			})),
 		});
@@ -1175,6 +1390,7 @@ function describeEquipmentStep(draft, catalog) {
 				label: displayEntryName(weapon),
 				group: WEAPON_GROUP_LABELS[readStringField(weapon.system?.category)] ?? '其他武器',
 				detail: weapon.sourceLabel,
+				tooltip: buildWeaponTooltip(weapon),
 				...resolveIconProps(weapon, 'weapon'),
 				value,
 				cost: 1,
@@ -1222,6 +1438,7 @@ function describeEquipmentStep(draft, catalog) {
 					id: armor.key,
 					label: displayEntryName(armor),
 					detail: armor.sourceLabel,
+					tooltip: buildArmorTooltip(armor),
 					...resolveIconProps(armor, 'armor'),
 					tags,
 					intent: { actionId: `set-armor:${armor.key}` },
@@ -1258,6 +1475,7 @@ function describeEquipmentStep(draft, catalog) {
 					id: shield.key,
 					label: displayEntryName(shield),
 					detail: shield.sourceLabel,
+					tooltip: buildShieldTooltip(shield),
 					...resolveIconProps(shield, 'shield'),
 					tags: [`${cost}Z`, `物防 +${defVal}`, `魔防 +${mdefVal}`],
 					intent: { actionId: `set-shield:${shield.key}` },
@@ -1410,6 +1628,7 @@ function describeAdvanceClassStep(draft, actor, catalog) {
 			id: `existing:${cls.id}`,
 			label: displayClassName(cls),
 			detail: cls.mastered ? '已精通（10 级上限）' : `${cls.level} 级 → ${cls.level + 1} 级`,
+			tooltip: buildClassTooltip(catalogEntry),
 			...resolveIconProps(catalogEntry, 'class'),
 			tags,
 			intent: { actionId: `adv-class-existing:${cls.id}` },
@@ -1429,6 +1648,7 @@ function describeAdvanceClassStep(draft, actor, catalog) {
 				id: `new:${entry.key}`,
 				label: displayEntryName(entry),
 				detail: entry.sourceLabel,
+				tooltip: buildClassTooltip(entry),
 				...resolveIconProps(entry, 'class'),
 				tags: classBenefitTags(entry),
 				intent: { actionId: `adv-class-new:${entry.key}` },
@@ -1562,6 +1782,7 @@ function describeAdvanceSkillStep(draft, actor, catalog) {
 				id: existing ? `existing:${existing.id}` : `new:${entry.key}`,
 				label: displayEntryName(entry),
 				detail: existing ? `当前 SL ${currentLevel} / ${max} → ${currentLevel + 1}` : `新技能 SL 1 / ${max}`,
+				tooltip: buildSkillTooltip(entry, max),
 				...resolveIconProps(entry, 'skill'),
 				tags,
 				intent: existing
@@ -1660,6 +1881,7 @@ function describeAdvanceSkillStep(draft, actor, catalog) {
 					id: spell.key,
 					label: displayEntryName(spell),
 					detail: spellFormulaSummary(spell),
+					tooltip: buildSpellTooltip(spell),
 					...resolveIconProps(spell, 'spell'),
 					tags: spellTags(spell),
 				})),
@@ -1698,6 +1920,7 @@ function describeAdvanceMilestoneStep(draft, actor, catalog) {
 						id: entry.key,
 						label: displayEntryName(entry),
 						detail: entry.sourceLabel,
+						tooltip: buildFeatureTooltip(entry, prereq.reason || prereq.badge),
 					...resolveIconProps(entry, 'heroic'),
 					tags: [{ label: prereq.badge, tone: prereq.eligible ? 'mastery' : 'danger' }],
 					intent: { actionId: `adv-heroic:${entry.key}` },

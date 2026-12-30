@@ -1966,7 +1966,8 @@ describe('9. 职业子项校验、嵌套积木与 create-plan 内嵌', () => {
 		const gadgetBlock = view.blocks.find((b) => b.path === 'gadgets');
 		expect(gadgetBlock.kind).toBe('allocate');
 		expect(gadgetBlock.variant).toBe('nested');
-		expect(gadgetBlock.budget.text).toBe('剩余 0 / 3 点');
+		expect(gadgetBlock.budget.mode).toBe('slots');
+		expect(gadgetBlock.budget.text).toBe('已投入 3 / 3 点');
 		expect(gadgetBlock.items.map((i) => i.id)).toEqual(['alchemy', 'infusion', 'magitech']);
 		expect(gadgetBlock.items.every((i) => i.max === 3 && i.cost === 1 && i.icon)).toBe(true);
 
@@ -1997,7 +1998,8 @@ describe('9. 职业子项校验、嵌套积木与 create-plan 内嵌', () => {
 		};
 		const view = describeStep('skills', withCompanion, 'create', null, MOCK);
 		const rogueSkillBlock = view.blocks.find((b) => b.path === `skills.${rogueKey}`);
-		expect(rogueSkillBlock.budget.text).toMatch(/^剩余 \d+ \/ 3 点$/);
+		expect(rogueSkillBlock.budget.mode).toBe('slots');
+		expect(rogueSkillBlock.budget.text).toMatch(/^已分配 \d+ \/ 3 点$/);
 		expect(rogueSkillBlock.items.every((item) => item.icon && item.tags.some((t) => t === '★5'))).toBe(true);
 
 		const spellBlock = view.blocks.find((b) => b.path === 'spells' && b.variant === 'nested spells');
@@ -2695,7 +2697,9 @@ describe('12. resolveIconProps、toCatalogEntry 字段保留、create 预览与�
 
 		const classesBlock = view.blocks.find((b) => b.kind === 'allocate' && b.path === 'classes');
 		expect(classesBlock.budget).toMatchObject({ label: '职业等级', total: 5 });
-		expect(classesBlock.budget.text).toBe(`剩余 ${classesBlock.budget.remaining} / 5 级`);
+		expect(classesBlock.budget.mode).toBe('slots');
+		expect(classesBlock.budget.text).toBe(`已选 ${5 - classesBlock.budget.remaining} / 5 级`);
+		expect(classesBlock.items.every((item) => typeof item.tooltip === 'string' && item.tooltip.length > 0 && !/</.test(item.tooltip))).toBe(true);
 		expect(classesBlock.items.every((item) => item.cost === 1 && item.icon && Array.isArray(item.tags))).toBe(true);
 		// Warrior mock has HP+5 and melee/armor/shields benefits.
 		const warriorItem = classesBlock.items.find((item) => item.id === keyOf(MOCK, 'classes', 'warrior'));

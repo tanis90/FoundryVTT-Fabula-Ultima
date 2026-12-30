@@ -498,7 +498,10 @@ function hasUsableSystem(entry) {
 	if (!rawType) return false;
 	const type = rawType === ITEM_PACK_TYPE ? readRawSubtype(entry) : rawType;
 	if (type === 'class') {
-		return Boolean(sys.benefits && typeof sys.benefits === 'object');
+		return Boolean(sys.benefits && typeof sys.benefits === 'object' && sys.description !== undefined);
+	}
+	if (type === 'skill' || type === 'heroic') {
+		return sys.description !== undefined;
 	}
 	if (type === 'weapon') {
 		const hasAcc = sys.attributes !== undefined || sys.accuracy !== undefined || sys.rollInfo !== undefined;
@@ -513,7 +516,7 @@ function hasUsableSystem(entry) {
 		return sys.duration !== undefined && hasTargets && hasOffense;
 	}
 	if (type === 'classFeature') {
-		return sys.featureType !== undefined;
+		return sys.featureType !== undefined && (sys.description !== undefined || sys.data?.description !== undefined);
 	}
 	return true;
 }
