@@ -2788,4 +2788,64 @@ describe('12. resolveIconProps、toCatalogEntry 字段保留、create 预览与�
 			expect(merged.gadgets).toEqual({ alchemy: 1, infusion: 0, magitech: 0 });
 		})();
 	});
+
+	it('cloneItemForEmbed cleanly snapshots live documents with Collection effects, Set statuses, and __* runtime keys', () => {
+		const liveEffect = {
+			_id: 'fx1',
+			name: 'Secret Formula',
+			__statuses: new Set(['slow']),
+			statuses: new Set(['slow']),
+			changes: [],
+			system: { type: 'default' },
+		};
+		const fxMap = new Map([['fx1', liveEffect]]);
+		fxMap.contents = [liveEffect];
+		const liveItemDoc = {
+			_id: 'old-id',
+			name: 'Secret Formula',
+			type: 'skill',
+			img: 'icons/test.png',
+			__apps: { 1: {} },
+			effects: fxMap,
+			system: { fuid: 'secret-formula', level: { value: 1 } },
+			toObject(source = true) {
+				expect(source).toBe(false);
+				return {
+					_id: 'old-id',
+					name: 'Secret Formula',
+					type: 'skill',
+					img: 'icons/test.png',
+					effects: [
+						{
+							_id: 'fx1',
+							name: 'Secret Formula',
+							statuses: ['slow'],
+							changes: [],
+							system: { type: 'default' },
+						},
+					],
+					system: { fuid: 'secret-formula', level: { value: 1 } },
+				};
+			},
+		};
+
+		const fromToObject = cloneItemForEmbed({ doc: liveItemDoc }, { _id: 'new-id' });
+		expect(fromToObject._id).toBe('new-id');
+		expect('__apps' in fromToObject).toBe(false);
+		expect(Array.isArray(fromToObject.effects)).toBe(true);
+		expect(fromToObject.effects).toHaveLength(1);
+		expect(fromToObject.effects[0].statuses).toEqual(['slow']);
+		expect('__statuses' in fromToObject.effects[0]).toBe(false);
+
+		// Fallback path when a live-like object has no toObject method
+		const { toObject: _drop, ...rawLive } = liveItemDoc;
+		void _drop;
+		const fromRaw = cloneItemForEmbed({ doc: rawLive }, { _id: 'new-id-2' });
+		expect(fromRaw._id).toBe('new-id-2');
+		expect('__apps' in fromRaw).toBe(false);
+		expect(Array.isArray(fromRaw.effects)).toBe(true);
+		expect(fromRaw.effects).toHaveLength(1);
+		expect(fromRaw.effects[0].statuses).toEqual(['slow']);
+		expect('__statuses' in fromRaw.effects[0]).toBe(false);
+	});
 });

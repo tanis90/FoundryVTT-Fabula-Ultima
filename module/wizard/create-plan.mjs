@@ -66,18 +66,55 @@ function toInt(value, fallback = 0) {
 }
 
 /**
- * Deep clone plain data.
+ * Snapshot a Foundry document / data model via `toObject(false)` when available.
+ * @param {unknown} value
+ * @returns {unknown}
+ */
+function snapshotIfDoc(value) {
+	if (value && typeof value === 'object' && typeof value.toObject === 'function') {
+		try {
+			const snap = value.toObject(false);
+			if (snap && typeof snap === 'object') return snap;
+		} catch {
+			/* fall through to structural clone */
+		}
+	}
+	return value;
+}
+
+/**
+ * Deep clone plain data while converting live Foundry containers (`Collection`, `Set`, `Map`)
+ * and stripping runtime-private `__*` keys so live document internals never leak into payloads.
  * @param {unknown} value
  * @returns {unknown}
  */
 function cloneDeep(value) {
-	if (Array.isArray(value)) return value.map(cloneDeep);
-	if (value && typeof value === 'object' && !(value instanceof Date)) {
-		const out = {};
-		for (const [key, entry] of Object.entries(value)) out[key] = cloneDeep(entry);
-		return out;
+	if (value === null || value === undefined || typeof value !== 'object') return value;
+	if (value instanceof Date) return new Date(value.getTime());
+	const source = snapshotIfDoc(value);
+	if (Array.isArray(source)) return source.map(cloneDeep);
+	if (source instanceof Set) return Array.from(source, cloneDeep);
+	if (source instanceof Map) {
+		if (Array.isArray(source.contents) || typeof source.getName === 'function') {
+			return Array.from(source.values(), (entry) => cloneDeep(snapshotIfDoc(entry)));
+		}
+		const mapOut = {};
+		for (const [k, entry] of source.entries()) {
+			const ks = String(k);
+			if (ks.startsWith('__')) continue;
+			mapOut[ks] = cloneDeep(entry);
+		}
+		return mapOut;
 	}
-	return value;
+	if (Array.isArray(source.contents) && typeof source.get === 'function') {
+		return source.contents.map((entry) => cloneDeep(snapshotIfDoc(entry)));
+	}
+	const out = {};
+	for (const [key, entry] of Object.entries(source)) {
+		if (key.startsWith('__')) continue;
+		out[key] = cloneDeep(entry);
+	}
+	return out;
 }
 
 /**
@@ -263,21 +300,22 @@ export function stableId(prefix, seed) {
  * @returns {Object}
  */
 export function cloneItemForEmbed(entry, overrides = {}) {
-	const source = entry?.doc && typeof entry.doc === 'object'
-		? cloneDeep(entry.doc)
-		: cloneDeep({
+	const rawDoc = entry?.doc && typeof entry.doc === 'object'
+		? snapshotIfDoc(entry.doc)
+		: {
 				name: entry?.name ?? '',
 				type: entry?.type ?? '',
 				img: entry?.img ?? '',
 				system: entry?.system ?? {},
-			});
+			};
+	const source = cloneDeep(rawDoc);
 	const base = source && typeof source === 'object' && !Array.isArray(source) ? source : {};
-	const { _id, _stats, id, ownership, ...rest } = base;
-	void _id;
-	void _stats;
-	void id;
-	void ownership;
-	return { ...rest, ...cloneDeep(overrides) };
+	const cleaned = {};
+	for (const [key, val] of Object.entries(base)) {
+		if (key === '_id' || key === '_stats' || key === 'id' || key === 'ownership' || key.startsWith('__')) continue;
+		cleaned[key] = val;
+	}
+	return { ...cleaned, ...cloneDeep(overrides) };
 }
 
 // ---------------------------------------------------------------------------
