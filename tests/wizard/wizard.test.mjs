@@ -2070,7 +2070,7 @@ describe('9. 职业子项校验、嵌套积木与 create-plan 内嵌', () => {
 		expect(plan.actor.system.bonds).toEqual([]);
 
 		const preview = buildPreviewDoc(draft, 'create', null, RELEASE);
-		expect(preview.arcana).toEqual({ name: towerArc.name, icon: expect.any(String) });
+		expect(preview.arcana).toEqual({ name: expect.stringContaining(towerArc.name), icon: expect.any(String) });
 		expect(preview.gadgets).toEqual({ alchemy: 0, infusion: 0, magitech: 3 });
 		expect(preview.magisphereSpells).toHaveLength(3);
 		expect(preview.magisphereSpells.every((s) => s.name && s.icon)).toBe(true);
@@ -2475,7 +2475,7 @@ describe('11. advance identity / theme 与进阶子项', () => {
 		expect(view.blocks.some((b) => b.path === 'theme' && b.kind === 'text')).toBe(true);
 
 		const skillBlock = view.blocks.find((b) => b.path === 'targetSkillId');
-		const gadgetOpt = skillBlock.options.find((o) => o.label === 'Gadgets');
+		const gadgetOpt = skillBlock.options.find((o) => o.label.includes('Gadgets'));
 		expect(gadgetOpt.icon).toBeTruthy();
 		expect(gadgetOpt.tags.some((t) => /SL 2\/5 → 3/.test(t))).toBe(true);
 
@@ -2724,7 +2724,7 @@ describe('12. resolveIconProps、toCatalogEntry 字段保留、create 预览与�
 		expect(preview.classes.every((c) => c.icon)).toBe(true);
 		expect(preview.skills.every((s) => s.icon)).toBe(true);
 		expect(preview.spells.every((s) => s.icon && typeof s.mpCost === 'number')).toBe(true);
-		expect(preview.arcana).toEqual({ name: MOCK.arcana[0].name, icon: expect.any(String) });
+		expect(preview.arcana).toEqual({ name: expect.stringContaining(MOCK.arcana[0].name), icon: expect.any(String) });
 		expect(preview.gadgets).toEqual({ alchemy: 1, infusion: 2, magitech: 0 });
 		expect(preview.magisphereSpells).toHaveLength(2);
 		expect(preview.magisphereSpells[0]).toEqual({ name: expect.any(String), icon: expect.any(String) });

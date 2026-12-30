@@ -12,6 +12,7 @@ import { FUActor } from '../../documents/actors/actor.mjs';
 import FoundryUtils from '../foundry-utils.mjs';
 import { ObjectUtils } from '../object-utils.mjs';
 import { StringUtils } from '../string-utils.mjs';
+import { formatBilingualItemName } from '../display-names.mjs';
 
 /**
  * @param {ItemNameColumnRenderOptions} [options]
@@ -80,7 +81,7 @@ function renderNameCell(renderCaption, cssClass, options) {
 	const getCssClass = cssClass instanceof Function ? cssClass : () => cssClass;
 	return async (item) => {
 		return FoundryUtils.renderTemplate('table/cell/cell-item-name', {
-			name: item.name,
+			name: options.type === 'Actor' ? item.name : formatBilingualItemName(item),
 			img: item.img,
 			id: item.id,
 			pack: item.pack,

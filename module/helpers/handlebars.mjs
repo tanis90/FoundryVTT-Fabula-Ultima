@@ -3,6 +3,7 @@ import { ObjectUtils } from './object-utils.mjs';
 import { FU } from './config.mjs';
 import { TraitUtils } from '../pipelines/traits.mjs';
 import { StringUtils } from './string-utils.mjs';
+import { formatBilingualItemName } from './display-names.mjs';
 
 export const FUHandlebars = Object.freeze({
 	registerHelpers: () => {
@@ -306,6 +307,7 @@ export const FUHandlebars = Object.freeze({
 		Handlebars.registerHelper('pfuCompendium', compendium);
 		Handlebars.registerHelper('pfuArrayField', arrayField);
 		Handlebars.registerHelper('pfuHelpIcon', helpIcon);
+		Handlebars.registerHelper('pfuDisplayName', (item) => formatBilingualItemName(item));
 	},
 });
 

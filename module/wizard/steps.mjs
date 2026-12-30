@@ -11,6 +11,7 @@
 
 import { CUSTOM_CLASS_BUCKET, findEntryByFuid, normalizeFuid, resolveIconProps } from './catalog.mjs';
 import { CLASSIC_ARCHETYPES, resolveArchetype } from './archetypes.mjs';
+import { formatBilingualClassName, formatBilingualItemName } from '../helpers/display-names.mjs';
 import {
 	ATTRIBUTE_KEYS,
 	ATTRIBUTE_LABELS,
@@ -35,6 +36,14 @@ import {
 } from './rules.mjs';
 
 export { applyPatch } from './rules.mjs';
+
+const displayEntryName = (entry) => formatBilingualItemName(entry);
+const displayClassName = (classEntryOrName, fallback = '') => {
+	if (classEntryOrName && typeof classEntryOrName === 'object') {
+		return formatBilingualItemName(classEntryOrName) || fallback;
+	}
+	return formatBilingualClassName(classEntryOrName || fallback);
+};
 
 // ---------------------------------------------------------------------------
 // constants
@@ -681,7 +690,7 @@ function describeClassesStep(draft, catalog) {
 			else if (atClassCountLimit) reason = '起始最多选择 3 个职业';
 			return {
 				id: entry.key,
-				label: entry.name,
+				label: displayEntryName(entry),
 				detail: entry.sourceLabel,
 				...resolveIconProps(entry, 'class'),
 				tags: classBenefitTags(entry),
@@ -753,7 +762,7 @@ function describeSkillsStep(draft, catalog) {
 	for (const classKey of selectedClassKeys) {
 		const classEntry = catalog?.byKey?.get(classKey);
 		const classLevel = toInt(draft.classes[classKey], 0);
-		const className = classEntry?.name ?? classKey;
+		const className = classEntry ? displayEntryName(classEntry) : classKey;
 		const classSkills = skillsForClassEntry(catalog, classEntry);
 		const skillMap = draft.skills?.[classKey] ?? {};
 		const usedSl = Object.values(skillMap).reduce((sum, value) => sum + Math.max(0, toInt(value, 0)), 0);
@@ -774,7 +783,7 @@ function describeSkillsStep(draft, catalog) {
 				if (skillFuid.startsWith('ritual-')) tags.push('仪式');
 				return {
 					id: skill.key,
-					label: skill.name,
+					label: displayEntryName(skill),
 					detail: skill.sourceLabel,
 					...resolveIconProps(skill, 'skill'),
 					tags,
@@ -807,7 +816,7 @@ function describeSkillsStep(draft, catalog) {
 				selected: [...new Set(selectedSpells)],
 				options: pool.map((spell) => ({
 					id: spell.key,
-					label: spell.name,
+					label: displayEntryName(spell),
 					detail: spellFormulaSummary(spell),
 					...resolveIconProps(spell, 'spell'),
 					tags: spellTags(spell),
@@ -828,7 +837,7 @@ function describeSkillsStep(draft, catalog) {
 				selected: selectedArc?.key ? [selectedArc.key] : draft.arcanumKey ? [draft.arcanumKey] : [],
 				options: arcanaPool.map((arc) => ({
 					id: arc.key,
-					label: arc.name,
+					label: displayEntryName(arc),
 					detail: arc.sourceLabel,
 					...resolveIconProps(arc, 'arcanum'),
 					tags: arcanaDomainTags(arc),
@@ -908,7 +917,7 @@ function describeSkillsStep(draft, catalog) {
 					selected: [...new Set(selectedMagi)],
 					options: pool.map((spell) => ({
 						id: spell.key,
-						label: spell.name,
+						label: displayEntryName(spell),
 						detail: spellFormulaSummary(spell),
 						...resolveIconProps(spell, 'spell'),
 						tags: spellTags(spell),
@@ -947,7 +956,7 @@ function describeSkillsStep(draft, catalog) {
 			selected: selectedCustom,
 			options: customSkills.map((skill) => ({
 				id: skill.key,
-				label: skill.name,
+				label: displayEntryName(skill),
 				detail: skill.sourceLabel,
 				...resolveIconProps(skill, 'skill'),
 			})),
@@ -962,7 +971,7 @@ function describeSkillsStep(draft, catalog) {
 			const classLevel = toInt(draft.classes[classKey], 0);
 			const used = Object.values(draft.skills?.[classKey] ?? {}).reduce((sum, value) => sum + Math.max(0, toInt(value, 0)), 0);
 			if (used !== classLevel) {
-				notes.push(note('warn', `${classEntry?.name ?? classKey}：技能点已用 ${used} / ${classLevel}。`));
+				notes.push(note('warn', `${classEntry ? displayEntryName(classEntry) : classKey}：技能点已用 ${used} / ${classLevel}。`));
 			}
 		}
 	}
@@ -1163,7 +1172,7 @@ function describeEquipmentStep(draft, catalog) {
 
 			return {
 				id: weapon.key,
-				label: weapon.name,
+				label: displayEntryName(weapon),
 				group: WEAPON_GROUP_LABELS[readStringField(weapon.system?.category)] ?? '其他武器',
 				detail: weapon.sourceLabel,
 				...resolveIconProps(weapon, 'weapon'),
@@ -1211,7 +1220,7 @@ function describeEquipmentStep(draft, catalog) {
 				if (initVal !== 0) tags.push(`先攻 ${initVal > 0 ? `+${initVal}` : initVal}`);
 				const option = {
 					id: armor.key,
-					label: armor.name,
+					label: displayEntryName(armor),
 					detail: armor.sourceLabel,
 					...resolveIconProps(armor, 'armor'),
 					tags,
@@ -1247,7 +1256,7 @@ function describeEquipmentStep(draft, catalog) {
 				const mdefVal = readNumberField(shield.system?.mdef);
 				const option = {
 					id: shield.key,
-					label: shield.name,
+					label: displayEntryName(shield),
 					detail: shield.sourceLabel,
 					...resolveIconProps(shield, 'shield'),
 					tags: [`${cost}Z`, `物防 +${defVal}`, `魔防 +${mdefVal}`],
@@ -1399,7 +1408,7 @@ function describeAdvanceClassStep(draft, actor, catalog) {
 		if (mastered) tags.push('已精通');
 		const option = {
 			id: `existing:${cls.id}`,
-			label: cls.name,
+			label: displayClassName(cls),
 			detail: cls.mastered ? '已精通（10 级上限）' : `${cls.level} 级 → ${cls.level + 1} 级`,
 			...resolveIconProps(catalogEntry, 'class'),
 			tags,
@@ -1418,7 +1427,7 @@ function describeAdvanceClassStep(draft, actor, catalog) {
 		.map((entry) => {
 			const option = {
 				id: `new:${entry.key}`,
-				label: entry.name,
+				label: displayEntryName(entry),
 				detail: entry.sourceLabel,
 				...resolveIconProps(entry, 'class'),
 				tags: classBenefitTags(entry),
@@ -1535,7 +1544,7 @@ function describeAdvanceSkillStep(draft, actor, catalog) {
 	blocks.push({
 		kind: 'choice',
 		path: 'targetSkillId',
-		title: `${target.effective.name} · 技能`,
+		title: `${displayClassName(target.effective)} · 技能`,
 		queryKey: `advance-skills:${targetFuid}`,
 		selected: draft.targetSkillId
 			? [`existing:${draft.targetSkillId}`]
@@ -1551,7 +1560,7 @@ function describeAdvanceSkillStep(draft, actor, catalog) {
 			if (isSpellcasting) tags.push('施法');
 			const option = {
 				id: existing ? `existing:${existing.id}` : `new:${entry.key}`,
-				label: entry.name,
+				label: displayEntryName(entry),
 				detail: existing ? `当前 SL ${currentLevel} / ${max} → ${currentLevel + 1}` : `新技能 SL 1 / ${max}`,
 				...resolveIconProps(entry, 'skill'),
 				tags,
@@ -1586,7 +1595,7 @@ function describeAdvanceSkillStep(draft, actor, catalog) {
 		blocks.push({
 			kind: 'choice',
 			path: 'newSpellKey',
-			title: `${target.effective.name} · 新法术`,
+			title: `${displayClassName(target.effective)} · 新法术`,
 			queryKey: `advance-spells:${targetFuid}`,
 			selected: draft.newSpellKey ? [resolveEntry(catalog, draft.newSpellKey, 'spells')?.key ?? draft.newSpellKey] : [],
 			options,
@@ -1649,7 +1658,7 @@ function describeAdvanceSkillStep(draft, actor, catalog) {
 				selected: [...new Set(selectedMagi)],
 				options: pool.map((spell) => ({
 					id: spell.key,
-					label: spell.name,
+					label: displayEntryName(spell),
 					detail: spellFormulaSummary(spell),
 					...resolveIconProps(spell, 'spell'),
 					tags: spellTags(spell),
@@ -1677,18 +1686,18 @@ function describeAdvanceMilestoneStep(draft, actor, catalog) {
 
 	if (target.nextClassLevel >= CLASS_MAX_LEVEL) {
 		const heroics = Array.isArray(catalog?.heroics) ? catalog.heroics : [];
-		blocks.push({
-			kind: 'choice',
-			path: 'heroicSkillKey',
-			title: `${target.effective?.name ?? '目标职业'} · 英雄技能（职业升至 10 级）`,
-			queryKey: 'heroic',
-			selected: draft.heroicSkillKey ? [resolveEntry(catalog, draft.heroicSkillKey, 'heroics')?.key ?? draft.heroicSkillKey] : [],
-			options: heroics.map((entry) => {
-				const prereq = checkHeroicPrerequisites(entry, actorCtx, target);
-				const option = {
-					id: entry.key,
-					label: entry.name,
-					detail: entry.sourceLabel,
+			blocks.push({
+				kind: 'choice',
+				path: 'heroicSkillKey',
+				title: `${target.effective ? displayClassName(target.effective) : '目标职业'} · 英雄技能（职业升至 10 级）`,
+				queryKey: 'heroic',
+				selected: draft.heroicSkillKey ? [resolveEntry(catalog, draft.heroicSkillKey, 'heroics')?.key ?? draft.heroicSkillKey] : [],
+				options: heroics.map((entry) => {
+					const prereq = checkHeroicPrerequisites(entry, actorCtx, target);
+					const option = {
+						id: entry.key,
+						label: displayEntryName(entry),
+						detail: entry.sourceLabel,
 					...resolveIconProps(entry, 'heroic'),
 					tags: [{ label: prereq.badge, tone: prereq.eligible ? 'mastery' : 'danger' }],
 					intent: { actionId: `adv-heroic:${entry.key}` },
@@ -2115,7 +2124,7 @@ function buildCreatePreviewDoc(rawDraft, catalog) {
 		const classEntry = catalog?.byKey?.get(classKey);
 		if (!classEntry) continue;
 		classes.push({
-			name: classEntry.name,
+			name: displayEntryName(classEntry),
 			level: toInt(draft.classes[classKey], 0),
 			sourceLabel: classEntry.sourceLabel ?? '',
 			icon: iconOf(classEntry, 'class'),
@@ -2124,9 +2133,9 @@ function buildCreatePreviewDoc(rawDraft, catalog) {
 			const skillEntry = catalog?.byKey?.get(skillKey);
 			if (!skillEntry) continue;
 			skills.push({
-				name: skillEntry.name,
+				name: displayEntryName(skillEntry),
 				level: toInt(slRaw, 0),
-				className: classEntry.name,
+				className: displayEntryName(classEntry),
 				icon: iconOf(skillEntry, 'skill'),
 			});
 		}
@@ -2140,15 +2149,15 @@ function buildCreatePreviewDoc(rawDraft, catalog) {
 		const system = spellEntry.system ?? {};
 		const mpCost = readNumberField(system.mpCost !== undefined ? system.mpCost : system.cost?.amount);
 		spells.push({
-			name: spellEntry.name,
-			className: ownerClass?.name ?? '',
+			name: displayEntryName(spellEntry),
+			className: ownerClass ? displayEntryName(ownerClass) : '',
 			icon: iconOf(spellEntry, 'spell'),
 			mpCost,
 		});
 	}
 
 	const arcEntry = draft.arcanumKey ? resolveArcanaEntry(catalog, draft.arcanumKey) : null;
-	const arcana = arcEntry ? { name: arcEntry.name, icon: iconOf(arcEntry, 'arcanum') } : null;
+	const arcana = arcEntry ? { name: displayEntryName(arcEntry), icon: iconOf(arcEntry, 'arcanum') } : null;
 
 	const gadgetsRaw = draft.gadgets ?? { alchemy: 0, infusion: 0, magitech: 0 };
 	const gadgets =
@@ -2160,13 +2169,13 @@ function buildCreatePreviewDoc(rawDraft, catalog) {
 	for (const magiKey of draft.magisphereSpells ?? []) {
 		const entry = resolveEntry(catalog, magiKey, 'spells');
 		if (!entry) continue;
-		magisphereSpells.push({ name: entry.name, icon: iconOf(entry, 'spell') });
+		magisphereSpells.push({ name: displayEntryName(entry), icon: iconOf(entry, 'spell') });
 	}
 
 	const equipment = [];
 	const pushEquipment = (entry, type, category) => {
 		if (!entry) return;
-		equipment.push({ name: entry.name, type, cost: equipmentCostOf(entry), icon: iconOf(entry, category) });
+		equipment.push({ name: displayEntryName(entry), type, cost: equipmentCostOf(entry), icon: iconOf(entry, category) });
 	};
 	for (const weapon of stats.selectedEquipment?.weapons ?? []) pushEquipment(weapon, 'weapon', 'weapon');
 	pushEquipment(stats.selectedEquipment?.armor, 'armor', 'armor');
@@ -2183,7 +2192,7 @@ function buildCreatePreviewDoc(rawDraft, catalog) {
 		else if (!shieldEntry) offHandEntry = equippedWeapons.slice(1).find((weapon) => !isTwoHanded(weapon)) ?? null;
 	}
 	if (!offHandEntry && shieldEntry && !isTwoHanded(mainHandEntry)) offHandEntry = shieldEntry;
-	const slotEntry = (entry, category) => (entry ? { name: entry.name, icon: iconOf(entry, category) } : null);
+	const slotEntry = (entry, category) => (entry ? { name: displayEntryName(entry), icon: iconOf(entry, category) } : null);
 	const offHandCategory = offHandEntry && offHandEntry === shieldEntry ? 'shield' : 'weapon';
 
 	const portraitIcon = classes[0]?.icon ?? iconOf(null, 'class');
@@ -2293,7 +2302,7 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 	if (target.existingClass) {
 		const catalogEntry = (catalog?.classes ?? []).find((entry) => normalizeFuid(entry.fuid) === normalizeFuid(target.existingClass.fuid));
 		targetClass = {
-			name: target.existingClass.name,
+			name: displayClassName(target.existingClass),
 			fromLevel: target.existingClass.level,
 			toLevel: target.existingClass.level + 1,
 			mastered: target.existingClass.level + 1 >= CLASS_MAX_LEVEL,
@@ -2302,7 +2311,7 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 		};
 	} else if (target.newClassEntry) {
 		targetClass = {
-			name: target.newClassEntry.name,
+			name: displayEntryName(target.newClassEntry),
 			fromLevel: 0,
 			toLevel: 1,
 			mastered: false,
@@ -2315,14 +2324,14 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 	let targetSkill = null;
 	if (resolvedSkill.mode === 'existing' && resolvedSkill.skill) {
 		targetSkill = {
-			name: resolvedSkill.skill.name,
+			name: displayEntryName(resolvedSkill.skill),
 			fromLevel: resolvedSkill.skill.level,
 			toLevel: resolvedSkill.skill.level + 1,
 			isNew: false,
 			icon: iconOf(resolvedSkill.entry, 'skill'),
 		};
 	} else if (resolvedSkill.mode === 'new') {
-		const entryName = resolvedSkill.entry?.name ?? draft.newSkillKey;
+		const entryName = resolvedSkill.entry ? displayEntryName(resolvedSkill.entry) : draft.newSkillKey;
 		if (entryName) {
 			targetSkill = {
 				name: entryName,
@@ -2337,7 +2346,7 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 	let newSpell = null;
 	if (draft.newSpellKey) {
 		const spellEntry = resolveEntry(catalog, draft.newSpellKey, 'spells');
-		const name = spellEntry?.name ?? draft.newSpellKey;
+		const name = spellEntry ? displayEntryName(spellEntry) : draft.newSpellKey;
 		if (name) newSpell = { name, icon: iconOf(spellEntry, 'spell'), mpCost: readNumberField(spellEntry?.system?.mpCost ?? spellEntry?.system?.cost?.amount) };
 	}
 
@@ -2345,7 +2354,7 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 	if (draft.heroicSkillKey) {
 		const heroicEntry = resolveEntry(catalog, draft.heroicSkillKey, 'heroics');
 		heroicSkill = {
-			name: heroicEntry?.name ?? draft.heroicSkillKey,
+			name: heroicEntry ? displayEntryName(heroicEntry) : draft.heroicSkillKey,
 			sourceLabel: heroicEntry?.sourceLabel ?? '',
 			icon: iconOf(heroicEntry, 'heroic'),
 		};

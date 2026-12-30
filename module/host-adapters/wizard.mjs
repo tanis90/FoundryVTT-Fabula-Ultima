@@ -138,6 +138,7 @@ export function createProjectFuWizardCapability() {
 		protocol: 1,
 		systemId: WIZARD_SYSTEM_ID,
 		title: WIZARD_TITLE,
+		autoFinish: true,
 
 		/**
 		 * Only one mode is offered per session: upgrade when an actor is targeted, create otherwise.

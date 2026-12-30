@@ -5,6 +5,7 @@ import { FU } from '../config.mjs';
 import { systemTemplatePath } from '../system-utils.mjs';
 import { BonusesDataModel } from '../../documents/actors/common/bonuses-data-model.mjs';
 import { CompendiumIndex } from '../../ui/compendium/compendium-index.mjs';
+import { formatBilingualClassName } from '../display-names.mjs';
 
 export class SpellsTableRenderer extends FUTableRenderer {
 	/** @type TableConfig */
@@ -14,10 +15,10 @@ export class SpellsTableRenderer extends FUTableRenderer {
 		renderDescription: CommonDescriptions.descriptionWithTags(async (item) => {
 			const tags = [];
 			if (item.system.class.value && item.system.class.value.trim()) {
-				let className = item.system.class.value.trim();
+				let className = formatBilingualClassName(item.system.class.value.trim());
 				const foundClass = await SpellsTableRenderer.findMatchingClass(item);
 				if (foundClass) {
-					className = foundClass.name;
+					className = formatBilingualClassName(foundClass);
 				}
 
 				tags.push({

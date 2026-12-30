@@ -16,6 +16,8 @@
  * (`kind: "projectfu-wizard-preview"`, `mode: "create" | "advance"`).
  */
 
+import { formatBilingualClassName, formatBilingualItemName, formatBilingualName } from '../helpers/display-names.mjs';
+
 const ADAPTER_ID = 'projectfu';
 const PREVIEW_KIND = 'projectfu-wizard-preview';
 const DEFAULT_NAME = '未命名英雄';
@@ -582,7 +584,7 @@ function snapshotFromActor(actor) {
 		if (!isRecord(item)) continue;
 		const itemSystem = isRecord(item.system) ? item.system : {};
 		const type = toText(item.type ?? itemSystem.type);
-		const name = toText(item.name);
+		const name = formatBilingualItemName(item);
 		if (!name) continue;
 		const rawImg = item.img ?? itemSystem.img;
 
@@ -597,13 +599,13 @@ function snapshotFromActor(actor) {
 			skills.push({
 				name,
 				level: readNumber(itemSystem.level, 0),
-				className: firstText(itemSystem.class?.value, itemSystem.class, ''),
+				className: formatBilingualClassName(firstText(itemSystem.class?.value, itemSystem.class, '')),
 				icon: iconOr(rawImg, ICONS.skill),
 			});
 		} else if (type === 'spell') {
 			spells.push({
 				name,
-				className: firstText(itemSystem.class?.value, itemSystem.class, ''),
+				className: formatBilingualClassName(firstText(itemSystem.class?.value, itemSystem.class, '')),
 				icon: iconOr(rawImg, ICONS.spell),
 				mpCost: readNumber(itemSystem.mpCost ?? itemSystem.cost?.amount, 0),
 			});
@@ -897,7 +899,7 @@ function renderCreateBuildSections(snap) {
 		const item = isRecord(entry) ? entry : {};
 		return renderBuildRow({
 			icon: iconOr(item.icon, ICONS.class),
-			name: item.name,
+			name: formatBilingualName(item.name),
 			badges: [renderBadge(`Lv.${toInt(item.level, 0)}`, 'is-level'), item.sourceLabel ? renderBadge(item.sourceLabel, 'is-source') : ''],
 		});
 	});
@@ -906,8 +908,8 @@ function renderCreateBuildSections(snap) {
 		const item = isRecord(entry) ? entry : {};
 		return renderBuildRow({
 			icon: iconOr(item.icon, ICONS.skill),
-			name: item.name,
-			badges: [renderBadge(`SL ${toInt(item.level, 0)}`, 'is-skill'), item.className ? renderBadge(item.className, 'is-class') : ''],
+			name: formatBilingualName(item.name),
+			badges: [renderBadge(`SL ${toInt(item.level, 0)}`, 'is-skill'), item.className ? renderBadge(formatBilingualClassName(item.className), 'is-class') : ''],
 		});
 	});
 
@@ -916,8 +918,8 @@ function renderCreateBuildSections(snap) {
 		const mpCost = toInt(item.mpCost, 0);
 		return renderBuildRow({
 			icon: iconOr(item.icon, ICONS.spell),
-			name: item.name,
-			badges: [renderBadge(`${mpCost} MP`, 'is-mp'), item.className ? renderBadge(item.className, 'is-class') : ''],
+			name: formatBilingualName(item.name),
+			badges: [renderBadge(`${mpCost} MP`, 'is-mp'), item.className ? renderBadge(formatBilingualClassName(item.className), 'is-class') : ''],
 		});
 	});
 
@@ -925,7 +927,7 @@ function renderCreateBuildSections(snap) {
 		? [
 				renderBuildRow({
 					icon: iconOr(snap.arcana.icon, ICONS.arcanum),
-					name: snap.arcana.name,
+					name: formatBilingualName(snap.arcana.name),
 					badges: [],
 				}),
 			]
@@ -959,7 +961,7 @@ function renderCreateBuildSections(snap) {
 		const typeLabel = EQUIPMENT_TYPE_LABELS[type] ?? type;
 		return renderBuildRow({
 			icon: iconOr(item.icon, equipmentFallbackIcon(type)),
-			name: item.name,
+			name: formatBilingualName(item.name),
 			badges: [typeLabel ? renderBadge(typeLabel, 'is-equip') : '', cost > 0 ? renderBadge(`${cost} Z`, 'is-cost') : ''],
 		});
 	});
