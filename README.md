@@ -87,7 +87,8 @@ and Chinese (moroboshikan_42246 (诸星观)).
 The following assets/code were used from the following projects:
 
 - **Shikashi's Fantasy Icons Pack v2** - Matt Firth (`shikashipx`) & `game-icons.net`, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://shikashipx.itch.io/shikashis-fantasy-icons-pack)). Primary 32×32 pixel RPG icon set for character sheet, statuses, weapons, armor, items, skills, and orbs.
-- **7Soul1's RPG Graphics — 496 Icons** - Henrique Lazarini (`7Soul1`), licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Supplemental pixel icons for DEX/WLP attributes, opposed checks, spear, firearm/pistol, equipment doll, and system accent emblem.
+- **7Soul1's RPG Graphics — 496 Icons** - Henrique Lazarini (`7Soul1`), licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Supplemental pixel icons for DEX/WLP attributes, opposed checks, spear, firearm/pistol, equipment doll, class/archetype emblems, skills, and spells.
+- **Kyrise's Free 16×16 RPG Icon Pack v1.3** - `kyrise` ([source](https://kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Supplemental 32×32 pixel icons for archetypes, runic armor, shields, spellbooks, scrolls, and crystals.
 - **FiveM Inventory Icons — Pixel Art** - [`SwisserDev`](https://github.com/SwisserDev/fivem-icons-pixel), licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 32×32 pixel icons for firearm weapon modules.
 - **Need Games — Fabula Ultima Third-Party Tabletop License Kit** - **Public Domain / TPL 1.0**. Base affinity vector symbols (`styles/static/affinities/*.svg`), `FabulaUltimaIcons-Regular.otf`, and compatible mod logo.
 - **game-icons.net** (Lorc, Delapouite, Skoll, sbed - [game-icons.net](https://game-icons.net)) - licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Vector system icons.

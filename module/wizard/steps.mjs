@@ -862,8 +862,8 @@ function describeClassesStep(draft, catalog) {
 		const resolved = resolveArchetype(archetype.id, catalog);
 		const isActive = archetype.id === draft.archetypeId;
 		const hasAllClasses = Object.keys(resolved.patch.classes).length === archetype.classes.length;
-		const primaryClassEntry = findEntryByFuid(allClasses, archetype.classes?.[0]?.fuid);
-		const iconProps = resolveIconProps(primaryClassEntry, 'class');
+		const archetypeIcon = `${STATIC_ROOT}/compendium/archetypes/${archetype.id}.png`;
+		const iconProps = resolveIconProps({ img: archetypeIcon, name: archetype.labelEn, fuid: archetype.id }, 'class');
 		const tags = archetype.classes.map((classRef) => {
 			const entry = findEntryByFuid(allClasses, classRef.fuid);
 			return `${entry?.name ?? classRef.fuid} ${classRef.level}`;
@@ -893,8 +893,7 @@ function describeClassesStep(draft, catalog) {
 			const atClassCountLimit = value === 0 && selectedClassKeys.size >= MAX_CLASSES;
 			let reason = '';
 			if (atMax) reason = '单职业最多 4 级';
-			else if (atBudget) reason = '职业等级预算已用尽';
-			else if (atClassCountLimit) reason = '起始最多选择 3 个职业';
+			else if (!atBudget && atClassCountLimit) reason = '起始最多选择 3 个职业';
 			return {
 				id: entry.key,
 				label: displayEntryName(entry),
@@ -1001,7 +1000,7 @@ function describeSkillsStep(draft, catalog) {
 					max,
 					canInc: !atMax && remaining > 0,
 					canDec: value > 0,
-					reason: atMax ? '已达技能等级上限' : remaining <= 0 ? '本职业技能点已分配完' : '',
+					reason: atMax ? '已达技能等级上限' : '',
 				};
 			}),
 		});
@@ -1108,7 +1107,7 @@ function describeSkillsStep(draft, catalog) {
 						max: 3,
 						canInc: value < 3 && gadgetsRem > 0,
 						canDec: value > 0,
-						reason: value >= 3 ? '单项最多投入 3 点' : gadgetsRem <= 0 ? '小发明点数已分配完' : '',
+						reason: value >= 3 ? '单项最多投入 3 点' : '',
 					};
 				}),
 			});
@@ -1462,7 +1461,7 @@ function describeEquipmentStep(draft, catalog) {
 			{
 				id: 'none',
 				label: '无盾',
-				icon: resolveIconProps(null, 'shield').icon,
+				icon: `${STATIC_ROOT}/icons/actions/action_guard.png`,
 				tags: ['0Z', '物防 +0', '魔防 +0'],
 				intent: { actionId: 'set-shield:none' },
 			},
@@ -2061,6 +2060,39 @@ function parseActionId(actionId, argCount = 1) {
  * @param {Object} catalog
  * @returns {Promise<Record<string, unknown>>}
  */
+function zeroNumericLeaves(node) {
+	if (!node || typeof node !== 'object' || Array.isArray(node)) return {};
+	const out = {};
+	for (const [key, value] of Object.entries(node)) {
+		if (!key) continue;
+		if (value && typeof value === 'object' && !Array.isArray(value)) {
+			out[key] = zeroNumericLeaves(value);
+		} else {
+			out[key] = 0;
+		}
+	}
+	return out;
+}
+
+function mergeZeroedMap(baseZeroed, extraZeroed, incoming) {
+	const out = cloneDeep(baseZeroed);
+	for (const [key, value] of Object.entries(extraZeroed ?? {})) {
+		if (value && typeof value === 'object' && !Array.isArray(value)) {
+			out[key] = mergeZeroedMap(out[key] && typeof out[key] === 'object' ? out[key] : {}, value, {});
+		} else if (!Object.hasOwn(out, key)) {
+			out[key] = 0;
+		}
+	}
+	for (const [key, value] of Object.entries(incoming ?? {})) {
+		if (value && typeof value === 'object' && !Array.isArray(value)) {
+			out[key] = mergeZeroedMap(out[key] && typeof out[key] === 'object' ? out[key] : {}, {}, value);
+		} else {
+			out[key] = cloneDeep(value);
+		}
+	}
+	return out;
+}
+
 async function performCreateAction(actionId, rawDraft, ctx, catalog) {
 	const draft = normalizeCreateDraft(rawDraft);
 	const rawName = toText(actionId).split(':')[0];
@@ -2072,11 +2104,16 @@ async function performCreateAction(actionId, rawDraft, ctx, catalog) {
 			const resolved = resolveArchetype(archetypeId, catalog);
 			if (!resolved.archetype) return {};
 			const patch = resolved.patch;
+			// The host merges action patches via deepMergePatch (non-destructive), so any
+			// previously selected class or skill key (including dot-expanded nested maps)
+			// must be explicitly zeroed out before overlaying the archetype's selections.
+			const nextClasses = mergeZeroedMap(zeroNumericLeaves(rawDraft?.classes), zeroNumericLeaves(draft.classes), patch.classes);
+			const nextSkills = mergeZeroedMap(zeroNumericLeaves(rawDraft?.skills), zeroNumericLeaves(draft.skills), patch.skills);
 			return {
 				archetypeId: patch.archetypeId,
-				classes: cloneDeep(patch.classes),
+				classes: nextClasses,
 				attributes: cloneDeep(patch.attributes),
-				skills: cloneDeep(patch.skills),
+				skills: nextSkills,
 				spells: [...patch.spells],
 				equipment: cloneDeep(patch.equipment),
 				arcanumKey: patch.arcanumKey,

@@ -18,8 +18,8 @@ const POSITIVE_EMOTIONS = new Set(['admiration', 'loyalty', 'affection']);
  * @property bonds
  */
 
-const RADIUS_SCALE = 0.65;
-const MINIMUM_RADIUS = 0.35;
+const RADIUS_SCALE = 0.38;
+const MINIMUM_RADIUS = 0.24;
 
 const MIN_ZOOM = 0.3;
 const MAX_ZOOM = 2;
@@ -32,6 +32,7 @@ export class FUBondChart {
 	#positions = new Map(); // id → {x, y}
 	#focusId = null;
 	#resizeObserver;
+	#mutationObserver;
 	#zoom = 1;
 	#panOffset = { x: 0, y: 0 };
 	#panStart = { x: 0, y: 0 };
@@ -44,16 +45,17 @@ export class FUBondChart {
 	constructor(container, data) {
 		this.#container = container;
 		this.#svg = container.querySelector('.pfu-bond-chart__svg');
-		this.#data = data;
-		this.#bonds = data.bonds;
+		this.#data = data ?? { characters: [], bonds: [] };
+		this.#bonds = Array.isArray(this.#data.bonds) ? this.#data.bonds : [];
 	}
 
 	render() {
-		const pcs = this.#data.characters.filter((c) => c.isPC);
+		const characters = Array.isArray(this.#data.characters) ? this.#data.characters : [];
+		const pcs = characters.filter((c) => c.isPC);
 		const randomPC = pcs[Math.floor(Math.random() * pcs.length)];
-		this.#focusId = randomPC?.id ?? this.#data.characters[0]?.id;
+		this.#focusId = randomPC?.id ?? characters[0]?.id ?? null;
 
-		// Place instantly on first render, no transition
+		// Place instantly on first render when container has a measurable size
 		this.#refocus(this.#focusId, true);
 		this.#bindNodeClicks();
 		this.#bindPanAndZoom();
@@ -63,6 +65,10 @@ export class FUBondChart {
 			this.#refocus(this.#focusId, true);
 		});
 		this.#resizeObserver.observe(this.#container);
+	}
+
+	refresh() {
+		this.#refocus(this.#focusId, true);
 	}
 
 	// ── Node click → re-focus ─────────────────────────────────────────
@@ -78,22 +84,28 @@ export class FUBondChart {
 	}
 
 	#bindVisibility() {
-		const tabPanel = this.#container.closest('.tab');
+		const tabPanel = this.#container.closest('.part.tab') || this.#container.closest('.tab');
 		if (!tabPanel) return;
 
 		const observer = new MutationObserver(() => {
-			const isVisible = !tabPanel.classList.contains('hidden') && tabPanel.style.display !== 'none';
+			const isVisible =
+				!tabPanel.classList.contains('hidden') &&
+				tabPanel.style.display !== 'none' &&
+				getComputedStyle(tabPanel).display !== 'none';
 			if (isVisible) {
 				this.#refocus(this.#focusId, true);
 			}
 		});
 
 		observer.observe(tabPanel, { attributes: true, attributeFilter: ['class', 'style'] });
-		this.#resizeObserver = observer; // store to disconnect on destroy
+		this.#mutationObserver = observer;
 	}
 
 	#refocus(centerId, instant = false) {
+		const characters = Array.isArray(this.#data.characters) ? this.#data.characters : [];
+		if (!characters.length || !centerId) return;
 		const { width, height } = this.#container.getBoundingClientRect();
+		if (width < 10 || height < 10) return;
 		const cx = width / 2;
 		const cy = height / 2;
 
@@ -158,7 +170,8 @@ export class FUBondChart {
 
 				this.#positions.set(c.id, { x, y });
 
-				const node = this.#container.querySelector(`.pfu-bond-chart__node[data-id="${c.id}"]`);
+				const escapedId = globalThis.CSS?.escape ? CSS.escape(c.id) : c.id;
+				const node = this.#container.querySelector(`.pfu-bond-chart__node[data-id="${escapedId}"]`);
 				if (!node) return;
 				if (instant) {
 					// Disable transition, set position, re-enable on next frame
@@ -429,5 +442,6 @@ export class FUBondChart {
 
 	destroy() {
 		this.#resizeObserver?.disconnect();
+		this.#mutationObserver?.disconnect();
 	}
 }

@@ -31,7 +31,7 @@ export class HeroicsTableRenderer extends FUTableRenderer {
 					})[item.system.subtype.value]?.() ?? 'FU.Unknown',
 				importance: 'high',
 			}),
-			controls: CommonColumns.itemControlsColumn({ type: 'heroic', label: 'FU.Heroic' }),
+			controls: CommonColumns.itemControlsColumn({ custom: () => '' }),
 		},
 	};
 

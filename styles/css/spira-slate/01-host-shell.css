@@ -688,13 +688,14 @@ html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-content {
   min-width: 0;
 }
 
-/* 宽视口（>=900px）双栏：左向导 1.5fr + 右实时卡 minmax(300px, 1fr)，右卡吸顶 */
+/* 宽视口（>=900px）双栏：左向导 1.65fr + 右实时卡 minmax(340px, 420px)，右卡吸顶 */
 @media (min-width: 900px) {
   .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] {
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr);
+    grid-template-columns: minmax(0, 1.65fr) minmax(340px, 420px);
     align-items: start;
     gap: 12px;
+    min-height: 100%;
   }
   .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] > .mt-host-wizard-shell-root,
   .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] > .mt-host-wizard-preview {
@@ -1732,6 +1733,10 @@ html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-content {
   gap: 8px 14px;
   padding: 4px 2px 6px;
 }
+/* 魔晶球已直观展示点数，非超额态隐藏冗余「已选/已分配 x/y」文字（超额警示与 Zenit 保留） */
+.mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget[data-mt-wiz-budget-mode="slots"]:not([data-mt-wiz-over="true"]) .mt-host-wizard-block__budget-text {
+  display: none;
+}
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block__budget[data-mt-wiz-budget-mode="slots"] .mt-host-wizard-block__budget-slots {
   position: relative;
   display: inline-flex;
@@ -2477,6 +2482,7 @@ html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-content {
   cursor: not-allowed;
 }
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block .mt-host-wizard-block__item[data-mt-wiz-item-blocked="true"] {
+  opacity: 0.52;
   cursor: default;
 }
 .mt-host-wizard-frame[data-mt-wiz-system="projectfu"] .mt-host-wizard-block .mt-host-wizard-block__option:disabled .mt-host-wizard-block__icon,

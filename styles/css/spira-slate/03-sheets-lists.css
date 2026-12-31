@@ -150,6 +150,10 @@
 	font-family: var(--ffx-font-display);
 	letter-spacing: 0.08em;
 	padding: 2px 14px;
+	width: auto !important;
+	max-width: none !important;
+	min-width: max-content;
+	white-space: nowrap !important;
 }
 
 /* Legends rendered through theme.css' fieldset legend chain must not keep the
@@ -193,6 +197,10 @@
 	color: var(--ffx-lv) !important;
 	box-shadow: none !important;
 	text-shadow: var(--ffx-text-outline) !important;
+	width: auto !important;
+	max-width: none !important;
+	min-width: max-content;
+	white-space: nowrap !important;
 }
 
 /* ---- Text ladder inside slabs (light ink only, never black on dark) ---- */
@@ -884,11 +892,13 @@ html body .window-app.projectfu .window-content .sheet-header .resource-value-wr
 .projectfu .fu-table .fu-table__header-cell a {
 	color: #e8e6f8 !important;
 	font-family: var(--ffx-font-display);
+	white-space: nowrap;
 }
 
 .projectfu .fu-table .fu-table__header-cell {
-	padding: 0 0.5rem;
+	padding: 0 0.35rem;
 	letter-spacing: 0.04em;
+	white-space: nowrap;
 }
 
 .projectfu .items-list .items-header .collapse-toggle {
@@ -1558,7 +1568,17 @@ html body .window-app.projectfu .window-content .sheet-header .resource-value-wr
 	border-radius: var(--ffx-radius) !important;
 }
 
-/* Class / skill "total level" chips */
+/* Class / skill "total level" chips & aligned section headers */
+.projectfu .items-main-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 34px;
+	height: auto;
+	margin: 6px 0 4px;
+	padding: 0;
+}
+
 .projectfu .items-main,
 .projectfu .items-main.total-level {
 	border-radius: var(--ffx-radius) !important;
@@ -1570,13 +1590,46 @@ html body .window-app.projectfu .window-content .sheet-header .resource-value-wr
 	text-shadow: none !important;
 }
 
+.projectfu .items-main:not(.zenit-container):not(.armor-hand):not(.acc-hand):not(.two-hand):not(.left-hand):not(.right-hand):not(.phantom-hand) {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 34px;
+	min-width: 148px;
+	padding: 0 12px;
+	font-size: 1.05rem;
+	line-height: 1;
+	box-sizing: border-box;
+}
+
+.projectfu .items-main.total-level {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: flex-end;
+	min-width: 88px;
+	width: auto;
+	padding: 0 12px;
+}
+
 .projectfu .items-main .items-label,
 .projectfu .items-main label {
+	display: inline-flex;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	line-height: 1.15;
+	white-space: nowrap;
 	color: var(--ffx-ink) !important;
 	text-shadow: none !important;
 }
 
 .projectfu .items-main .total-class-levels {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	margin: 0;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
 	color: var(--ffx-ink-2) !important;
 }
 
@@ -1610,8 +1663,125 @@ html body .window-app.projectfu .window-content .sheet-header .resource-value-wr
 }
 
 /* ==========================================================================
-   12. PARTY SHEET TAB MENU & SHEET FOOTER BUTTONS
+   12. PARTY SHEET GRID, TAB MENU, INSPECT VIEW & TOOLBAR
    ========================================================================== */
+
+/* Restore CSS grid over compat-ui.css flex override on .window-content */
+html body .window-app.projectfu > .window-content.pfu-sheet__party {
+	display: grid !important;
+	overflow: hidden !important;
+	padding: 8px !important;
+	gap: 6px;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party.theme-modern {
+	grid-template-columns: minmax(0, 1fr) !important;
+	grid-template-rows: minmax(0, 1fr) auto auto !important;
+	grid-template-areas:
+		'active-tab'
+		'nav'
+		'widgets' !important;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party.theme-classic,
+html body .window-app.projectfu > .window-content.pfu-sheet__party.theme-crystal {
+	grid-template-columns: 200px minmax(0, 1fr) !important;
+	grid-template-rows: minmax(0, 1fr) auto !important;
+}
+
+/* Override compat-sheet.mjs display:contents on .part.tab so active-tab fills its grid area */
+html body .window-app.projectfu > .window-content.pfu-sheet__party > [data-application-part].part.tab:not(.active) {
+	display: none !important;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party > [data-application-part].part.tab.active {
+	grid-area: active-tab;
+	display: flex !important;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+	overflow: hidden;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party > [data-application-part].part.active > section.tab {
+	display: flex !important;
+	flex-direction: column;
+	flex: 1 1 auto;
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+	overflow: auto;
+	padding: 8px;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party > [data-application-part].part.character.active > section.tab.pfu-profile__character {
+	flex-direction: row !important;
+	overflow: hidden !important;
+	padding: 0 !important;
+}
+
+.projectfu .pfu-sheet__party section.tab.overview > section.party {
+	flex: 1 1 auto;
+	min-height: 0;
+	height: 100%;
+	justify-content: center;
+	gap: 1.5rem;
+}
+
+.projectfu .pfu-sheet__party section.tab > .pfu-bond-chart {
+	flex: 1 1 auto;
+	width: 100%;
+	min-height: 360px;
+	height: 100%;
+}
+
+.projectfu .pfu-sheet__party.theme-modern .nav {
+	height: auto !important;
+	padding: 4px 8px;
+	justify-content: center;
+	align-items: center;
+}
+
+.projectfu .pfu-sheet__party.theme-modern .nav .menu {
+	justify-content: center !important;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.projectfu .pfu-sheet__party.theme-modern .nav .menu .button2 {
+	min-width: 96px;
+	height: 72px;
+	padding: 6px 10px;
+	gap: 6px;
+	font-size: 0.85rem;
+}
+
+.projectfu .pfu-sheet__party.theme-modern .nav .menu .button2 i {
+	font-size: 24px;
+}
+
+.projectfu .pfu-sheet__party.theme-modern section.widgets {
+	height: auto !important;
+	padding: 8px 14px;
+	gap: 1.5rem;
+	flex-wrap: wrap;
+	background: rgba(22, 21, 44, 0.72);
+	border-top: 1px solid rgba(168, 165, 208, 0.42);
+}
+
+.projectfu .pfu-sheet__party section.settings .flexcol {
+	gap: 6px;
+}
+
+.projectfu .pfu-sheet__party section.settings .flexcol > button {
+	min-height: 30px;
+	padding: 4px 10px;
+}
+
+.projectfu .pfu-sheet__party .nav .menu .button2.active {
+	grid-area: auto;
+}
 
 .projectfu .pfu-sheet__party .nav .menu .button2 {
 	border: 1px solid rgba(168, 165, 208, 0.42) !important;
@@ -1639,6 +1809,32 @@ html body .window-app.projectfu .window-content .sheet-header .resource-value-wr
 .projectfu .pfu-sheet__party .nav .menu .button2:hover {
 	border-color: var(--ffx-rim) !important;
 	color: var(--ffx-ink) !important;
+}
+
+.projectfu .pfu-sheet__party .pfu-party-back-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 8px;
+	padding: 4px 10px;
+	border: 1px solid rgba(168, 165, 208, 0.42);
+	border-radius: var(--ffx-radius);
+	background: rgba(22, 21, 44, 0.9);
+	color: var(--ffx-ink);
+	font-size: 0.85rem;
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85);
+}
+
+.projectfu .pfu-sheet__party .pfu-party-back-btn:hover {
+	border-color: var(--ffx-rim);
+	background: linear-gradient(180deg, rgba(100, 98, 180, 0.92), rgba(119, 114, 204, 0.9));
+	color: var(--ffx-lv);
+}
+
+.projectfu .pfu-sheet__party .pfu-profile__character .right .portrait-fade {
+	background: linear-gradient(to right, rgba(38, 37, 74, 0.92) 0%, transparent 45%) !important;
 }
 
 /* ==========================================================================

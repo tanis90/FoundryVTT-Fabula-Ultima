@@ -4,6 +4,9 @@
 		<div class="left">
 			<!-- Header -->
 			<div class="header">
+				<a class="pfu-party-back-btn" data-action="tab" data-group="primary" data-tab="overview">
+					<i class="fas fa-arrow-left"></i> {{localize 'FU.Overview'}}
+				</a>
 				<div class="flexrow flex-between">
 					<div class="name">{{this.name}}</div>
 					<div class="level-row">
@@ -58,7 +61,7 @@
 
 			<!-- Equipment -->
 			{{#if this.equipment}}
-				<div class="panel-label">Equipment</div>
+				<div class="panel-label">{{localize 'FU.Equipment'}}</div>
 				<div class="panel">
 					<div class="items">
 						{{#each this.equipment}}
@@ -75,7 +78,7 @@
 
 			<!-- Skills -->
 			{{#if this.skills}}
-				<div class="panel-label">Skills</div>
+				<div class="panel-label">{{localize 'FU.Skills'}}</div>
 				<div class="panel" style="overflow-y: auto">
 					<div class="items">
 						{{#each this.skills}}

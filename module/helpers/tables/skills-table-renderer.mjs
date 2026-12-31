@@ -26,7 +26,7 @@ export class SkillsTableRenderer extends FUTableRenderer {
 				renderHeader: () => game.i18n.localize('FU.SkillLevel'),
 				renderCell: SkillsTableRenderer.#renderLevelCell,
 			},
-			controls: CommonColumns.itemControlsColumn({ type: 'skill', label: 'FU.Skill' }),
+			controls: CommonColumns.itemControlsColumn({ custom: () => '' }),
 		},
 	};
 

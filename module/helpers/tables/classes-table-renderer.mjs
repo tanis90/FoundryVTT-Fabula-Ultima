@@ -19,7 +19,7 @@ export class ClassesTableRenderer extends FUTableRenderer {
 				headerAlignment: 'center',
 				renderCell: ClassesTableRenderer.#renderLevelCell,
 			},
-			controls: CommonColumns.itemControlsColumn({ type: 'class', label: 'FU.Class' }),
+			controls: CommonColumns.itemControlsColumn({ custom: () => '' }),
 		},
 	};
 

@@ -50,7 +50,7 @@
 }
 
 .rituals-table {
-	grid-template-columns: [name] auto [mpCost] 80px [difficulty] 80px [clock] 100px [controls] 100px;
+	grid-template-columns: [name] auto [mpCost] 96px [difficulty] 80px [clock] 100px [controls] 100px;
 }
 
 .spells-table {
@@ -58,27 +58,27 @@
 }
 
 .weapons-table {
-	grid-template-columns: [name] auto [check] 120px [damage] 130px [equipStatus] 80px [controls] 100px;
+	grid-template-columns: [name] auto [check] 120px [damage] 130px [equipStatus] 84px [controls] 100px;
 }
 
 .shields-table {
-	grid-template-columns: [name] auto [def] 64px [mDef] 64px [init] 64px [equipStatus] 80px [controls] 100px;
+	grid-template-columns: [name] auto [def] 68px [mDef] 68px [init] 68px [equipStatus] 84px [controls] 100px;
 }
 
 .armors-table {
-	grid-template-columns: [name] auto [def] 64px [mDef] 64px [init] 64px [equipStatus] 80px [controls] 100px;
+	grid-template-columns: [name] auto [def] 68px [mDef] 68px [init] 68px [equipStatus] 84px [controls] 100px;
 }
 
 .accessories-table {
-	grid-template-columns: [name] auto [equipStatus] 80px [controls] 100px;
+	grid-template-columns: [name] auto [equipStatus] 84px [controls] 100px;
 }
 
 .consumables-table {
-	grid-template-columns: [name] 200px [effect] auto [ipCost] 64px [controls] 100px;
+	grid-template-columns: [name] 200px [effect] auto [ipCost] 84px [controls] 100px;
 }
 
 .treasures-table {
-	grid-template-columns: [name] 200px [effect] auto [quantity] 64px [cost] 64px [controls] 100px;
+	grid-template-columns: [name] 200px [effect] auto [quantity] 72px [cost] 72px [controls] 100px;
 }
 
 .other-items-table {

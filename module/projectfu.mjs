@@ -48,6 +48,7 @@ import { FUActiveEffect } from './documents/effects/active-effect.mjs';
 import { InlineDamage } from './enrichers/inline-damage.mjs';
 import { CanvasDragDrop } from './helpers/canvas-drag-drop.mjs';
 import { InlineResources } from './enrichers/inline-resources.mjs';
+import { createCompendiumLabelFormatter } from './helpers/display-names.mjs';
 import { InlineChecks } from './enrichers/inline-check.mjs';
 import { Flags } from './helpers/flags.mjs';
 import { InlineCommon } from './enrichers/inline-common.mjs';
@@ -592,6 +593,10 @@ Hooks.once('ready', function () {
 	});
 
 	ClassFuidConverter.run();
+
+	// Register display-layer bilingual compendium labels (names only; rules prose untouched).
+	globalThis.__MT_COMPENDIUM_LABELS__ = createCompendiumLabelFormatter();
+	globalThis.__MT_COMPENDIUM_BROWSER__?.refreshDisplayLabels?.();
 });
 
 /* -------------------------------------------- */

@@ -22,17 +22,23 @@ THIRD-PARTY NOTICES
    License: Creative Commons CC0 1.0 Universal (Public Domain)
    https://creativecommons.org/publicdomain/zero/1.0/
 
-5. FiveM Inventory Icons - Pixel Art
+5. Kyrise's Free 16x16 RPG Icon Pack v1.3
+   Author: kyrise
+   License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+   https://creativecommons.org/licenses/by/4.0/
+   Source: https://kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack
+
+6. FiveM Inventory Icons - Pixel Art
    Author: SwisserDev
    License: Creative Commons CC0 1.0 Universal (Public Domain)
    https://creativecommons.org/publicdomain/zero/1.0/
    Source: https://github.com/SwisserDev/fivem-icons-pixel
 
-6. game-icons.net (Lorc, Delapouite, Skoll, sbed)
+7. game-icons.net (Lorc, Delapouite, Skoll, sbed)
    License: Creative Commons Attribution 3.0 Unported (CC BY 3.0)
    https://creativecommons.org/licenses/by/3.0/
 
-7. Fonts
+8. Fonts
    - Antonio, Yanone Kaffeesatz, PFUSans-Narrow, Trigger Bold: SIL Open Font License (OFL)
    - Material Symbols: Apache License 2.0
    - FabulaUltimaIcons-Regular.otf: Public Domain (Need Games License Kit)

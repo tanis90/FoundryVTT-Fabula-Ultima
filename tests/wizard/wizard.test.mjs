@@ -2848,4 +2848,90 @@ describe('12. resolveIconProps、toCatalogEntry 字段保留、create 预览与�
 		expect(fromRaw.effects[0].statuses).toEqual(['slow']);
 		expect('__statuses' in fromRaw.effects[0]).toBe(false);
 	});
+
+	it.skipIf(!PACKS_AVAILABLE)('apply-archetype:sage 在已有其他职业与技能时通过深合并仍严格等于 5 级', async () => {
+		const mergePlain = (base, patch) => {
+			const out = { ...(base && typeof base === 'object' ? base : {}) };
+			for (const [k, v] of Object.entries(patch ?? {})) {
+				if (v === undefined) continue;
+				if (v && typeof v === 'object' && !Array.isArray(v) && out[k] && typeof out[k] === 'object' && !Array.isArray(out[k])) {
+					out[k] = mergePlain(out[k], v);
+				} else {
+					out[k] = Array.isArray(v) ? [...v] : v && typeof v === 'object' ? { ...v } : v;
+				}
+			}
+			return out;
+		};
+
+		const redMagePatch = await performAction('apply-archetype:red-mage', {}, 'create', 'classes', {}, RELEASE);
+		const afterRedMage = mergePlain({ concept: { name: '贤者测试' } }, redMagePatch);
+		// Simulate dot-expanded nested skills object written by host allocate block
+		afterRedMage.skills = {
+			...afterRedMage.skills,
+			nested: { staleClass: { staleSkill: 2 } },
+		};
+
+		const sagePatch = await performAction('apply-archetype:sage', afterRedMage, 'create', 'classes', {}, RELEASE);
+		const merged = mergePlain(afterRedMage, sagePatch);
+		const normalized = normalizeCreateDraft(merged);
+
+		const totalClassLevel = Object.values(normalized.classes).reduce((sum, lv) => sum + lv, 0);
+		expect(totalClassLevel).toBe(5);
+		expect(Object.keys(normalized.classes)).toHaveLength(2);
+		expect(normalized.classes[keyOf(RELEASE, 'classes', 'elementalist')]).toBe(3);
+		expect(normalized.classes[keyOf(RELEASE, 'classes', 'loremaster')]).toBe(2);
+		expect(Object.values(normalized.skills).every((m) => Object.values(m).every((lv) => lv > 0))).toBe(true);
+		const issues = validateCreateDraft(merged, RELEASE);
+		expect(issues.filter((i) => i.severity === 'error')).toEqual([]);
+	});
+
+	it.skipIf(!PACKS_AVAILABLE)('职业等级预算用完（5/5）时，其余未选职业不可点且不展示红色 reason 徽标', async () => {
+		const sagePatch = await performAction('apply-archetype:sage', {}, 'create', 'classes', {}, RELEASE);
+		const sageDraft = normalizeCreateDraft(sagePatch);
+		const desc = describeStep('classes', sageDraft, 'create', null, RELEASE);
+		const allocBlocks = (desc.blocks ?? []).filter((b) => b.kind === 'allocate' && b.path === 'classes');
+		expect(allocBlocks.length).toBeGreaterThan(0);
+		const unselected = allocBlocks.flatMap((b) => b.items).filter((item) => item.value === 0);
+		expect(unselected.length).toBeGreaterThan(0);
+		for (const item of unselected) {
+			expect(item.canInc).toBe(false);
+			expect(item.canDec).toBe(false);
+			expect(item.reason).toBe('');
+		}
+
+		// Step 2 skills budget exhausted (sage)
+		const skillDesc = describeStep('skills', sageDraft, 'create', null, RELEASE);
+		const skillBlocks = (skillDesc.blocks ?? []).filter((b) => b.kind === 'allocate' && String(b.path).startsWith('skills.'));
+		expect(skillBlocks.length).toBeGreaterThan(0);
+		const unselectedSkills = skillBlocks.flatMap((b) => b.items).filter((item) => item.value === 0);
+		expect(unselectedSkills.length).toBeGreaterThan(0);
+		for (const item of unselectedSkills) {
+			expect(item.canInc).toBe(false);
+			expect(item.canDec).toBe(false);
+			expect(item.reason).toBe('');
+		}
+
+		// Step 2 Tinkerer gadgets budget exhausted (alchemist)
+		const alchPatch = await performAction('apply-archetype:alchemist', {}, 'create', 'classes', {}, RELEASE);
+		const alchSkillDesc = describeStep('skills', normalizeCreateDraft(alchPatch), 'create', null, RELEASE);
+		const gadgetBlocks = (alchSkillDesc.blocks ?? []).filter((b) => b.kind === 'allocate' && b.path === 'gadgets');
+		expect(gadgetBlocks.length).toBeGreaterThan(0);
+		const unselectedGadgets = gadgetBlocks.flatMap((b) => b.items).filter((item) => item.value === 0);
+		expect(unselectedGadgets.length).toBeGreaterThan(0);
+		for (const item of unselectedGadgets) {
+			expect(item.canInc).toBe(false);
+			expect(item.canDec).toBe(false);
+			expect(item.reason).toBe('');
+		}
+	});
+
+	it.skipIf(!PACKS_AVAILABLE)('20 套经典原型使用独立 archetypes/*.png 图标且互不重复', () => {
+		const desc = describeStep('classes', normalizeCreateDraft({}), 'create', null, RELEASE);
+		const archBlock = (desc.blocks ?? []).find((b) => b.kind === 'choice' && b.path === 'archetypeId');
+		expect(archBlock).toBeTruthy();
+		expect(archBlock.options).toHaveLength(20);
+		const icons = archBlock.options.map((opt) => opt.icon);
+		expect(icons.every((url) => typeof url === 'string' && url.includes('/compendium/archetypes/') && url.endsWith('.png'))).toBe(true);
+		expect(new Set(icons).size).toBe(20);
+	});
 });

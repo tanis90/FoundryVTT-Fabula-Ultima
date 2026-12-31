@@ -616,6 +616,23 @@ export class FUStandardActorSheet extends FUActorSheet {
 	}
 
 	async _onDropItem(event, item) {
+		if (item.type === 'class' && this.actor.type === 'character') {
+			const dropFuid = String(item.system?.fuid ?? '').trim().toLowerCase();
+			const dropName = String(item.name ?? '').trim().toLowerCase();
+			const existingClass = (this.actor.itemTypes?.class ?? []).find((c) => {
+				if (item.id && c.id === item.id && item.parent === this.actor) return false;
+				const fuid = String(c.system?.fuid ?? '').trim().toLowerCase();
+				if (dropFuid && fuid) return fuid === dropFuid;
+				return dropName && String(c.name ?? '').trim().toLowerCase() === dropName;
+			});
+			if (existingClass) {
+				const msg = game.i18n?.format?.('FU.ClassAlreadyOwned', { name: item.name ?? existingClass.name })
+					?? `角色已拥有该职业：${item.name ?? existingClass.name}`;
+				ui.notifications?.warn?.(msg);
+				return false;
+			}
+		}
+
 		if (item.system.onActorDrop instanceof Function) {
 			if (item.system.onActorDrop(this.actor) === false) {
 				return;

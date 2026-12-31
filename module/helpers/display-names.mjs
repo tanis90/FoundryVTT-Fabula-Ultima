@@ -101,7 +101,7 @@ export const ZH_DISPLAY_NAMES = Object.freeze({
 	"brambleheart": "荆棘之心",
 	"brave-bash": "英勇猛击",
 	"brave-hoplosphere": "勇猛武装球",
-	"breach": "破防（变体）",
+	"breach": "破防",
 	"break-point": "破防之锋",
 	"brigandine": "镶铁皮甲",
 	"broadaxe": "阔斧",
@@ -740,6 +740,525 @@ export const ZH_DISPLAY_NAMES = Object.freeze({
 });
 
 /**
+ * Top-level compendium pack folder bilingual dictionary.
+ */
+export const PACK_FOLDER_ZH = Object.freeze({
+	"Character Creation": "角色创建",
+	"Effects": "效果",
+	"Equipment": "装备",
+	"GM Tools": "主持人工具",
+});
+
+/**
+ * System compendium pack label bilingual dictionary (all 15 packs).
+ */
+export const PACK_LABEL_ZH = Object.freeze({
+	"Classes": "职业",
+	"Class Skills": "职业技能",
+	"Heroic Skills": "英雄技能",
+	"Basic Equipment": "基础装备",
+	"Consumables": "消耗品",
+	"Vehicle Modules": "载具模块",
+	"Technospheres": "魔科晶球",
+	"Sample Rare Equipment": "稀有装备范例",
+	"Game Master": "主持人",
+	"Game Master Effects": "主持人效果",
+	"Rollable Tables": "随机表",
+	"Actor Effects": "角色效果",
+	"Equipment Effects": "装备效果",
+	"Skill & Spell Effects": "技能与法术效果",
+	"Heroic Skill Effects": "英雄技能效果",
+});
+
+/**
+ * Subfolder names inside system packs (covers all 94 entries not in ZH_DISPLAY_NAMES).
+ */
+export const SUBFOLDER_ZH = Object.freeze({
+	"absorption": "吸收",
+	"accessories": "饰品",
+	"affinities": "属性亲和",
+	"alchemy": "炼金术",
+	"all": "全部",
+	"alter-damage-type": "改变伤害类型",
+	"alter-target-defense": "改变目标防御",
+	"antistatus": "状态抵抗",
+	"arcane-whispers": "奥秘低语",
+	"armor": "防具",
+	"armor-modules": "装甲模块",
+	"attack": "攻击",
+	"attribute-change": "属性变化",
+	"attribute-down": "属性降低",
+	"attribute-up": "属性提升",
+	"attribute-up-to-d20": "属性提升至 d20",
+	"base-cap": "基础上限",
+	"bishop-s-edict": "主教敕令",
+	"check-up": "检定提升",
+	"checks-up": "检定提升",
+	"class-features": "职业特性",
+	"damage-bonus": "伤害加值",
+	"damage-immunity": "伤害免疫",
+	"damage-incoming-alteration": "承伤变更",
+	"damage-reduction": "伤害减免",
+	"damage-resistance": "伤害抗性",
+	"damage-resistance-dual": "双属性抗性",
+	"damage-type-change": "伤害类型变更",
+	"damage-types": "伤害类型",
+	"damage-weakness": "伤害弱点",
+	"delicacy-6-weaken": "佳肴 6（削弱）",
+	"delicacy-10-resistance": "佳肴 10（抗性）",
+	"delicacy-11-attribute-up": "佳肴 11（属性提升）",
+	"delicacy-12-damage-change": "佳肴 12（伤害变更）",
+	"exploit-status": "利用异常状态",
+	"gifts": "天赋",
+	"heroic-skills-bc": "英雄技能 [赠礼]",
+	"heroic-skills-cr": "英雄技能 [核心]",
+	"heroic-skills-hf": "英雄技能 [奇幻]",
+	"heroic-skills-nf": "英雄技能 [自然]",
+	"heroic-skills-tf": "英雄技能 [魔科]",
+	"hoplospheres": "武装球",
+	"hunter": "猎手",
+	"hunter-s-trick": "猎人诡计",
+	"ignore-affinities": "无视亲和",
+	"immunity": "免疫",
+	"improve-defenses": "防御提升",
+	"inflict-status": "施加异常状态",
+	"inflict-status-on-spell": "法术施加异常",
+	"infusion": "灌注",
+	"ingredients": "食材",
+	"items": "物品",
+	"keys": "调性",
+	"king-s-castle": "王车易位",
+	"magical": "魔法",
+	"magicannon": "魔导炮",
+	"magiseeds": "魔种",
+	"magisphere": "魔导球",
+	"mnemospheres": "记忆球",
+	"modules": "模块",
+	"npc-skills": "NPC 技能",
+	"npc-spells": "NPC 法术",
+	"opposed-check-up": "对抗检定提升",
+	"piercing": "贯穿",
+	"recovery-up": "恢复提升",
+	"reduce-cost": "消耗降低",
+	"reduce-mp-cost": "MP 消耗降低",
+	"resistance": "抗性",
+	"restore-up": "回复提升",
+	"shields": "盾牌",
+	"skill": "技能",
+	"special": "特殊",
+	"species-types": "物种类型",
+	"spell": "法术",
+	"spell-damage-type": "法术伤害类型",
+	"spell-damage-types": "法术伤害类型",
+	"spells": "法术",
+	"status-effect-immunity": "异常状态免疫",
+	"statused": "异常目标",
+	"statused-target": "异常目标",
+	"support-modules": "支援模块",
+	"target-attribute": "目标属性",
+	"therioforms": "兽化形态",
+	"thorns": "荆棘反伤",
+	"tinkerer-only": "仅限工匠",
+	"tones": "音色",
+	"vehicle-frames": "载具车架",
+	"vulnerability": "易伤",
+	"weaken": "削弱",
+	"weapon-alterations": "武器变更",
+	"weapon-categories": "武器类别",
+	"weapon-category-accuracy": "武器类别命中",
+	"weapons": "武器",
+	"weapons-modules": "武器模块",
+});
+
+/**
+ * Extra exact entries for GM tools, rollable tables, and unique ActiveEffects.
+ */
+const EXTRA_ENTRY_ZH = Object.freeze({
+	// game-master & game-master-active-effects
+	"area-status": "范围异常",
+	"breath": "吐息",
+	"countdown": "倒计时",
+	"curse": "诅咒",
+	"curse-xl": "强效诅咒",
+	"cursed-breath": "诅咒吐息",
+	"devastation": "毁灭",
+	"flying": "飞行",
+	"impending-doom": "厄运将至",
+	"lick-wounds": "舔舐伤口",
+	"life-theft": "生命窃取",
+	"mind-theft": "心智窃取",
+	"poison": "毒雾",
+	"quicken": "加速",
+	"rage": "狂怒",
+	"shell": "魔防壁",
+	"war-cry": "战吼",
+	"weaken": "削弱",
+	"all-npc-spells": "全部 NPC 法术",
+	// rollable-tables
+	"alchemy-effect": "炼金效果",
+	"alchemy-target": "炼金目标",
+	"delicacy-effects": "佳肴效果",
+	"ingredient-taste": "食材风味",
+	// unique actor/equipment/skill/heroic effect bases
+	"aero-hex": "风咒",
+	"electro-hex": "雷咒",
+	"geo-hex": "地咒",
+	"hydro-hex": "水咒",
+	"pyro-hex": "火咒",
+	"angel-dance": "天使之舞",
+	"anti-element-module": "反元素模块",
+	"awaken": "觉醒",
+	"baihu": "白虎",
+	"bat-dance": "蝙蝠之舞",
+	"bishop-s-edict": "主教敕令",
+	"blazing-chrysanthemum": "炽焰菊",
+	"charging-cavalry": "冲锋骑兵",
+	"damocles": "达摩克利斯之剑",
+	"delicacy": "佳肴",
+	"ecdysis": "蜕皮",
+	"elemental-shroud": "元素护幕",
+	"encourage": "鼓舞",
+	"energetic-tone": "昂扬音色",
+	"enrage": "激怒",
+	"expanded-plating-module": "扩展装甲板模块",
+	"golem-dance": "魔像之舞",
+	"griffin-dance": "狮鹫之舞",
+	"haunting-tone": "萦绕音色",
+	"heart-in-the-engine": "引擎之心",
+	"high-speed": "高速",
+	"high-or-low": "比大小",
+	"hookleaf-nightshade": "钩叶龙葵",
+	"king-s-castle": "王车易位",
+	"lady-higanbana": "彼岸花",
+	"lunar-magnolia": "月光木兰",
+	"menacing-tone": "威慑音色",
+	"myrmidon-dance": "蚁兵之舞",
+	"ocean-lotus": "沧海莲",
+	"passenger": "乘客",
+	"personal-touch": "个人风格",
+	"phoenix-dance": "不死鸟之舞",
+	"prancing-dandelion": "跃动蒲公英",
+	"protect-available": "可使用保护",
+	"regal-protea": "帝王花",
+	"reinforce": "强化",
+	"resonance": "共鸣",
+	"soul-shroud": "灵魂护幕",
+	"support-magic": "支援魔法",
+	"symbol-of-elements": "元素印记",
+	"symbol-of-flux": "流转印记",
+	"symbol-of-forbiddance": "禁制印记",
+	"symbol-of-metamorphosis": "蜕变印记",
+	"symbol-of-protection": "庇护印记",
+	"symbol-of-weakness": "破绽印记",
+	"terra": "大地",
+	"tower-arcanum": "高塔秘术",
+	"wardwattle": "守卫金合欢",
+	"wheel-arcanum": "命运之轮秘术",
+	"withstand": "坚忍",
+	"yeti-dance": "雪人之舞",
+	"ambidextrous": "双持大师",
+	"anatomist": "解剖学者",
+	"arcane-marked": "奥秘标记",
+	"auramancer-s-refraction": "灵光折射",
+	"bewitched": "魅惑",
+	"brave-bash": "无畏猛击",
+	"broken-wing-tactic": "折翼战术",
+	"card-vanguard": "卡牌先锋",
+	"cheer-up": "打起精神",
+	"chimeric-soul": "奇美拉之魂",
+	"decoy-bait": "诱饵",
+	"dreamslice": "斩梦",
+	"flow-of-yin-and-yang": "阴阳流转",
+	"greater-akromorphosis": "高阶极限蜕变",
+	"heroic-companion": "英勇伙伴",
+	"hunter-s-trick": "猎人诡计",
+	"inner-wellspring": "内在灵泉",
+	"iron-forest": "钢铁之林",
+	"it-lives": "它活过来了！",
+	"monkey-grip": "单手巨握",
+	"nether-slash": "冥渊斩",
+	"predictable": "早有预料！",
+	"side-by-side": "并肩作战",
+	"steel-witch": "钢铁魔女",
+	"strength-of-five-wellsprings": "五泉之力",
+	"tempest-strike": "风暴打击",
+	"lone-wolf": "孤狼",
+	"opportune-boost": "趁隙强攻",
+	"zero-shield": "归零之盾",
+	"vicious": "凶残",
+	"check-bonuses": "检定加值",
+	"damage-bonuses": "伤害加值",
+	"defense": "防御",
+	"magic-defense": "魔防",
+	"initiative": "先攻",
+	"maximum-hp": "最大 HP",
+	"maximum-mp": "最大 MP",
+	"def-mdef-up": "防与魔防提升",
+	"def-up": "防御提升",
+	"mdef-up": "魔防提升",
+	"accuracy-check-up": "命中检定提升",
+	"arcane-accuracy-check-up": "奥秘命中检定提升",
+	"all-check-up": "全部检定提升",
+	"all-damage-reduction": "全部伤害减免",
+	"all-damage-up": "全部伤害提升",
+	"all-damage-weakness": "全部伤害易伤",
+	"all-status-immunity": "全异常免疫",
+	"elemental-damage-up": "元素伤害提升",
+	"hp-cost-down": "HP 消耗降低",
+	"hp-recovery-up": "HP 恢复提升",
+	"ip-cost-down": "IP 消耗降低",
+	"ip-recovery-up": "IP 恢复提升",
+	"mp-recovery-up": "MP 恢复提升",
+	"initiative-check-up": "先攻检定提升",
+	"magic-check-up": "魔法检定提升",
+	"melee-damage-up": "近战伤害提升",
+	"open-check-up": "开放检定提升",
+	"opposed-check-up": "对抗检定提升",
+	"potion-hp-restore-up": "药水 HP 回复提升",
+	"potion-mp-restore-up": "药水 MP 回复提升",
+	"ranged-damage-up": "远程伤害提升",
+	"shard-damage-up": "碎片伤害提升",
+	"spell-damage-up": "法术伤害提升",
+	"spell-hp-restore-up": "法术 HP 回复提升",
+	"spell-mp-cost-down": "法术 MP 消耗降低",
+	"weapon-damage-up": "武器伤害提升",
+	"ignore-absorptions": "无视吸收",
+	"ignore-affinities": "无视亲和",
+	"ignore-immunities": "无视免疫",
+	"ignore-resistances": "无视抗性",
+	"ignore-vulnerabilities": "无视易伤",
+	"alter-damage-type": "改变伤害类型",
+	"alter-target-defense": "改变目标防御",
+	"attack-damage-change": "攻击伤害变更",
+	"damage-change": "伤害变更",
+	"skill-damage-change": "技能伤害变更",
+	"spell-damage-change": "法术伤害变更",
+	"inflict-status": "施加异常状态",
+	"spell-inflict-status": "法术施加异常状态",
+	"exploit": "利用异常",
+	"hunter": "猎手",
+	"awaken-mp-cost-half": "觉醒 MP 减半",
+	"bladestorm-mp-cost-half": "剑刃风暴 MP 减半",
+});
+
+const TERM_ZH = Object.freeze({
+	// elements / damage types
+	"air": "风",
+	"bolt": "雷",
+	"lightning": "雷",
+	"dark": "暗",
+	"earth": "地",
+	"fire": "火",
+	"ice": "冰",
+	"water": "水",
+	"light": "光",
+	"physical": "物理",
+	"poison": "毒",
+	"untyped": "无属性",
+	// attributes & defenses
+	"dex": "灵巧",
+	"ins": "洞察",
+	"mig": "体魄",
+	"wlp": "意志",
+	"def": "物防",
+	"mdef": "魔防",
+	// statuses
+	"dazed": "晕眩",
+	"enraged": "狂怒",
+	"poisoned": "中毒",
+	"shaken": "动摇",
+	"slow": "迟缓",
+	"weak": "虚弱",
+	"reeling": "危机",
+	// species
+	"beast": "野兽",
+	"construct": "构装体",
+	"demon": "恶魔",
+	"elemental": "元素",
+	"humanoid": "类人",
+	"monster": "怪物",
+	"plant": "植物",
+	"undead": "亡灵",
+	// weapon categories
+	"arcane": "奥秘",
+	"bow": "弓",
+	"brawling": "格斗",
+	"dagger": "匕首",
+	"firearm": "火器",
+	"flail": "连枷",
+	"heavy": "重武器",
+	"spear": "长枪",
+	"sword": "剑",
+	"thrown": "投掷",
+	// common qualifier labels
+	"all": "全部",
+	"equipment": "装备",
+	"damage": "伤害",
+	"defense": "防御",
+	"resistance": "抗性",
+	"resist": "抗性",
+	"weaken": "削弱",
+	"change": "变更",
+	"reduction": "减免",
+	"check": "检定",
+	"check-bonus": "检定加值",
+	"accuracy-up": "命中提升",
+	"damage-up": "伤害提升",
+	"extra-damage": "额外伤害",
+	"mp": "MP",
+	"extra-mp": "额外 MP",
+	"mp-costs-doubled": "MP 消耗翻倍",
+	"no-hp-recovery": "无法恢复 HP",
+	"no-hp-mp-recovery": "无法恢复 HP/MP",
+	"hp-mp": "HP/MP",
+	"hp-damage": "HP 与伤害",
+	"absorb-hp": "吸收与 HP",
+	"attribute": "属性",
+	"status": "异常状态",
+	"recovery": "恢复",
+	"recover": "恢复",
+	"reduce-action": "减少行动",
+	"defensive": "防御型",
+	"offensive": "进攻型",
+	"standard": "标准",
+	"runic": "符文",
+	"heavy": "重型",
+	"attack": "攻击",
+	"guard": "防御",
+	"objective": "目标",
+	"skill": "技能",
+	"spell": "法术",
+	"forbid-attack": "禁用攻击",
+	"forbid-guard": "禁用防御",
+	"forbid-objective": "禁用目标",
+	"forbid-spell": "禁用法术",
+	"guard-restrict": "限制防御",
+	"skill-restrict": "限制技能",
+	"spell-restrict": "限制法术",
+	"restrict-guard-spell": "限制防御与法术",
+	"wellspring-expansion": "灵泉扩张",
+	"challenge": "挑战",
+	"free-attack": "免费攻击",
+	"yang-damage": "阳伤害",
+	"yin-damage": "阴伤害",
+	"multi-2": "多重 2",
+	"multi-3": "多重 3",
+	"1": "+1",
+	"2": "+2",
+	"3": "+3",
+});
+
+function resolveSingleBaseZh(text) {
+	const key = normalizeLookupKey(text);
+	if (!key) return "";
+	if (Object.hasOwn(ZH_DISPLAY_NAMES, key)) return ZH_DISPLAY_NAMES[key];
+	if (Object.hasOwn(EXTRA_ENTRY_ZH, key)) return EXTRA_ENTRY_ZH[key];
+	if (Object.hasOwn(TERM_ZH, key)) return TERM_ZH[key];
+	return "";
+}
+
+function resolveEffectPatternZh(rawText) {
+	const text = String(rawText ?? "").trim();
+	if (!text) return "";
+
+	// First try direct exact lookup
+	const exact = resolveSingleBaseZh(text);
+	if (exact) return exact;
+
+	// Recursively strip trailing parenthetical qualifiers: e.g. "Attack Damage Change (Air) (Equipment)"
+	const parenMatch = text.match(/^(.+?)\s*\(([^()]+)\)$/);
+	if (parenMatch) {
+		const baseText = parenMatch[1].trim();
+		const qualText = parenMatch[2].trim();
+		const baseZh = resolveEffectPatternZh(baseText);
+		const qualZh = resolveQualifierZh(qualText);
+		if (baseZh && qualZh) return `${baseZh}（${qualZh}）`;
+	}
+
+	// Element / damage type templates
+	const elMatch = text.match(/^(Air|Bolt|Dark|Earth|Fire|Ice|Light|Physical|Poison|Untyped)\s+(.+)$/i);
+	if (elMatch) {
+		const elZh = TERM_ZH[elMatch[1].toLowerCase()];
+		const tailMap = {
+			"absorption": "吸收",
+			"damage reduction": "伤害减免",
+			"damage up": "伤害提升",
+			"damage weakness": "伤害易伤",
+			"immunity": "免疫",
+			"resistance": "抗性",
+			"spell damage up": "法术伤害提升",
+			"thorns": "荆棘反伤",
+			"vulnerability": "易伤",
+		};
+		const tailZh = tailMap[elMatch[2].trim().toLowerCase()];
+		if (elZh && tailZh) return `${elZh}${tailZh}`;
+	}
+
+	// Attribute templates
+	const attrMatch = text.match(/^(DEX|INS|MIG|WLP)\s+(Apex|Base Cap|Down|Up|Up To D20)$/i);
+	if (attrMatch) {
+		const attrZh = TERM_ZH[attrMatch[1].toLowerCase()];
+		const tailMap = {
+			"apex": "巅峰",
+			"base cap": "基础上限",
+			"down": "降低",
+			"up": "提升",
+			"up to d20": "提升至 d20",
+		};
+		const tailZh = tailMap[attrMatch[2].trim().toLowerCase()];
+		if (attrZh && tailZh) return `${attrZh}${tailZh}`;
+	}
+
+	// Status templates
+	const statusMatch = text.match(/^(Dazed|Enraged|Poisoned|Shaken|Slow|Weak)\s+(Damage Up|Immunity)$/i);
+	if (statusMatch) {
+		const stZh = TERM_ZH[statusMatch[1].toLowerCase()];
+		const tailZh = statusMatch[2].trim().toLowerCase() === "immunity" ? "免疫" : "伤害提升";
+		if (stZh) return `${stZh}${tailZh}`;
+	}
+
+	// Species templates
+	const spMatch = text.match(/^(Beast|Construct|Demon|Elemental|Humanoid|Monster|Plant|Undead)\s+Damage Up$/i);
+	if (spMatch) {
+		const spZh = TERM_ZH[spMatch[1].toLowerCase()];
+		if (spZh) return `${spZh}伤害提升`;
+	}
+
+	// Weapon category templates
+	const wpMatch = text.match(/^(Arcane|Bow|Brawling|Dagger|Firearm|Flail|Heavy|Spear|Sword|Thrown)\s+(Accuracy Check Up|Damage Up)$/i);
+	if (wpMatch) {
+		const wpZh = TERM_ZH[wpMatch[1].toLowerCase()];
+		const tailZh = wpMatch[2].trim().toLowerCase() === "damage up" ? "伤害提升" : "命中检定提升";
+		if (wpZh) return `${wpZh}${tailZh}`;
+	}
+
+	return "";
+}
+
+function resolveQualifierZh(rawQual) {
+	const text = String(rawQual ?? "").trim();
+	if (!text) return "";
+	const clockMatch = text.match(/^⏱\s*(\d+)$/);
+	if (clockMatch) return `时钟 ${clockMatch[1]}`;
+	const exact = resolveSingleBaseZh(text);
+	if (exact) return exact;
+	const loseMatch = text.match(/^Lose\s+(.+)$/i);
+	if (loseMatch) {
+		const inner = resolveQualifierZh(loseMatch[1]);
+		if (inner) return `移除${inner}`;
+	}
+	const twoPart = text.match(/^(\S+)\s+(Change|Resistance|Resist|Weaken|Up|Damage)$/i);
+	if (twoPart) {
+		const a = resolveQualifierZh(twoPart[1]);
+		const b = resolveQualifierZh(twoPart[2]);
+		if (a && b) return `${a}${b}`;
+	}
+	const directEl = resolveEffectPatternZh(text);
+	if (directEl) return directEl;
+	return "";
+}
+
+/**
  * Normalize a FUID or English entry name into a dictionary lookup key.
  * @param {unknown} value
  * @returns {string}
@@ -773,6 +1292,12 @@ export function resolveZhName(fuidOrName, fallbackName) {
 	if (k1 && Object.hasOwn(ZH_DISPLAY_NAMES, k1)) return ZH_DISPLAY_NAMES[k1];
 	const k2 = normalizeLookupKey(fallbackName);
 	if (k2 && Object.hasOwn(ZH_DISPLAY_NAMES, k2)) return ZH_DISPLAY_NAMES[k2];
+	const extra = resolveEffectPatternZh(fallbackName ?? fuidOrName);
+	if (extra) return extra;
+	if (fuidOrName && fallbackName && fuidOrName !== fallbackName) {
+		const extra1 = resolveEffectPatternZh(fuidOrName);
+		if (extra1) return extra1;
+	}
 	return "";
 }
 
@@ -819,4 +1344,35 @@ export function formatBilingualClassName(classNameOrItem, opts) {
 	if (!raw) return "";
 	if (CJK_RE.test(raw)) return raw;
 	return formatBilingualName(raw, raw, opts);
+}
+
+/**
+ * Build the host-agnostic compendium display-label formatter registered on
+ * `globalThis.__MT_COMPENDIUM_LABELS__` during system `ready`.
+ * Formats system pack folders, pack labels, subfolders, and entry names as
+ * `中文名 English Name` while leaving user/module names and rules prose intact.
+ */
+export function createCompendiumLabelFormatter() {
+	return Object.freeze({
+		formatPackLabel(rawLabel) {
+			const text = String(rawLabel ?? "").trim();
+			if (!text || CJK_RE.test(text) || !isZhDisplayLocale()) return text;
+			const zh = PACK_LABEL_ZH[text];
+			return zh ? `${zh} ${text}` : text;
+		},
+		formatFolderName(rawName, ctx = {}) {
+			const text = String(rawName ?? "").trim();
+			if (!text || CJK_RE.test(text) || !isZhDisplayLocale()) return text;
+			if (ctx.kind === "packFolder" && Object.hasOwn(PACK_FOLDER_ZH, text)) {
+				return `${PACK_FOLDER_ZH[text]} ${text}`;
+			}
+			const key = normalizeLookupKey(text);
+			const subZh = (key && Object.hasOwn(SUBFOLDER_ZH, key) ? SUBFOLDER_ZH[key] : "")
+				|| resolveZhName(text, text);
+			return subZh ? `${subZh} ${text}` : text;
+		},
+		formatEntryName(entry) {
+			return formatBilingualItemName(entry);
+		},
+	});
 }

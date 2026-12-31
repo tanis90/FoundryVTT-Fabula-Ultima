@@ -3,7 +3,6 @@
 	<header class="items-main-header">
 		<span class="items-main">
 			<label class="items-label">{{localize "FU.Classes"}}</label>
-			{{pfuCompendium "classes" type='class'}}
 		</span>
 	</header>
 	{{{classesTable}}}
@@ -12,7 +11,6 @@
 	<header class="items-main-header">
 		<span class="items-main">
 			<label class="items-label">{{localize "FU.Skills"}}</label>
-			{{pfuCompendium "classes" type='skill' actorId=actor.uuid}}
 		</span>
 		<span class="items-main total-level grid grid-2col">
 			<span class="total-class-levels grid-span-2 flex-between">
@@ -26,7 +24,6 @@
 	<header class="items-main-header">
 		<span class="items-main">
 			<label class="items-label">{{localize "FU.Heroics"}}</label>
-			{{pfuCompendium "classes" type='heroic' actorId=actor.uuid}}
 		</span>
 		<span class="items-main total-level grid grid-2col">
 			<span class="total-class-levels grid-span-2 flex-between"> {{ tlTracker.totalHeroic.value }} / {{

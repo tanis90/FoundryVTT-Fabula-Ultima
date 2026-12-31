@@ -8,8 +8,24 @@ import { CompendiumBrowser } from '../ui/compendium/compendium-browser.mjs';
  * @param {HTMLElement} target   The capturing HTML element which defined a [data-action]
  * @returns {Promise<void>}
  */
+const HOST_COMPENDIUM_FOLDER_MAP = Object.freeze({
+	equipment: ['Equipment'],
+	spells: ['Character Creation', 'Effects'],
+	classes: ['Character Creation', 'Equipment'],
+	abilities: ['Character Creation', 'GM Tools'],
+	effects: ['Effects'],
+});
+
 async function openCompendium(event, target) {
 	const tab = target.dataset.tab;
+	const hostBrowser = globalThis.__MT_COMPENDIUM_BROWSER__;
+	if (typeof hostBrowser?.focusDirectory === 'function') {
+		const folderNames = HOST_COMPENDIUM_FOLDER_MAP[tab] ?? [];
+		return hostBrowser.focusDirectory({
+			folderNames,
+			openUserFolders: true,
+		});
+	}
 	return CompendiumBrowser.open(tab, {
 		...target.dataset,
 	});
