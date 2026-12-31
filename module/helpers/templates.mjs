@@ -238,6 +238,7 @@ export const preloadHandlebarsTemplates = async function () {
 			// UI
 			'systems/projectfu/templates/ui/study/npc-profile.hbs',
 			'systems/projectfu/templates/ui/partials/document-carousel.hbs',
+			'systems/projectfu/templates/ui/battle-bar.hbs',
 
 			// Progress,
 			'systems/projectfu/templates/common/progress/progress-clock.hbs',

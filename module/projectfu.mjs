@@ -124,6 +124,8 @@ import { refreshCompendiumData } from './helpers/compendium-refresh.mjs';
 import { FUTokenConfig } from './sheets/token-config.mjs';
 import { FUPrototypeTokenConfig } from './sheets/prototypetoken-config.mjs';
 import { registerHostAdapters } from './host-adapters/wizard.mjs';
+import { registerNiksActionHudAdapter } from './host-adapters/niks-action-hud.mjs';
+import { FinalFallBattleBar } from './combat-ui/battle-bar.mjs';
 
 globalThis.projectfu = {
 	ClassFeatureDataModel,
@@ -236,6 +238,11 @@ Hooks.once('init', () => {
 		decimals: 2,
 	};
 	CONFIG.Combat.dataModels.base = FUCombatDataModel;
+	// Final Fantasy X Spira Slate: the 3-zone top battle bar replaces the native combat HUD layer.
+	CONFIG.Combat.customHud = true;
+	CONFIG.Combat.hideInitiativeRolls = true;
+	CONFIG.Combat.alternatingTurns = true;
+	CONFIG.Combat.armorLabel = 'DEF';
 
 	// Define custom Document classes
 	CONFIG.Actor.documentClass = FUActor;
@@ -493,12 +500,23 @@ Hooks.once('init', () => {
 	// Preload Handlebars templates.
 	preloadHandlebarsTemplates();
 
+	// Final Fantasy X Spira Slate top battle bar (self-contained in document.body; never depends on ui.combat).
+	FinalFallBattleBar.initialize();
+
 	// Register host (Arcane Family) wizard / card adapter extensions when the host bus is present.
 	// Native Foundry has no `__MT_HOST_EXTENSIONS__`: registerHostAdapters() is then a silent no-op.
 	try {
 		Promise.resolve(registerHostAdapters()).catch((err) => console.warn('[projectfu] host adapter registration failed', err));
 	} catch (err) {
 		console.warn('[projectfu] host adapter registration failed', err);
+	}
+
+	// Register the ProjectFU adapter for Nik's Action HUD when the module is installed and active.
+	// Native Foundry without `niks-action-hud` → silent no-op (never throws).
+	try {
+		registerNiksActionHudAdapter();
+	} catch (err) {
+		console.warn('[projectfu] Nik\'s Action HUD adapter registration failed', err);
 	}
 });
 

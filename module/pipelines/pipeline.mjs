@@ -7,7 +7,7 @@
 
 import { SYSTEM } from '../helpers/config.mjs';
 import { Flags } from '../helpers/flags.mjs';
-import { getSelected } from '../helpers/target-handler.mjs';
+import { getSelected, getTargeted } from '../helpers/target-handler.mjs';
 import { InlineSourceInfo } from '../helpers/inline-helper.mjs';
 
 /**
@@ -138,13 +138,28 @@ async function process(request, getUpdatesForActor) {
  */
 async function getSingleTarget(event) {
 	const dataId = event.target.closest('a')?.dataset?.id;
-	const actor = fromUuidSync(dataId);
-	if (!actor) {
-		return await getSelected();
-		//ui.notifications.warn('FU.ChatApplyEffectNoActorsTargeted', { localize: true });
-		//return [];
+	if (dataId) {
+		let resolved = null;
+		try {
+			resolved = fromUuidSync(dataId);
+		} catch {
+			resolved = null;
+		}
+		if (!resolved && typeof fromUuid === 'function') {
+			try {
+				resolved = await fromUuid(dataId);
+			} catch {
+				resolved = null;
+			}
+		}
+		const actor = resolved?.documentName === 'Token' && resolved?.actor ? resolved.actor : resolved;
+		if (actor) return [actor];
 	}
-	return [actor];
+	const targeted = getTargeted(false, false);
+	if (targeted.length > 0) {
+		return targeted;
+	}
+	return await getSelected();
 }
 
 /**
