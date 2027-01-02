@@ -1861,7 +1861,8 @@ function describeAdvanceSkillStep(draft, actor, catalog) {
 			}),
 		});
 
-		if (draft.gadgetTrack === 'magitech') {
+		const nextSkillLevel = resolvedSkill.mode === 'existing' ? (Number(resolvedSkill.skill?.level) || 0) + 1 : 1;
+		if (draft.gadgetTrack === 'magitech' && nextSkillLevel >= 3) {
 			const pool = magisphereSpellPool(catalog);
 			const poolKeys = new Set(pool.map((spell) => spell.key));
 			const selectedMagi = (draft.magisphereSpells ?? [])
@@ -2531,10 +2532,6 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 	const classHpBenefit = classBenefits.hp;
 	const classMpBenefit = classBenefits.mp;
 
-	const hpAfter = hpBefore + 1 + classHpBenefit;
-	const mpAfter = mpBefore + 1 + classMpBenefit;
-	const expAfter = spendExp ? expBefore - EXP_PER_LEVEL : expBefore;
-
 	let defBefore = toInt(actor?.system?.derived?.def?.value ?? actor?.system?.attributes?.def?.value, NaN);
 	if (!Number.isFinite(defBefore)) defBefore = toInt(actorCtx.attributes?.dex, 8);
 	let mdefBefore = toInt(actor?.system?.derived?.mdef?.value ?? actor?.system?.attributes?.mdef?.value, NaN);
@@ -2555,6 +2552,11 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 		}
 	}
 	const attrDelta = attributeUpgrade ? attributeUpgrade.toDie - attributeUpgrade.fromDie : 0;
+	const attrHpBonus = attributeUpgrade?.key === 'mig' ? attrDelta * 5 : 0;
+	const attrMpBonus = attributeUpgrade?.key === 'wlp' ? attrDelta * 5 : 0;
+	const hpAfter = hpBefore + 1 + classHpBenefit + attrHpBonus;
+	const mpAfter = mpBefore + 1 + classMpBenefit + attrMpBonus;
+	const expAfter = spendExp ? expBefore - EXP_PER_LEVEL : expBefore;
 	const defAfter = defBefore + (attributeUpgrade?.key === 'dex' ? attrDelta : 0);
 	const mdefAfter = mdefBefore + (attributeUpgrade?.key === 'ins' ? attrDelta : 0);
 

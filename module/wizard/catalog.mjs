@@ -736,6 +736,8 @@ export async function loadWizardCatalog(ctx = {}) {
 				skills.push(entry);
 				break;
 			case 'spell':
+				// Exclude heroic-only spells (from projectfu.heroic-skills) from normal spell pickers and Magisphere pool.
+				if (/(?:^|\.)heroic-skills$/i.test(String(entry.packId ?? ''))) break;
 				spells.push(entry);
 				break;
 			case 'heroic':
