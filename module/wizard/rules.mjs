@@ -1546,8 +1546,9 @@ export function checkHeroicPrerequisites(heroicEntry, actorCtx, targetClass) {
 
 	if (requiredClassFuids.length > 0) {
 		const listSource = requirementsText || classFieldText || descReqText;
+		const reqClauseText = `${requirementsText} ${descReqText}`;
 		const labels = requiredClassFuids.map((fuid) => CLASS_PREREQ_INFO[fuid]?.zh ?? humanizeFuid(fuid));
-		if (/\btwo or more\b/i.test(listSource)) {
+		if (/\bmastered\s+two\s+or\s+more\b/i.test(reqClauseText) || /\btwo or more\b/i.test(requirementsText)) {
 			const masteredCount = requiredClassFuids.filter((fuid) => masteredFuids.has(fuid)).length;
 			if (masteredCount < 2) reasons.push(`需精通至少 2 个职业（${labels.join(' / ')}）`);
 		} else {
