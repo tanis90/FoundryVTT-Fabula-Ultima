@@ -3,6 +3,7 @@ import { ObjectUtils } from './object-utils.mjs';
 import { FU } from './config.mjs';
 import { TraitUtils } from '../pipelines/traits.mjs';
 import { StringUtils } from './string-utils.mjs';
+import { formatBilingualItemName } from './display-names.mjs';
 
 export const FUHandlebars = Object.freeze({
 	registerHelpers: () => {
@@ -224,11 +225,19 @@ export const FUHandlebars = Object.freeze({
 		});
 
 		Handlebars.registerHelper('pfuImage', (src, classes, label) => {
-			if (VideoHelper.hasVideoExtension(src)) {
-				return new Handlebars.SafeString(`<video class="${classes}" autoplay loop muted playsinline src="${src}" data-tooltip="${label}"></video>`);
-			} else {
-				return new Handlebars.SafeString(`<img class="${classes}" src="${src}" data-tooltip="${label}" alt="${label}">`);
+			const url = src ? String(src) : '';
+			const cls = Handlebars.escapeExpression(classes ?? '');
+			const text = Handlebars.escapeExpression(label ?? '');
+			const safeUrl = Handlebars.escapeExpression(url);
+			const isVideo =
+				url &&
+				(typeof globalThis.VideoHelper?.hasVideoExtension === 'function'
+					? globalThis.VideoHelper.hasVideoExtension(url)
+					: /\.(webm|mp4|ogv|mov)(\?.*)?$/i.test(url));
+			if (isVideo) {
+				return new Handlebars.SafeString(`<video class="${cls}" autoplay loop muted playsinline src="${safeUrl}" data-tooltip="${text}"></video>`);
 			}
+			return new Handlebars.SafeString(`<img class="${cls}" src="${safeUrl}" data-tooltip="${text}" alt="${text}">`);
 		});
 
 		Handlebars.registerHelper(
@@ -306,6 +315,7 @@ export const FUHandlebars = Object.freeze({
 		Handlebars.registerHelper('pfuCompendium', compendium);
 		Handlebars.registerHelper('pfuArrayField', arrayField);
 		Handlebars.registerHelper('pfuHelpIcon', helpIcon);
+		Handlebars.registerHelper('pfuDisplayName', (item) => formatBilingualItemName(item));
 	},
 });
 

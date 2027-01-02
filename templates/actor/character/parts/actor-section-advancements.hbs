@@ -130,7 +130,7 @@
 									{{#if advancement.data.class.id}}
 										{{#with (pfuLookupById @root.actor.items advancement.data.class.id) as |item|}}
 											<img class="fu-icon--s" src="{{item.img}}">
-											<span>{{item.name}}</span>
+											<span>{{pfuDisplayName item}}</span>
 										{{/with}}
 									{{else}}
 										<span class="flexrow">
@@ -151,7 +151,7 @@
 								{{#if advancement.data.skill.id}}
 									{{#with (pfuLookupById @root.actor.items advancement.data.skill.id) as |item|}}
 										<img class="fu-icon--s" src="{{item.img}}">
-										<span>{{item.name}}</span>
+										<span>{{pfuDisplayName item}}</span>
 									{{/with}}
 									<span>{{ advancement.data.skill.value }}/{{ advancement.data.skill.max }}</span>
 								{{else}}
@@ -174,7 +174,7 @@
 										{{#if advancement.data.entries.spell.id}}
 											{{#with (pfuLookupById @root.actor.items advancement.data.entries.spell.id) as |item|}}
 												<img class="fu-icon--s" src="{{item.img}}">
-												<span>{{item.name}}</span>
+												<span>{{pfuDisplayName item}}</span>
 											{{/with}}
 										{{else}}
 											<span class="flexrow">
@@ -198,7 +198,7 @@
 										{{#if advancement.data.entries.heroic.id}}
 											{{#with (pfuLookupById @root.actor.items advancement.data.entries.heroic.id) as |item|}}
 												<img class="fu-icon--s" src="{{item.img}}">
-												<span>{{item.name}}</span>
+												<span>{{pfuDisplayName item}}</span>
 											{{/with}}
 										{{else}}
 											<span class="flexrow">
@@ -223,7 +223,7 @@
 									{{#with (lookup advancement.data.entries.extraSpells.ids 0) as |spellId|}}
 										{{#with (pfuLookupById @root.actor.items spellId) as |item|}}
 											<img class="fu-icon--s" src="{{item.img}}">
-											<span>{{item.name}}</span>
+											<span>{{pfuDisplayName item}}</span>
 										{{/with}}
 									{{else}}
 										<span class="flexrow">
@@ -244,7 +244,7 @@
 									{{#with (lookup advancement.data.entries.extraSpells.ids 1) as |spellId|}}
 										{{#with (pfuLookupById @root.actor.items spellId) as |item|}}
 											<img class="fu-icon--s" src="{{item.img}}">
-											<span>{{item.name}}</span>
+											<span>{{pfuDisplayName item}}</span>
 										{{/with}}
 									{{else}}
 										<span class="flexrow">

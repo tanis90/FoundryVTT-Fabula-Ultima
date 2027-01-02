@@ -1,0 +1,170 @@
+﻿{
+    "generatedAt":  "2026-12-29T16:14:03Z",
+    "primaryIconPack":  "Shikashi\u0027s Fantasy Icons Pack v2 (CC BY 4.0, Matt Firth / shikashipx \u0026 game-icons.net)",
+    "summary":  {
+                    "exact":  308,
+                    "category-mapped":  431,
+                    "safe":  55,
+                    "deleted":  5,
+                    "procedural-ui":  20,
+                    "gap-review":  0,
+                    "cc0-gap-filled":  16
+                },
+    "gapReviewItems":  [
+
+                       ],
+    "cc0GapFilledItems":  [
+                              {
+                                  "path":  "styles/static/compendium/weapon-modules/rifle-module.png",
+                                  "source":  "SwisserDev/fivem-icons-pixel (weapon_heavysniper.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/compendium/weapon-modules/machine-gun-module.png",
+                                  "source":  "SwisserDev/fivem-icons-pixel (weapon_minigun.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/compendium/weapon-modules/cannon-module.png",
+                                  "source":  "SwisserDev/fivem-icons-pixel (weapon_emplauncher.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/compendium/weapons/pistol.png",
+                                  "source":  "7Soul1 (W_Gun001.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/icons/weapons/firearm.png",
+                                  "source":  "7Soul1 (W_Gun001.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/icons/weapons/spear.png",
+                                  "source":  "7Soul1 (W_Spear001.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/icons/attributes/dex.png",
+                                  "source":  "7Soul1 (A_Shoes03.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/icons/attributes/dex-borderless.png",
+                                  "source":  "7Soul1 (A_Shoes03.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/icons/attributes/dex-glyph.png",
+                                  "source":  "7Soul1 (A_Shoes03.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/icons/attributes/wlp.png",
+                                  "source":  "7Soul1 (S_Holy01.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/icons/attributes/wlp-borderless.png",
+                                  "source":  "7Soul1 (S_Holy01.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/icons/attributes/wlp-glyph.png",
+                                  "source":  "7Soul1 (S_Holy01.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/icons/checks/check_opposed.png",
+                                  "source":  "7Soul1 (S_Sword02.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/ui/equipment-doll.png",
+                                  "source":  "7Soul1 (A_Armour02.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/ui/logo.png",
+                                  "source":  "7Soul1 (S_Magic03.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              },
+                              {
+                                  "path":  "styles/static/ui/pfu-logo.png",
+                                  "source":  "7Soul1 (S_Magic03.png)",
+                                  "license":  "CC0-1.0",
+                                  "size":  [
+                                               64,
+                                               64
+                                           ]
+                              }
+                          ],
+    "deletedItems":  [
+                         "styles/static/ui/logo2.png",
+                         "styles/static/compendium/ui/coins_5.png",
+                         "styles/static/compendium/ui/fp.png",
+                         "styles/static/compendium/ui/up.png",
+                         "styles/static/compendium/ui/xp.png"
+                     ],
+    "statusesRefreshed":  94
+}

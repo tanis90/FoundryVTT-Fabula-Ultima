@@ -1,0 +1,526 @@
+/* ==========================================================================
+   Resonance Design System — Module 01: Host Campaign Shell Skin
+   宿主战役全屏壳层联动皮肤（仅进入最终物语战役时由宿主注入 projectfu.css，
+   当页无 .projectfu 窗时不注入，故本文件可直接以 :root / 全局选择器消费）。
+   壳层：右侧浮层抽屉 + 极右图标轨 / 右侧目录条目 / 左侧画布工具栏 /
+         左下「桌边」在线面板 / 通用浮窗底座 / 桌面舞台暗底。
+   只消费 resonance/_tokens.css 的 --ffr-* 与 --ffr-svg-* 变量；
+   宿主 --av-* 也在此处全面接管为《共鸣》青靛毛玻璃色板（零字面量散值纪律
+   仅在本壳层接管块内破例：宿主 --av-* 须写死值以压过纸墨 / 月之暗面默认皮）。
+   ========================================================================== */
+
+/* ==========================================================================
+   1. 宿主 --av-* 设计 Token 接管
+   --------------------------------------------------------------------------
+   :is() 使目标选择器列表的最右复合体取最高特异性（不含 :is() 内层），
+   再叠加 :not(...) 排除宿主战役主题（cpr-next-cyan）与 studio 的 tool 档，
+   确保纸墨 / 月之暗面默认皮被完整压过，且不影响这两档。
+   ========================================================================== */
+:is(html:root, html:root[data-mt-skin="dark"], html:root[data-mt-skin="paper"]):not([data-mt-theme="cpr-next-cyan"],[data-theme="tool"]) {
+  color-scheme: dark;
+
+  /* —— 四层深渊青表面（对齐 --ffr-* 层级）—— */
+  --av-bg-deep: #0e1b22;
+  --av-bg-panel: #1b2f3a;
+  --av-bg-raised: #22374a;
+
+  /* —— 冰银细线系统 —— */
+  --av-border: rgba(168, 222, 235, 0.38);
+  --av-border-deep: rgba(168, 222, 235, 0.52);
+  --av-line: 1px;
+  --av-radius: 0px;
+
+  /* —— 文本亮度阶梯 —— */
+  --av-text: #f2f9fc;
+  --av-text-dim: #9ab6c2;
+
+  /* —— 孔雀青强调与语义态 —— */
+  --av-accent: #2b658a;
+  --av-accent-2: #26757a;
+  --av-on-accent: #f4fbff;
+  --av-danger: #d63a55;
+  --av-success: #1fcf7a;
+  --av-warn: #e6c987;
+
+  /* —— 材质对调（暗面）：派生 veil / rail / divider 自动翻为浅线 —— */
+  --av-ink: #a8e6f2;
+  --av-paper: #12242e;
+  --av-status-icon-filter: none;
+  --av-chat-panel-blur: 14px;
+
+  /* —— 宿主派生面（ui-tokens :root 的 color-mix 派生在根上解析，
+     取的是当时的旧值，必须随青靛基色重算，否则抽屉底衬/悬停行仍按纸墨算）—— */
+  --av-accent-soft: color-mix(in srgb, var(--av-accent) 24%, var(--av-bg-raised));
+  --av-accent-soft-hover: color-mix(in srgb, var(--av-accent) 38%, var(--av-bg-raised));
+  --av-accent-line: color-mix(in srgb, var(--av-accent) 55%, var(--av-bg-raised));
+  --av-accent-text: color-mix(in srgb, var(--av-accent) 70%, var(--av-text));
+  --av-panel-veil: color-mix(in srgb, var(--av-bg-panel) 92%, transparent);
+  --av-drawer-veil: color-mix(in srgb, var(--av-bg-panel) 90%, transparent);
+  --av-rail-bg: color-mix(in srgb, var(--av-bg-deep) 90%, transparent);
+  --av-rail-fg: color-mix(in srgb, var(--ffr-ice-solid) 82%, transparent);
+  --av-rail-hover: var(--ffr-ice-solid);
+  --av-rail-border-hover: var(--ffr-line-ice);
+  --av-handle-bg: color-mix(in srgb, var(--av-paper) 88%, transparent);
+  /* 页签激活底保持「背景色」语义（--av-tab-active-bg 是宿主轨道页签的底色 token，
+     渐变只由 .mt-sidebar-tab.active 自己画，勿在此传渐变——会连带污染其他消费点） */
+  --av-tab-active-bg: color-mix(in srgb, var(--ffr-act-1) 86%, transparent);
+  --av-chat-bubble: color-mix(in srgb, var(--av-bg-panel) 55%, transparent);
+  --av-chat-form-bg: color-mix(in srgb, var(--av-bg-panel) 80%, transparent);
+  --av-chat-panel-veil: color-mix(in srgb, var(--av-bg-deep) 76%, transparent);
+  --av-toolbar-bg: color-mix(in srgb, var(--av-bg-panel) 68%, transparent);
+  --av-card-veil: color-mix(in srgb, var(--av-bg-panel) 78%, transparent);
+  --av-pause-veil: color-mix(in srgb, var(--av-bg-panel) 80%, transparent);
+  --av-row-hover: color-mix(in srgb, var(--av-ink) 8%, transparent);
+  --av-divider: color-mix(in srgb, var(--av-ink) 25%, transparent);
+  --av-scroll-thumb: color-mix(in srgb, var(--av-ink) 35%, transparent);
+  --av-invert-bg: var(--av-accent);
+  --av-invert-fg: var(--av-on-accent);
+
+  /* —— 字体三元组 —— */
+  --av-font: var(--ffr-font-ui);
+  --av-font-display: var(--ffr-font-display);
+  --av-font-num: var(--ffr-font-num);
+
+  /* —— 奇幻语汇（冰青细线与封印）—— */
+  --av-ornament-line: #a8e6f2;
+  --av-ornament-seal: #26757a;
+  --av-ornament-glow: 0 0 10px rgba(110, 218, 248, 0.22);
+}
+
+/* 宿主壳层的毛玻璃窗框须恒为深海暗底：桌面舞台 / 画布视口都不漏浅底 */
+html body {
+  background-color: #0b141a;
+}
+
+/* ==========================================================================
+   2. 右侧浮层抽屉与极右图标轨（#mt-sidebar）
+   ========================================================================== */
+#mt-sidebar .mt-drawer-panel {
+  background:
+    linear-gradient(115deg, rgba(160, 232, 250, 0.10) 0%, rgba(160, 232, 250, 0.02) 34%, rgba(160, 232, 250, 0) 58%),
+    linear-gradient(180deg, rgba(43, 56, 73, 0.84) 0%, rgba(34, 55, 74, 0.86) 50%, rgba(25, 56, 76, 0.88) 100%);
+  -webkit-backdrop-filter: var(--ffr-bf);
+  backdrop-filter: var(--ffr-bf);
+  border-left: 1px solid var(--ffr-line);
+  box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.14);
+}
+
+/* 聊天页：同一青靛毛玻璃，替换宿主连续底衬（保留 --av-chat-panel-blur 的深度语义） */
+#mt-sidebar[data-active-tab="chat"] .mt-drawer-panel {
+  background:
+    linear-gradient(115deg, rgba(160, 232, 250, 0.10) 0%, rgba(160, 232, 250, 0.02) 34%, rgba(160, 232, 250, 0) 58%),
+    linear-gradient(180deg, rgba(43, 56, 73, 0.84) 0%, rgba(34, 55, 74, 0.86) 50%, rgba(25, 56, 76, 0.88) 100%);
+  -webkit-backdrop-filter: var(--ffr-bf);
+  backdrop-filter: var(--ffr-bf);
+  border-left: 1px solid var(--ffr-line);
+  box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.14);
+}
+
+/* 极右图标轨：更深一阶暗青靛 + 细发丝左边界 */
+#mt-sidebar .mt-drawer-rail {
+  background: rgba(14, 27, 34, 0.90);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-left: 1px solid var(--ffr-line-hair);
+}
+
+/* 页签钮 / 轨道快捷钮：悬停冰青微亮 */
+.mt-sidebar-tab,
+.mt-sidebar-action {
+  color: rgba(168, 222, 235, 0.74);
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.mt-sidebar-tab:hover,
+.mt-sidebar-action:hover {
+  background: rgba(110, 218, 248, 0.10);
+  border-color: var(--ffr-line);
+  color: var(--ffr-ice-solid);
+}
+.mt-sidebar-tab:focus-visible,
+.mt-sidebar-action:focus-visible {
+  outline: 1px solid var(--ffr-line-ice);
+  outline-offset: -2px;
+}
+
+/* 激活页签：《共鸣》天青水晶发光块 */
+.mt-sidebar-tab.active {
+  background: linear-gradient(180deg, var(--ffr-act-1), var(--ffr-act-2));
+  border: 1px solid var(--ffr-line-ice);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 249, 255, 0.85),
+    inset 0 0 12px var(--ffr-act-glow);
+  color: #ffffff;
+}
+.mt-sidebar-tab.active .mt-ic {
+  color: #ffffff;
+}
+
+/* 抽屉头：紧凑通透暗槽 + 左亮右淡的冰青底缘细线 + 左侧十字星芒 */
+.mt-drawer-head {
+  position: relative;
+  background: linear-gradient(180deg, rgba(14, 27, 34, 0.88) 0%, rgba(30, 51, 64, 0.60) 100%);
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, var(--ffr-line-ice) 0%, var(--ffr-line-hair) 55%, transparent 100%) 1;
+}
+.mt-drawer-head::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  width: 9px;
+  height: 12px;
+  transform: translateY(-50%);
+  background: var(--ffr-svg-star) center / contain no-repeat;
+  opacity: 0.92;
+  pointer-events: none;
+}
+.mt-drawer-head h2 {
+  padding-left: 6px;
+  font-family: var(--av-font-display);
+  font-size: calc(var(--av-fs-xl, 16px) * 1.1);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  color: var(--ffr-text-1);
+  text-transform: none;
+}
+.mt-drawer-head .mt-drawer-count {
+  color: var(--ffr-text-3);
+  letter-spacing: 0.04em;
+}
+
+/* ==========================================================================
+   3. 右侧目录条目（角色 / 物品 / 日志 / 合集列表行）
+   --------------------------------------------------------------------------
+   只改 :not(.mt-scene-item) —— 场景页 3:1 大缩略图行排版原样保留。
+   ========================================================================== */
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item) {
+  position: relative;
+  background: linear-gradient(180deg, rgba(27, 47, 58, 0.92), rgba(20, 36, 45, 0.92));
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  box-shadow: inset 2px 0 0 rgba(168, 222, 235, 0.42);
+  transition: background-color 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item):hover {
+  background: linear-gradient(180deg, rgba(43, 101, 138, 0.86), rgba(28, 80, 109, 0.88));
+  border-top-color: var(--ffr-line-ice);
+  border-bottom-color: var(--ffr-line-ice);
+  box-shadow:
+    inset 2px 0 0 var(--ffr-line-ice),
+    inset 0 1px 0 rgba(214, 249, 255, 0.28);
+}
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).active,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).current,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item)[aria-selected="true"] {
+  background: linear-gradient(180deg, var(--ffr-act-1), var(--ffr-act-2));
+  border-top-color: var(--ffr-line-ice);
+  border-bottom-color: var(--ffr-line-ice);
+  box-shadow:
+    inset 2px 0 0 var(--ffr-line-ice),
+    inset 0 1px 0 rgba(214, 249, 255, 0.55),
+    inset 0 0 12px var(--ffr-act-glow);
+}
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).active h4.entry-name,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).current h4.entry-name,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item)[aria-selected="true"] h4.entry-name {
+  color: #ffffff;
+}
+
+/* 条目缩略图：冰青细框加身，深底托板改深青 */
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item) :is(img, dnd5e-icon).profile {
+  border-color: var(--ffr-line);
+  background: var(--av-portrait-mat, #14242d);
+}
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item):hover :is(img, dnd5e-icon).profile,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).active :is(img, dnd5e-icon).profile,
+#mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item).current :is(img, dnd5e-icon).profile {
+  border-color: var(--ffr-line-ice);
+}
+
+/* 文件夹行与搜索框：同套暗青嵌槽，避免目录树里一处新皮一处旧纸 */
+#mt-sidebar .mt-dir-host .directory-folder {
+  border-top: 1px solid transparent;
+  border-bottom: 1px solid transparent;
+  box-shadow: inset 2px 0 0 rgba(168, 222, 235, 0.28);
+}
+#mt-sidebar .mt-dir-host .directory-folder:hover {
+  background: rgba(110, 218, 248, 0.10);
+  border-top-color: var(--ffr-line-hair);
+  border-bottom-color: var(--ffr-line-hair);
+  box-shadow: inset 2px 0 0 var(--ffr-line);
+}
+#mt-sidebar .mt-dir-host .directory-search input,
+#mt-sidebar .mt-dir-host .compendium-query {
+  background: rgba(14, 27, 34, 0.86);
+  border-color: var(--ffr-line);
+  color: var(--ffr-text-1);
+}
+#mt-sidebar .mt-dir-host .directory-search input::placeholder,
+#mt-sidebar .mt-dir-host .compendium-query::placeholder {
+  color: var(--ffr-text-3);
+}
+#mt-sidebar .mt-dir-host .directory-search input:focus,
+#mt-sidebar .mt-dir-host .compendium-query:focus {
+  outline: none;
+  border-color: var(--ffr-line-ice);
+  box-shadow: 0 0 0 1px rgba(110, 218, 248, 0.22);
+}
+
+/* 场景页 3:1 大图行：只把外框与状态芯片换成本套冰青，不碰盒模型与排版 */
+#mt-sidebar .mt-dir-host .directory-item.mt-scene-item .mt-scene-flag {
+  background: rgba(14, 27, 34, 0.86);
+  border: 1px solid var(--ffr-line);
+  color: var(--ffr-ice-solid);
+}
+#mt-sidebar .mt-dir-host .directory-item.mt-scene-item:hover {
+  background: transparent;
+}
+#mt-sidebar .mt-dir-host .directory-item.mt-scene-item.current {
+  outline: 1px solid var(--ffr-line-ice);
+  background: transparent;
+}
+
+/* ==========================================================================
+   4. 左侧画布工具栏（.mt-paper-toolbar / .mt-tool-flyout）与左下「桌边」在线卡
+   （.mt-players-card）
+   ========================================================================== */
+.mt-paper-toolbar,
+.mt-tool-flyout {
+  background:
+    linear-gradient(115deg, rgba(160, 232, 250, 0.10) 0%, rgba(160, 232, 250, 0.02) 36%, rgba(160, 232, 250, 0) 60%),
+    linear-gradient(180deg, rgba(43, 56, 73, 0.86) 0%, rgba(34, 55, 74, 0.88) 55%, rgba(25, 56, 76, 0.90) 100%);
+  -webkit-backdrop-filter: var(--ffr-bf);
+  backdrop-filter: var(--ffr-bf);
+  border: 1px solid var(--ffr-line);
+  box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.18);
+}
+
+/* 工具钮：暗槽底 + 悬停冰青微亮 */
+.mt-paper-toolbar .mt-tool-btn,
+.mt-paper-toolbar .mt-tool-shape,
+.mt-paper-toolbar .mt-tool-scene,
+.mt-tool-flyout .mt-tool-btn,
+.mt-tool-flyout .mt-tool-shape,
+.mt-tool-flyout .mt-tool-scene {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ffr-text-2);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+.mt-paper-toolbar .mt-tool-btn:hover,
+.mt-paper-toolbar .mt-tool-shape:hover,
+.mt-paper-toolbar .mt-tool-scene:hover,
+.mt-tool-flyout .mt-tool-btn:hover,
+.mt-tool-flyout .mt-tool-shape:hover,
+.mt-tool-flyout .mt-tool-scene:hover {
+  background: rgba(110, 218, 248, 0.12);
+  border-color: var(--ffr-line);
+  color: var(--ffr-ice-solid);
+}
+.mt-paper-toolbar .mt-tool-btn:focus-visible,
+.mt-paper-toolbar .mt-tool-shape:focus-visible,
+.mt-paper-toolbar .mt-tool-scene:focus-visible,
+.mt-tool-flyout .mt-tool-btn:focus-visible,
+.mt-tool-flyout .mt-tool-shape:focus-visible,
+.mt-tool-flyout .mt-tool-scene:focus-visible {
+  outline: 1px solid var(--ffr-line-ice);
+  outline-offset: -2px;
+}
+
+/* 激活工具钮：天青水晶渐变 + 冰青亮框 */
+.mt-paper-toolbar .mt-tool-btn.is-active,
+.mt-paper-toolbar .mt-tool-shape.is-active,
+.mt-paper-toolbar .mt-tool-scene.is-active,
+.mt-tool-flyout .mt-tool-btn.is-active,
+.mt-tool-flyout .mt-tool-shape.is-active,
+.mt-tool-flyout .mt-tool-scene.is-active {
+  background: linear-gradient(180deg, var(--ffr-act-1), var(--ffr-act-2));
+  border: 1px solid var(--ffr-line-ice);
+  box-shadow:
+    inset 0 1px 0 rgba(214, 249, 255, 0.85),
+    inset 0 0 12px var(--ffr-act-glow);
+  color: #ffffff;
+}
+
+/* 左下「桌边」在线面板（真实类名 = .mt-players-card，非 .mt-players） */
+.mt-players-card {
+  background:
+    linear-gradient(115deg, rgba(160, 232, 250, 0.10) 0%, rgba(160, 232, 250, 0.02) 36%, rgba(160, 232, 250, 0) 60%),
+    linear-gradient(180deg, rgba(43, 56, 73, 0.86) 0%, rgba(34, 55, 74, 0.88) 55%, rgba(25, 56, 76, 0.90) 100%);
+  -webkit-backdrop-filter: var(--ffr-bf);
+  backdrop-filter: var(--ffr-bf);
+  border: 1px solid var(--ffr-line);
+  box-shadow: inset 0 1px 0 rgba(208, 246, 255, 0.18);
+  color: var(--ffr-text-1);
+}
+.mt-players-card .mt-plw-headline strong {
+  font-family: var(--ffr-font-display);
+  letter-spacing: 0.02em;
+  color: var(--ffr-text-1);
+}
+.mt-players-card .mt-plw-presence {
+  color: var(--ffr-text-3);
+}
+.mt-players-card .mt-plw-status {
+  border-color: var(--ffr-line);
+  color: var(--ffr-ice-solid);
+  background: rgba(14, 27, 34, 0.72);
+}
+.mt-players-card .mt-plw-status[data-paused="true"] {
+  background: var(--ffr-act-1);
+  border-color: var(--ffr-line-ice);
+  color: #ffffff;
+}
+.mt-players-card .mt-plw-list {
+  border-bottom: 1px solid var(--ffr-line-hair);
+}
+.mt-players-card .mt-plw-row:hover {
+  background: rgba(110, 218, 248, 0.10);
+}
+.mt-players-card .mt-plw-dot {
+  background: var(--ffr-ice-solid);
+}
+.mt-players-card .mt-plw-gm {
+  border-color: var(--ffr-line);
+  color: var(--ffr-gold-accent);
+}
+
+/* 即时提示（与右栏 / 工具栏同套冰青浮层） */
+#mt-sidebar-tooltip,
+#mt-toolbar-tooltip {
+  background: linear-gradient(180deg, var(--ffr-pop-1), var(--ffr-pop-2));
+  border: 1px solid var(--ffr-line-ice);
+  color: var(--ffr-text-1);
+  box-shadow: inset 0 1px 0 rgba(214, 249, 255, 0.30);
+}
+
+/* ==========================================================================
+   5. 宿主通用浮窗底座与桌面舞台
+   --------------------------------------------------------------------------
+   非 .projectfu 的通用对话框 / 设置弹窗（:not(.dnd5e2):not(.dnd5e2-journal)）
+   也须无缝继承青靛毛玻璃窗框与 1px 冰银边框。
+   ========================================================================== */
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) {
+  background: linear-gradient(180deg, rgba(43, 56, 73, 0.90) 0%, rgba(34, 55, 74, 0.92) 55%, rgba(25, 56, 76, 0.94) 100%);
+  -webkit-backdrop-filter: var(--ffr-bf);
+  backdrop-filter: var(--ffr-bf);
+  border: 1px solid var(--ffr-line);
+  border-radius: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(208, 246, 255, 0.18);
+  color: var(--ffr-text-1);
+  font-family: var(--ffr-font-ui);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-header {
+  background: linear-gradient(180deg, rgba(14, 27, 34, 0.94) 0%, rgba(24, 43, 54, 0.86) 100%);
+  border-bottom: 1px solid var(--ffr-line-hair);
+  color: var(--ffr-text-1);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-header .window-title {
+  font-family: var(--ffr-font-display);
+  letter-spacing: 0.05em;
+  color: var(--ffr-text-1);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-header .header-control {
+  border: 1px solid var(--ffr-line);
+  border-radius: 0;
+  color: var(--ffr-text-2);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-header .header-control:hover {
+  background: rgba(110, 218, 248, 0.12);
+  border-color: var(--ffr-line-ice);
+  color: var(--ffr-ice-solid);
+}
+html body .window-app:not(.dnd5e2):not(.dnd5e2-journal) > .window-content {
+  background: rgba(20, 36, 45, 0.82);
+  color: var(--ffr-text-1);
+}
+
+/* 桌面舞台：只给 body 深海暗底兜底；不叠加 fixed 覆盖层——
+   #mt-stage 在当前宿主样式里没有任何定位/高度声明（零高块级），
+   其内 #mt-canvas-view 以 z-index:var(--av-z-canvas) 镇守画布层，
+   任何 position:fixed、inset:0 的 ::after 都会是点击命中面，绝不可加。 */
+#mt-stage {
+  background-color: #0b141a;
+}
+
+/* 启动加载屏（#mt-boot）与玩家卡外沿一致：暗底 + 冰青进度条 */
+#mt-boot {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(43, 101, 138, 0.22) 0%, rgba(14, 27, 34, 0) 62%),
+    var(--av-bg-deep);
+  color: var(--ffr-text-1);
+  font-family: var(--ffr-font-ui);
+}
+#mt-boot .mt-boot-track {
+  border: 1px solid var(--ffr-line);
+  background: rgba(14, 27, 34, 0.86);
+}
+#mt-boot #mt-boot-fill {
+  background: linear-gradient(90deg, var(--ffr-act-2), var(--ffr-ice-solid));
+}
+#mt-boot .mt-boot-phase {
+  color: var(--ffr-text-3);
+}
+
+/* 顶部先攻/战斗轮播条（#mt-combat-carousel）：覆盖 inline style 里把 --av-ink 当暗墨用的浅蓝底 */
+#mt-combat-carousel .mt-combat-carousel-strip {
+  background:
+    linear-gradient(115deg, rgba(160, 232, 250, 0.10) 0%, transparent 48%),
+    linear-gradient(180deg, rgba(34, 55, 74, 0.88) 0%, rgba(20, 36, 45, 0.92) 100%) !important;
+  -webkit-backdrop-filter: var(--ffr-bf) !important;
+  backdrop-filter: var(--ffr-bf) !important;
+  border: 1px solid var(--ffr-line) !important;
+  border-radius: 0 !important;
+  box-shadow:
+    inset 0 1px 0 rgba(208, 246, 255, 0.18),
+    0 10px 26px rgba(3, 10, 16, 0.48) !important;
+  color: var(--ffr-text-1) !important;
+}
+#mt-combat-carousel .mt-combat-carousel-strip,
+#mt-combat-carousel .mt-combat-carousel-strip :is(span, div, p, strong) {
+  color: var(--ffr-text-1) !important;
+}
+#mt-combat-carousel .mt-combat-carousel-toggle,
+#mt-combat-carousel .mt-combat-carousel-dock-btn {
+  background: rgba(20, 36, 45, 0.90) !important;
+  border: 1px solid var(--ffr-line) !important;
+  border-radius: 0 !important;
+  color: var(--ffr-text-1) !important;
+}
+#mt-combat-carousel .mt-combat-carousel-toggle:hover,
+#mt-combat-carousel .mt-combat-carousel-dock-btn:hover {
+  background: linear-gradient(180deg, var(--ffr-act-1), var(--ffr-act-2)) !important;
+  border-color: var(--ffr-line-ice) !important;
+  color: #ffffff !important;
+}
+
+/* 宿主通用 Tooltip（#tooltip / [role="tooltip"] / .mt-tooltip）：深海青靛水晶浮层 */
+#tooltip,
+.tooltip,
+#mt-sidebar-tooltip,
+#mt-toolbar-tooltip {
+  background: linear-gradient(180deg, rgba(38, 59, 72, 0.96), rgba(20, 34, 43, 0.98)) !important;
+  border: 1px solid var(--ffr-line-ice) !important;
+  border-radius: 0 !important;
+  box-shadow: 0 8px 24px rgba(2, 8, 14, 0.65), inset 0 1px 0 rgba(214, 249, 255, 0.25) !important;
+  color: var(--ffr-text-1) !important;
+}
+
+/* ==========================================================================
+   6. 减少动效：本文件仅做视觉换皮，无关键帧动画；过渡在减少动效时关闭
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .mt-sidebar-tab,
+  .mt-sidebar-action,
+  .mt-paper-toolbar .mt-tool-btn,
+  .mt-paper-toolbar .mt-tool-shape,
+  .mt-paper-toolbar .mt-tool-scene,
+  .mt-tool-flyout .mt-tool-btn,
+  .mt-tool-flyout .mt-tool-shape,
+  .mt-tool-flyout .mt-tool-scene,
+  #mt-sidebar .mt-dir-host .directory-item:not(.mt-scene-item) {
+    transition: none;
+  }
+}

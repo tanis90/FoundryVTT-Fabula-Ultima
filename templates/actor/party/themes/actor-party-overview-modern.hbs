@@ -1,6 +1,6 @@
 <div class="character-list">
 	{{#each characters}}
-		<div class="entry">
+		<div class="entry character-option" data-uuid="{{this.actor.uuid}}" data-type="character">
 			<div class="header">
 				<div class="portrait-badge">
 					<a data-action="revealActor" data-actor="{{this.actor.uuid}}" data-type="character">
@@ -34,7 +34,11 @@
 				<a data-action="inspectCharacter"
 				   data-actor="{{this.actor.uuid}}"
 				   data-type="character">
-					{{pfuImage this.actor.prototypeToken.texture.src 'portrait' this.name}}
+					{{#if this.actor.prototypeToken.texture.src}}
+						{{pfuImage this.actor.prototypeToken.texture.src 'portrait' this.name}}
+					{{else}}
+						{{pfuImage this.actor.img 'portrait' this.name}}
+					{{/if}}
 				</a>
 			</div>
 		{{/each}}
@@ -45,7 +49,11 @@
 				<a data-action="revealActor"
 				   data-actor="{{this.actor.uuid}}"
 				   data-type="companion">
-					{{pfuImage this.actor.prototypeToken.texture.src 'portrait' this.name}}
+					{{#if this.actor.prototypeToken.texture.src}}
+						{{pfuImage this.actor.prototypeToken.texture.src 'portrait' this.name}}
+					{{else}}
+						{{pfuImage this.actor.img 'portrait' this.name}}
+					{{/if}}
 				</a>
 			</div>
 		{{/each}}

@@ -1,8 +1,8 @@
 <!-- HP -->
-<div class="resource-container resource-content" data-tooltip="{{localize 'FU.HealthPoints'}}<br>Current: {{
+<div class="resource-container resource-content" data-tooltip="{{localize 'FU.HealthPoints'}}<br>{{localize 'FU.Current'}}: {{
 system.resources.hp.value
-}}<br>Crisis: {{system.resources.hp.crisisScore}}
-                <br>Bonus: {{ system.resources.hp.bonus }} <br>Max: {{
+}}<br>{{localize 'FU.Crisis'}}: {{system.resources.hp.crisisScore}}
+                <br>{{localize 'FU.Bonus'}}: {{ system.resources.hp.bonus }} <br>{{localize 'FU.Max'}}: {{
 system.resources.hp.max
 }}" aria-describedby="tooltip">
 
@@ -32,7 +32,7 @@ system.resources.hp.max
 			<div
 			 style="left:calc({{actor.system.resources.hp.crisisScore}} / {{actor.system.resources.hp.max}} * 100%);"
 			 class="crisis-restore resource-label-m resource-content"
-			 data-tooltip="Crisis: {{system.resources.hp.crisisScore}}" aria-describedby="tooltip"
+			 data-tooltip="{{localize 'FU.Crisis'}}: {{system.resources.hp.crisisScore}}" aria-describedby="tooltip"
 			 data-action="crisisHP">
 				<i class="fas fa-caret-right is-crisis crisisHP"></i>
 				<i class="fas fa-caret-left is-crisis crisisHP"></i>
@@ -44,7 +44,7 @@ system.resources.hp.max
 
 <!-- MP -->
 <div class="resource-container resource-content" data-tooltip="{{localize
- 'FU.MindPoints'}}<br>Current: {{system.resources.mp.value}}<br>Bonus: {{ system.resources.mp.bonus }} <br>Max: {{system.resources.mp.max}}"
+ 'FU.MindPoints'}}<br>{{localize 'FU.Current'}}: {{system.resources.mp.value}}<br>{{localize 'FU.Bonus'}}: {{ system.resources.mp.bonus }} <br>{{localize 'FU.Max'}}: {{system.resources.mp.max}}"
      aria-describedby="tooltip">
 	<div class="resource-label-wrapper">
 		<label class="fu-icon__container resource-label-l" data-tooltip="{{localize 'FU.MindPoints'}}"
@@ -85,7 +85,7 @@ system.resources.hp.max
 	<div class="divider"></div>
 	<!-- IP -->
 	<div class="resource-container resource-content" data-tooltip="{{localize
-	 'FU.InventoryPoints'}}<br>Current: {{system.resources.ip.value}}<br>Bonus: {{ system.resources.ip.bonus }} <br>Max: {{ system.resources.ip.max }}"
+	 'FU.InventoryPoints'}}<br>{{localize 'FU.Current'}}: {{system.resources.ip.value}}<br>{{localize 'FU.Bonus'}}: {{ system.resources.ip.bonus }} <br>{{localize 'FU.Max'}}: {{ system.resources.ip.max }}"
 	     aria-describedby="tooltip">
 		<div class="resource-label-wrapper">
 			<label class="fu-icon__container resource-label-l" data-tooltip="{{localize 'FU.InventoryPoints'}}"

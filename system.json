@@ -1,7 +1,7 @@
 {
 	"id": "projectfu",
-	"title": "Fabula Ultima",
-	"description": "An Unofficial Fabula Ultima system for FoundryVTT!",
+	"title": "ProjectFU",
+	"description": "An independent Foundry VTT system compatible with Fabula Ultima (requires the Fabula Ultima Core Rulebook).",
 	"version": "#{VERSION}#",
 	"compatibility": {
 		"minimum": "14",

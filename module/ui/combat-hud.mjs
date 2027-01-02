@@ -1105,11 +1105,17 @@ export class CombatHUD extends foundry.applications.api.HandlebarsApplicationMix
 			// But it doesn't attempt to regenerate them like this.
 			// Ultimately the token icon will be updated on the tracker the next time it refreshes.
 			combatant._thumb = null;
-			if (VideoHelper.hasVideoExtension(changes.texture.src)) {
+			const src = changes.texture.src;
+			const isVideo =
+				src &&
+				(typeof globalThis.VideoHelper?.hasVideoExtension === 'function'
+					? globalThis.VideoHelper.hasVideoExtension(src)
+					: /\.(webm|mp4|ogv|mov)(\?.*)?$/i.test(src));
+			if (isVideo) {
 				combatant.img = null;
-				combatant._videoSrc = changes.texture.src;
+				combatant._videoSrc = src;
 			} else {
-				combatant.img = changes.texture.src;
+				combatant.img = src;
 				delete combatant._videoSrc;
 			}
 

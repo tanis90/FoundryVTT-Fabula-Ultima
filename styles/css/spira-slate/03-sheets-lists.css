@@ -1,0 +1,1928 @@
+/* ==========================================================================
+   Final Fantasy X — Spira Slate & Pearl Design System (Scheme A) · Module 03
+   Character / NPC / Item / Party Sheets · `\` 45° Slash Pearl Nameplates
+   · Obsidian Double-Ring LV Medallion · Mica-Lightning Feathered Lists
+   --------------------------------------------------------------------------
+   FINAL FANTASY X HD REMASTER (Main Menu & Customize UI)
+     中明度靛紫石板 + 抛光珍珠银 + 黑曜石锚点 + 宝石语义色 + 0px 直角。
+
+   Loaded from spira-slate/index.css after _tokens.css / 01 / 02, so every rule
+   here outranks the legacy sheet.css / theme.css / actor.css / items.css /
+   table.css / party.css declarations it supersedes.
+
+   Architecture
+   1. Recessed sub-slots: every .section-container / .desc / .inline-desc /
+      .header-fields / .npc-border-col / .title-fieldset / .tab.changes is ONE
+      deep-indigo translucent glass slab (rgba(38,37,74,0.56)) with only a 1px
+      pale-lavender top hairline, a 1px violet bottom rim and a 2px hard groove
+      — NO side frames. Nested wells go transparent to stop colour doubling.
+   2. Obsidian smoky section headers: legends, .items-header and
+      .fu-table__header become a 0-radius bar that dissolves linearly into
+      nothing at both ends, framed by fading 1px pearl lines.
+   3. `\` 45° slash charname plate: left half is mica-indigo glass with a
+      lightning-vein refraction, right half is a polished pearl-silver metal
+      joined to it by a 36px-slanted seam. Pronoun input flips to deep ink.
+   4. Obsidian double-ring LV medallion (the single 50% radius exception) and
+      the U-shaped pearl XP plaque.
+   5. Portrait: 0-radius double pearl/lavender hairline over a deep-obsidian
+      indigo bed, no pixel rivets. Default mystery-man SVG inverted to silver.
+   6. List rows (.items-list .item / .fu-table__row-container / action menu)
+      carry NO mask-image and NO overflow:hidden — the feathering lives in the
+      multi-layer row background itself, and the warm-gold silver wedge cursor
+      is painted by ::before inside a reserved left gutter.
+   7. Party sheet, filter / sort dropdowns (opaque obsidian panels with a
+      three-piece violet-silver glow), nine-element affinity grid and dice
+      wells all follow the same slate/pearl language.
+
+   Geometry rule: no grid-template-columns / flex-basis / width:100% overrides
+   are introduced here — only paint, border, shadow and padding-gutter values.
+   Owner: module 03. Only this file is edited.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. RECESSED DEEP-INDIGO GLASS SLABS
+   --------------------------------------------------------------------------
+   The shorthand `background:` wipes the legacy Bkg_pattern_highres image, its
+   size / repeat / position and the multiply blend in one declaration;
+   `background-blend-mode: normal !important` then guards against theme.css
+   re-applying the multiply blend on the same element.
+   ========================================================================== */
+
+.projectfu .section-container,
+.projectfu .desc,
+.projectfu .desc .inline-desc,
+.projectfu .header-fields,
+.projectfu .npc-border-col,
+.projectfu fieldset.title-fieldset,
+.projectfu .title-fieldset.desc,
+.active-effect-sheet .tab.changes,
+.active-effect-sheet .tab.changes .header,
+.projectfu .tab.changes,
+.projectfu .tab.changes header,
+.projectfu .tab.changes header h3,
+.projectfu .tab.changes > header {
+	background: rgba(38, 37, 74, 0.56) !important;
+	background-blend-mode: normal !important;
+	background-image: none !important;
+	border-top: 1px solid rgba(168, 165, 208, 0.52) !important;
+	border-bottom: 1px solid rgba(142, 131, 227, 0.68) !important;
+	border-left: none !important;
+	border-right: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: none !important;
+}
+
+/* Neutralise the legacy chain the theme applied inside every well:
+   theme.css sets `.desc, fieldset, .header-fields { background: unset }` on the
+   section body, which would expose a transparent hole in the new well. The
+   nested header-fields / plain fieldsets inside a .desc are therefore forced
+   transparent while the topmost well keeps its slab (declared last so the
+   top-level `.header-fields` still receives the slab above). */
+.projectfu .section-container .desc,
+.projectfu .desc .desc,
+.projectfu .section-container fieldset:not(.title-fieldset),
+.projectfu .desc fieldset:not(.title-fieldset),
+.projectfu .section-container .header-fields,
+.projectfu .desc .header-fields,
+.projectfu .title-fieldset fieldset:not(.title-fieldset),
+.projectfu .title-fieldset .desc,
+.projectfu .title-fieldset .header-fields {
+	background: transparent !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	color: inherit !important;
+}
+
+/* Re-assert the topmost wells after the nested-transparent pass (same
+   specificity, later source order) so a `.header-fields` or `.section-container`
+   directly inside the sheet body still paints the recessed slab. */
+.projectfu .sheet-header .header-fields,
+.projectfu .sheet-body > .section-container,
+.projectfu .sheet-body > .desc,
+.projectfu .tab > .desc,
+.projectfu .tab > .section-container,
+.projectfu .sheet-content-wrapper > .sheet-header .header-fields {
+	background: rgba(38, 37, 74, 0.56) !important;
+	background-blend-mode: normal !important;
+	border-top: 1px solid rgba(168, 165, 208, 0.52) !important;
+	border-bottom: 1px solid rgba(142, 131, 227, 0.68) !important;
+	border-left: none !important;
+	border-right: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+}
+
+/* Nested .inline-desc keeps a slightly deeper recessed fill so it reads as a
+   second-level slot inside a slab without turning pale. */
+.projectfu .desc .inline-desc {
+	background: rgba(22, 21, 44, 0.64) !important;
+	border-top-color: rgba(168, 165, 208, 0.4) !important;
+	border-bottom-color: rgba(142, 131, 227, 0.5) !important;
+}
+
+/* Item profile header wells keep the same geometry, hard 0px corners. */
+.projectfu .sheet-header .header-fields .header-center.item-header,
+.projectfu .sheet-header .header-fields .header-center.item-feature-header {
+	border-radius: var(--ffx-radius) !important;
+}
+
+/* ---- Obsidian smoky section headers (动作 / 羁绊 / 效果 / +命刻 …) ---- */
+/* A 0px bar with no side frame, dissolving linearly at both ends; the top and
+   bottom edges are 1px pale-silver lines that fade out the same way. */
+.projectfu .title-fieldset > legend,
+.projectfu .title-fieldset > legend.resource-label-m,
+.projectfu legend.resource-label-m,
+.projectfu fieldset legend.resource-text-m,
+.projectfu fieldset legend.resource-label-full,
+.projectfu .title-fieldset legend {
+	background: linear-gradient(90deg, rgba(14, 14, 18, 0) 0%, rgba(34, 34, 40, 0.92) 9%, rgba(16, 16, 20, 0.96) 50%, rgba(34, 34, 40, 0.92) 91%, rgba(14, 14, 18, 0) 100%) !important;
+	background-blend-mode: normal !important;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow:
+		0 1px 0 rgba(168, 165, 208, 0.32),
+		inset 0 1px 0 rgba(232, 230, 248, 0.16),
+		inset 0 -1px 0 rgba(142, 131, 227, 0.3) !important;
+	color: #e8e6f8 !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-family: var(--ffx-font-display);
+	letter-spacing: 0.08em;
+	padding: 2px 14px;
+	width: auto !important;
+	max-width: none !important;
+	min-width: max-content;
+	white-space: nowrap !important;
+}
+
+/* Legends rendered through theme.css' fieldset legend chain must not keep the
+   old control fill / control content. */
+.projectfu .window-content .title-fieldset legend.resource-label-m,
+.projectfu .window-content .title-fieldset legend.resource-text-m,
+.projectfu .window-content .title-fieldset legend.resource-label-full,
+.projectfu .window-content fieldset legend.resource-label-m,
+.projectfu .window-content fieldset legend.resource-text-m,
+.projectfu .window-content fieldset legend.resource-label-full {
+	background: linear-gradient(90deg, rgba(14, 14, 18, 0) 0%, rgba(34, 34, 40, 0.92) 9%, rgba(16, 16, 20, 0.96) 50%, rgba(34, 34, 40, 0.92) 91%, rgba(14, 14, 18, 0) 100%) !important;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	color: #e8e6f8 !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-family: var(--ffx-font-display);
+}
+
+/* Disabled / untoggled legends stay readable on the dark slab. */
+.projectfu .title-fieldset legend.untoggled {
+	background: linear-gradient(90deg, rgba(14, 14, 18, 0) 0%, rgba(30, 30, 38, 0.78) 9%, rgba(22, 22, 28, 0.82) 50%, rgba(30, 30, 38, 0.78) 91%, rgba(14, 14, 18, 0) 100%) !important;
+	border: none !important;
+	color: var(--ffx-ink-3) !important;
+	opacity: 0.9;
+	filter: none !important;
+}
+
+.projectfu .title-fieldset legend.toggled {
+	background: linear-gradient(90deg, rgba(14, 14, 18, 0) 0%, rgba(34, 34, 40, 0.92) 9%, rgba(16, 16, 20, 0.96) 50%, rgba(34, 34, 40, 0.92) 91%, rgba(14, 14, 18, 0) 100%) !important;
+	color: #e8e6f8 !important;
+	border: none !important;
+}
+
+/* Legend inner links and inline value inputs are descendants of the plate;
+   they must not paint their own old fill. */
+.projectfu .title-fieldset legend a,
+.projectfu .title-fieldset legend .resource-inputs,
+.projectfu .title-fieldset legend .resource-content .resource-inputs {
+	background: transparent !important;
+	border: none !important;
+	color: var(--ffx-lv) !important;
+	box-shadow: none !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	width: auto !important;
+	max-width: none !important;
+	min-width: max-content;
+	white-space: nowrap !important;
+}
+
+/* ---- Text ladder inside slabs (light ink only, never black on dark) ---- */
+.projectfu :is(.section-container, .desc, .header-fields, .npc-border-col, .title-fieldset, .tab.changes) :is(h1, h2, h3, h4, h5, h6, p, span, li, label, strong, em, dt, dd, blockquote, .resource-label-sm, .resource-label-m, .resource-label-l, .resource-label-t, .resource-label-xl, .resource-text-sm, .resource-text-m) {
+	color: var(--ffx-ink-2);
+	text-shadow: none !important;
+}
+
+.projectfu :is(.section-container, .desc, .header-fields, .npc-border-col, .title-fieldset, .tab.changes) :is(h1, h2, h3, h4, h5, h6, strong, .resource-label-sm, .resource-label-m, .resource-label-l, .resource-label-t, .resource-label-xl) {
+	color: var(--ffx-ink);
+}
+
+/* ProseMirror / prose-mirror editors (biography, description, notes) */
+.projectfu :is(.desc, .section-container, .npc-border-col, .title-fieldset, .tab.changes) :is(prose-mirror, .editor, .editor-container, .editor-content, .ProseMirror) {
+	color: var(--ffx-ink) !important;
+	caret-color: var(--ffx-lv);
+	text-shadow: none !important;
+}
+
+.projectfu :is(.desc, .section-container, .npc-border-col, .title-fieldset) :is(prose-mirror, .editor, .editor-container, .editor-content, .ProseMirror) :is(h1, h2, h3, h4, h5, h6) {
+	color: var(--ffx-ink) !important;
+}
+
+.projectfu :is(.desc, .section-container, .npc-border-col, .title-fieldset) :is(prose-mirror, .editor, .editor-container, .editor-content, .ProseMirror) :is(p, li, span, blockquote) {
+	color: var(--ffx-ink-2) !important;
+}
+
+.projectfu :is(.desc, .section-container, .npc-border-col, .title-fieldset) :is(.editor-content .ProseMirror, prose-mirror .editor-content) {
+	background: transparent !important;
+}
+
+/* Legacy light backgrounds behind the biography well */
+.projectfu .npc-border-col .npc-desc,
+.projectfu .npc-border-col .npc-desc .editor,
+.projectfu .npc-border-col .npc-desc .editor-content {
+	background: transparent !important;
+}
+
+/* Fieldset child text that legacy rules painted #2b4a42 */
+.projectfu .title-fieldset :is(label, a, span) {
+	color: var(--ffx-ink-2);
+}
+
+.projectfu .title-fieldset .items-label,
+.projectfu .title-fieldset .effect-name,
+.projectfu .title-fieldset a.items-label {
+	color: var(--ffx-ink);
+}
+
+/* ---- NPC "border column" & active-effect change list keep their size ---- */
+.projectfu .npc-border-col {
+	padding: 0;
+}
+
+.projectfu .npc-border-col .npc-desc {
+	padding: 0.5rem;
+}
+
+.active-effect-sheet .tab.changes {
+	color: var(--ffx-ink-2) !important;
+}
+
+.active-effect-sheet .tab.changes header {
+	color: var(--ffx-ink) !important;
+}
+
+.active-effect-sheet .tab.changes label,
+.active-effect-sheet .tab.changes p,
+.active-effect-sheet .tab.changes span,
+.active-effect-sheet .tab.changes .fa-trash {
+	color: var(--ffx-ink-2) !important;
+}
+
+/* Legacy textarea inside .desc (notes / inline editors) */
+.projectfu .desc textarea {
+	background: rgba(22, 21, 44, 0.72) !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-bottom-color: rgba(142, 131, 227, 0.62) !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.8) !important;
+	color: var(--ffx-ink) !important;
+}
+
+/* ==========================================================================
+   2. PORTRAIT FRAME — 0-RADIUS PEARL/LILAC HAIRLINE OVER OBSIDIAN-INDIGO BED
+   --------------------------------------------------------------------------
+   No pixel rivets here: FF10 is clean, hard lines only. The double frame is
+   a 2px pearl-lavender border with a 1px obsidian outer ink line and a 1px
+   saturated violet inner glow.
+   ========================================================================== */
+
+.projectfu .sheet-header .profile-img,
+.projectfu .sheet-header .item-profile-img {
+	border-radius: var(--ffx-radius) !important;
+	border: 2px solid #dcdde8 !important;
+	border-top-color: #efeff7 !important;
+	border-left-color: #e6e7f0 !important;
+	border-bottom-color: #c3c7d6 !important;
+	border-right-color: #b3b8cc !important;
+	background: #15162b !important;
+	background-image: linear-gradient(180deg, #1d1f3a 0%, #15162b 60%, #0f1024 100%) !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		inset 0 0 0 1px #8070af !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: none !important;
+}
+
+/* The portrait wrapper (actor: .img-and-zenit-container / item: .profile)
+   carries the same bed and frame so revealed transparency never shows the
+   legacy window fill. */
+.projectfu .sheet-header :is(.img-and-zenit-container, .profile > .flexcol:has(> .profile-img), .profile:has(> .item-profile-img), :not(.combine-header):not(.sheet-header):has(> .item-profile-img)) {
+	position: relative;
+	background: #15162b !important;
+	border: 2px solid #dcdde8 !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		inset 0 0 0 1px #8070af !important;
+}
+
+/* Remove the corner rivets layer the legacy wrapper used to carry. */
+.projectfu .sheet-header :is(.img-and-zenit-container, .profile > .flexcol:has(> .profile-img), .profile:has(> .item-profile-img), :not(.combine-header):not(.sheet-header):has(> .item-profile-img))::before {
+	content: none !important;
+	background-image: none !important;
+}
+
+/* Default Foundry mystery-man black SVG silhouette: invert ONLY the glyph into
+   a bright silver-white silhouette that reads cleanly on the obsidian bed. */
+.projectfu .sheet-header .profile-img[src*='mystery-man'],
+.projectfu .sheet-header .profile-img[src$='.svg'] {
+	background: transparent !important;
+	background-image: none !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	-webkit-filter: invert(1) brightness(1.12) contrast(1.06) opacity(0.94);
+	filter: invert(1) brightness(1.12) contrast(1.06) opacity(0.94);
+}
+
+/* Prevent Overview left sidebar sections (动作 / 羁绊 / 效果 / +命刻) from shrinking into ugly nested scrollbars */
+.projectfu.sheet .body-section > aside.sidebar .sidebar-container > * {
+	flex: 0 0 auto !important;
+}
+
+.projectfu .action-container {
+	gap: 4px !important;
+	margin: 2px 0 !important;
+	overflow: visible !important;
+}
+
+/* Stack layout safety: wrapper stays auto-sized around the portrait. */
+.projectfu .sheet-header :is(.img-and-zenit-container, .profile > .flexcol:has(> .profile-img)) {
+	line-height: 0;
+}
+
+.projectfu .sheet-header .profile-img,
+.projectfu .sheet-header .item-profile-img {
+	display: block;
+	position: relative;
+	z-index: 0;
+	image-rendering: auto;
+}
+
+/* ---- `\` 45° slash charname plate: mica-indigo glass → U-shaped pearl bar ---- */
+.projectfu .sheet-header .charname-container {
+	position: relative;
+	isolation: isolate;
+	background: transparent !important;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: none !important;
+	overflow: visible;
+	padding: 0 6px !important;
+}
+
+/* Left half: mica-indigo glass with static lightning veins and a 45° crystal
+   refraction band, cut `\` from top-left to bottom-right. */
+.projectfu .sheet-header .charname-container::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background:
+		var(--ffx-svg-veins) 0 0 / 384px 384px,
+		linear-gradient(45deg, transparent 26%, rgba(226, 222, 255, 0.28) 48%, transparent 68%) 24px 0 / 150px 100% no-repeat,
+		linear-gradient(180deg, #a8a5d0 0 1px, rgba(142, 131, 227, 0.58) 1px 5px, transparent 9px),
+		linear-gradient(0deg, #0b0a24 0 2px, #8e83e3 2px 3px, rgba(119, 107, 207, 0.45) 3px 7px, transparent 10px),
+		linear-gradient(90deg, #52519a 0%, #4c4d85 60%, #55476c 100%);
+	clip-path: polygon(0 0, 64% 0, calc(64% + 36px) 100%, 0 100%);
+}
+
+/* Right half: polished U-shaped pearl-silver bar that meets the `\` seam
+   without a gap. */
+.projectfu .sheet-header .charname-container::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background:
+		linear-gradient(180deg, #cac7e2 0 1px, transparent 1px 40%, rgba(205, 197, 234, 0.45) 100%),
+		linear-gradient(0deg, #0b0a24 0 2px, transparent 2px),
+		var(--ffx-pearl-gradient);
+	clip-path: polygon(64% 0, 100% 0, 100% 100%, calc(64% + 36px) 100%);
+}
+
+.projectfu .sheet-header .charname-container .charname,
+.projectfu .sheet-header .charname-container .pronouns {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	text-shadow: none !important;
+}
+
+html body .window-app.projectfu .window-content .sheet-header .charname-container input[type='text'],
+html body .window-app.projectfu .window-content .sheet-header .charname-container .charname input,
+html body .window-app.projectfu .window-content .sheet-header .charname-container .pronouns input,
+.projectfu .sheet-header .charname-container input[type='text'],
+.projectfu .sheet-header .charname-container .charname input,
+.projectfu .sheet-header .charname-container .pronouns input {
+	background: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: none !important;
+	color: #f4f4ff !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-family: var(--ffx-font-display);
+	letter-spacing: 0.04em;
+	caret-color: var(--ffx-lv);
+}
+
+html body .window-app.projectfu .window-content .sheet-header .charname-container .charname input,
+.projectfu .sheet-header .charname-container .charname input {
+	font-size: var(--font-size-h2);
+	font-weight: 700;
+}
+
+html body .window-app.projectfu .window-content .sheet-header .charname-container .pronouns input,
+.projectfu .sheet-header .charname-container .pronouns input {
+	font-size: var(--font-size-h4);
+	color: #12131f !important;
+	text-shadow: none !important;
+	opacity: 0.96;
+}
+
+html body .window-app.projectfu .window-content .sheet-header .charname-container .pronouns input::placeholder,
+.projectfu .sheet-header .charname-container .pronouns input::placeholder {
+	color: #4c5068 !important;
+	text-shadow: none !important;
+}
+
+/* ==========================================================================
+   3. OBSIDIAN DOUBLE-RING LEVEL MEDALLION + PEARL XP PLAQUE
+   --------------------------------------------------------------------------
+   .pc-level-container .level-field:first-child is the ONLY 50% radius in the
+   whole design system. The second field is a square U-shaped pearl plaque
+   whose numerals are deep ink without an outline.
+   ========================================================================== */
+
+.projectfu .pc-level-container .level-field:first-child {
+	border-radius: 50% !important;
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+	aspect-ratio: 1 / 1;
+	padding: 2px 0;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	gap: 0;
+	background:
+		radial-gradient(circle at 35% 24%, rgba(255, 255, 255, 0.58) 0 8%, transparent 30%),
+		radial-gradient(circle at 50% 50%, #3a3c42 0%, #191a1f 64%, #0b0b0f 100%) !important;
+	box-shadow:
+		0 0 0 2px #b8c0ca,
+		0 0 0 3px #0a0b12,
+		inset 0 -2px 3px rgba(160, 172, 188, 0.5) !important;
+	border: none !important;
+}
+
+.projectfu .pc-level-container .level-field:first-child .resource-label-m,
+.projectfu .pc-level-container .level-field:first-child .resource-label-m i {
+	color: var(--ffx-lv) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-family: var(--ffx-font-display);
+	font-size: 0.65rem !important;
+	line-height: 1 !important;
+	letter-spacing: 0.04em;
+	margin: 0 !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 2px;
+}
+
+html body .window-app.projectfu .window-content .pc-level-container .level-field:first-child input,
+.projectfu .pc-level-container .level-field:first-child input {
+	background: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: none !important;
+	color: #f4f4ff !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-family: var(--ffx-font-num);
+	font-size: 1.05rem !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	height: auto !important;
+	font-variant-numeric: tabular-nums lining-nums !important;
+	text-align: center !important;
+	text-align-last: center !important;
+	width: 100% !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.projectfu .pc-level-container .level-field:nth-child(2) {
+	background:
+		linear-gradient(180deg, #cac7e2 0 1px, transparent 1px 40%, rgba(205, 197, 234, 0.45) 100%),
+		linear-gradient(0deg, #0b0a24 0 2px, transparent 2px),
+		var(--ffx-pearl-gradient) !important;
+	background-blend-mode: normal !important;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 2px 0 rgba(11, 10, 36, 0.85) !important;
+	padding: 2px 6px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+}
+
+.projectfu .pc-level-container .level-field:nth-child(2) .resource-label-m,
+.projectfu .pc-level-container .level-field:nth-child(2) .resource-label-m i {
+	color: #4f3a08 !important;
+	text-shadow: none !important;
+	font-family: var(--ffx-font-display);
+	font-size: 0.68rem !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	letter-spacing: 0.04em;
+	margin: 0 !important;
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+}
+
+html body .window-app.projectfu .window-content .pc-level-container .level-field:nth-child(2) input,
+.projectfu .pc-level-container .level-field:nth-child(2) input {
+	background: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: none !important;
+	color: #12131f !important;
+	text-shadow: none !important;
+	font-family: var(--ffx-font-num);
+	font-size: 1rem !important;
+	font-weight: 700 !important;
+	line-height: 1 !important;
+	height: auto !important;
+	font-variant-numeric: tabular-nums lining-nums !important;
+	text-align: center !important;
+	text-align-last: center !important;
+	width: 100% !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+/* NPC level stack: same recessed obsidian wells, hard corners. */
+.projectfu .sheet-header .npc-level-container > label.resource-label-m {
+	color: var(--ffx-lv) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-family: var(--ffx-font-display);
+	letter-spacing: 0.04em;
+}
+
+.projectfu .sheet-header .npc-level-container > input,
+.projectfu .sheet-header .npc-level-container > .resource-inputs,
+.projectfu .sheet-header .npc-level-container .level-input {
+	background: rgba(22, 21, 44, 0.88) !important;
+	background-image: none !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-bottom: 1px solid rgba(142, 131, 227, 0.68) !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: none !important;
+	font-family: var(--ffx-font-num);
+}
+
+/* ==========================================================================
+   4. GEM SEMANTIC STAT LABELS, RESOURCE READOUTS, DICE WELLS & ROLL BUTTONS
+   ========================================================================== */
+
+/* HP mint emerald, MP lavender, everything else gold (IP / LV / XP / DEF /
+   INIT / FP …) with the chiselled 1px ink outline. */
+.projectfu .sheet-header .resource-label-l,
+.projectfu .sheet-header .resource-label-m,
+.projectfu .sheet-header .resource-label-sm,
+.projectfu .sheet-header .header-fields :is(.resource-label-sm, .resource-label-m, .resource-label-l, .resource-text-m),
+.projectfu .sheet-header .resource-label-wrapper .resource-label-l {
+	color: var(--ffx-lv) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	letter-spacing: 0.04em;
+	font-weight: 700;
+}
+
+.projectfu .sheet-header .resource-container:has([name='system.resources.hp.value']) .resource-label-wrapper .resource-label-l {
+	color: var(--ffx-hp) !important;
+}
+
+.projectfu .sheet-header .resource-container:has([name='system.resources.mp.value']) .resource-label-wrapper .resource-label-l {
+	color: var(--ffx-mp) !important;
+}
+
+.projectfu .sheet-header .derived .resource-label-l {
+	color: var(--ffx-ink-2) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	letter-spacing: 0.04em;
+	font-weight: 700;
+}
+
+.projectfu .sheet-header .derived .resource-label-l:has(.fa-shield-halved) {
+	color: var(--ffx-lv) !important;
+}
+
+/* Numeric readouts on pearl resource plaques stay deep ink without outline
+   (owned by module 04). Derived stats keep white chiselled numerals. */
+.projectfu .sheet-header .derived input.resource-inputs {
+	color: #f4f4ff !important;
+	font-family: var(--ffx-font-num) !important;
+	font-variant-numeric: tabular-nums lining-nums !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+html body .window-app.projectfu .window-content .sheet-header .resource-value-wrapper input.resource-value-current,
+.projectfu .sheet-header .resource-value-wrapper input.resource-value-current,
+.projectfu .sheet-header .resource-value-wrapper .resource-value-divider,
+.projectfu .sheet-header .resource-value-wrapper .resource-value-max {
+	background: transparent !important;
+	background-image: none !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: #12131f !important;
+	text-shadow: none !important;
+	font-family: var(--ffx-font-num) !important;
+	font-variant-numeric: tabular-nums lining-nums !important;
+}
+
+/* ---- Four attribute dice wells (DEX / INS / MIG / WLP) ---- */
+.projectfu .sheet-header .attribute-section .attribute {
+	color: var(--ffx-ink);
+}
+
+.projectfu .sheet-header .attribute-section .attribute-name,
+.projectfu .sheet-header .attribute-section .resource-label-sm {
+	color: var(--ffx-lv) !important;
+	letter-spacing: 0.08em;
+	font-weight: 700;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.projectfu .sheet-header .attribute-section .attribute select,
+.projectfu .sheet-header .attribute-section .attribute select.resource-inputs {
+	background: rgba(22, 21, 44, 0.92) !important;
+	background-image: none !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-bottom: 1px solid rgba(142, 131, 227, 0.68) !important;
+	border-radius: var(--ffx-radius) !important;
+	color: #ffffff !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-family: var(--ffx-font-num);
+	text-align: center;
+	text-align-last: center;
+}
+
+.projectfu .sheet-header .attribute-section .attribute select:hover,
+.projectfu .sheet-header .attribute-section .attribute select:focus {
+	border-color: var(--ffx-rim) !important;
+	background: linear-gradient(180deg, rgba(100, 98, 180, 0.82), rgba(85, 71, 108, 0.86)) !important;
+	box-shadow:
+		0 2px 0 rgba(11, 10, 36, 0.85),
+		0 0 0 2px rgba(142, 131, 227, 0.35) !important;
+	outline: none !important;
+}
+
+/* The numeric ability value uses Antonio, right of the dice select. */
+.projectfu .sheet-header .attribute-section .ability-mod .resource-label-m,
+.projectfu .sheet-header .attribute-section .ability-mod span,
+.projectfu .sheet-header .attribute-section .attribute .ability-mod {
+	color: #ffffff !important;
+	font-family: var(--ffx-font-num);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+/* Attribute icon socket: crisp pearl glyph. */
+.projectfu .sheet-header .attribute-section .attribute > i,
+.projectfu .sheet-header .attribute-section .attribute .icon {
+	color: var(--ffx-frame-mid) !important;
+	text-shadow: none !important;
+}
+
+/* The resources-section is a `.desc` and already carries the recessed slab;
+   its own children should not paint second backgrounds. */
+.projectfu .sheet-header .resources-section {
+	border-radius: var(--ffx-radius) !important;
+	color: var(--ffx-ink) !important;
+}
+
+.projectfu .sheet-header .resources-section .status-section,
+.projectfu .sheet-header .resources-section .attribute-section,
+.projectfu .sheet-header .resources-section .roll-section {
+	background: transparent !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: none !important;
+}
+
+/* Roll buttons in the resource strip: square obsidian tiles. */
+.projectfu .sheet-header .roll-section .rollable {
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-radius: var(--ffx-radius) !important;
+	background: rgba(22, 21, 44, 0.9) !important;
+	color: var(--ffx-ink-2) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+	text-shadow: none !important;
+	transition:
+		background 0.14s ease,
+		border-color 0.14s ease,
+		color 0.14s ease;
+}
+
+.projectfu .sheet-header .roll-section .rollable:is(:hover, :focus-visible) {
+	border-color: var(--ffx-rim) !important;
+	background: linear-gradient(180deg, rgba(100, 98, 180, 0.92), rgba(119, 114, 204, 0.9)) !important;
+	color: var(--ffx-lv) !important;
+	box-shadow:
+		0 2px 0 rgba(11, 10, 36, 0.85),
+		inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+/* ==========================================================================
+   5. NINE-ELEMENT AFFINITY GRID — OBSIDIAN-INDIGO TILES
+   ========================================================================== */
+
+.projectfu .affinities {
+	border-radius: var(--ffx-radius) !important;
+	gap: 2px;
+	padding: 2px;
+	background-image: none !important;
+	background-blend-mode: normal !important;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.08),
+		0 1px 0 rgba(11, 10, 36, 0.6) !important;
+}
+
+.projectfu .affinities .affinity {
+	border-radius: var(--ffx-radius) !important;
+	background: rgba(22, 21, 44, 0.86) !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.8) !important;
+	min-width: 0;
+	padding: 1px 2px;
+}
+
+.projectfu .affinities .affinity > label {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 3px;
+	border-radius: var(--ffx-radius) !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: none !important;
+	line-height: 1.15;
+}
+
+.projectfu .affinities .affinity > label:hover {
+	border-color: var(--ffx-rim) !important;
+	background: linear-gradient(180deg, rgba(100, 98, 180, 0.92), rgba(119, 114, 204, 0.9)) !important;
+	color: #ffffff !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+}
+
+.projectfu .affinities .affinity .affinity-icon,
+.projectfu .affinities .affinity .resource-content .affinity-icon {
+	text-shadow: none !important;
+	color: var(--ffx-frame-mid) !important;
+}
+
+.projectfu .affinities .affinity .resource-label-l {
+	color: var(--ffx-ink) !important;
+	font-family: var(--ffx-font-num);
+	font-size: 0.9rem !important;
+	line-height: 1.1;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.projectfu .sheet-header > .affinities.desc,
+.projectfu .sheet-header .affinities.desc {
+	border-radius: var(--ffx-radius) !important;
+}
+
+.projectfu .sheet-header > .affinities.desc .affinity,
+.projectfu .sheet-header .affinities.desc .affinity {
+	border-color: rgba(168, 165, 208, 0.42) !important;
+}
+
+/* The nine-element grid root is itself a `.desc` well (section=true); keep its
+   tile children from double-framing against the recessed slab. */
+.projectfu .affinities > .affinity > label {
+	background: transparent !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+}
+
+.projectfu .affinities > .affinity > label:hover {
+	background: linear-gradient(180deg, rgba(100, 98, 180, 0.92), rgba(119, 114, 204, 0.9)) !important;
+	border-color: var(--ffx-rim) !important;
+}
+
+/* ==========================================================================
+   6. FEATHERED MICA-LIGHTNING LIST ROWS (SHARED LAYERS)
+   --------------------------------------------------------------------------
+   Rows have NO border and NO mask-image / overflow:hidden on the host (the
+   filter / sort dropdowns that live inside the list must never be clipped).
+   The feathering is written into the horizontal alpha gradients of the row
+   background itself:
+     layers 1-5: veins, `\` refraction, top hairline, bottom violet 1px, 2px
+                 obsidian groove — all 0..100% feathered at 8% / 92%
+     layer 6:    indigo→violet body that dissolves to alpha 0 at both ends
+   ========================================================================== */
+
+/* ---- 6.1 Obsidian smoky group headers ---- */
+.projectfu .items-list .items-header,
+.projectfu .items-list .items-header:hover,
+.projectfu .items-list .items-header:focus,
+.projectfu .fu-table__header-container,
+.projectfu .fu-table > .fu-table__header,
+.projectfu .fu-table .fu-table__header {
+	position: relative;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	background: linear-gradient(90deg, rgba(14, 14, 18, 0) 0%, rgba(34, 34, 40, 0.92) 9%, rgba(16, 16, 20, 0.96) 50%, rgba(34, 34, 40, 0.92) 91%, rgba(14, 14, 18, 0) 100%) !important;
+	background-blend-mode: normal !important;
+	box-shadow:
+		0 1px 0 rgba(168, 165, 208, 0.32),
+		inset 0 1px 0 rgba(232, 230, 248, 0.16),
+		inset 0 -1px 0 rgba(142, 131, 227, 0.3) !important;
+	color: #e8e6f8 !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-family: var(--ffx-font-display);
+	padding: 0.35rem 0.75rem;
+}
+
+/* The legacy items.css paints every direct child of .items-header with the old
+   green-yellow gradient + radius + offset shadow; flatten every cell and cell
+   link so the row reads as one obsidian bar. */
+.projectfu .items-list .items-header > *,
+.projectfu .items-list .items-header > *:hover,
+.projectfu .fu-table__header-container > *,
+.projectfu .fu-table__header > *,
+.projectfu .fu-table .fu-table__header-cell,
+.projectfu .fu-table .fu-table__header-cell:hover,
+.projectfu .fu-table__header > .fu-table__header-cell a,
+.projectfu .fu-table__header > .fu-table__header-cell a:hover {
+	background: transparent !important;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: none !important;
+	color: #e8e6f8 !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-weight: 700;
+}
+
+.projectfu .items-list .items-header .item-name,
+.projectfu .items-list .items-header .item-actions,
+.projectfu .items-list .items-header .collapse-toggle,
+.projectfu .fu-table .fu-table__header-cell,
+.projectfu .fu-table .fu-table__header-cell a {
+	color: #e8e6f8 !important;
+	font-family: var(--ffx-font-display);
+	white-space: nowrap;
+}
+
+.projectfu .fu-table .fu-table__header-cell {
+	padding: 0 0.35rem;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+}
+
+.projectfu .items-list .items-header .collapse-toggle {
+	color: var(--ffx-ink-2) !important;
+}
+
+/* Legacy drag-over header must not fall back to purple */
+.projectfu .items-list .items-header.drag-over,
+.projectfu .fu-table > .fu-table__header.drag-over {
+	background: linear-gradient(90deg, rgba(14, 14, 18, 0) 0%, rgba(48, 46, 80, 0.95) 9%, rgba(26, 26, 38, 0.96) 50%, rgba(48, 46, 80, 0.95) 91%, rgba(14, 14, 18, 0) 100%) !important;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow:
+		0 1px 0 rgba(168, 165, 208, 0.7),
+		inset 0 -1px 0 rgba(142, 131, 227, 0.9) !important;
+}
+
+/* ---- 6.2 Rows — default state ---- */
+.projectfu .items-list .item,
+.projectfu .items-list .item:hover {
+	position: relative;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	background:
+		var(--ffx-svg-veins) 0 0 / 384px 384px,
+		linear-gradient(45deg, transparent 34%, rgba(226, 222, 255, 0.26) 50%, transparent 66%) 18px 0 / 120px 100% no-repeat,
+		linear-gradient(90deg, transparent 0%, #a8a5d0 8%, #a8a5d0 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #8e83e3 8%, #8e83e3 92%, transparent 100%) 0 calc(100% - 2px) / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #0b0a24 8%, #0b0a24 92%, transparent 100%) 0 100% / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(76, 77, 133, 0) 0%, rgba(76, 77, 133, 0.82) 7%, rgba(76, 77, 133, 0.8) 48%, rgba(85, 71, 108, 0.84) 93%, rgba(85, 71, 108, 0) 100%) !important;
+	background-blend-mode: normal !important;
+	padding-left: 30px !important;
+	box-sizing: border-box;
+	color: var(--ffx-ink-2) !important;
+	text-shadow: none !important;
+}
+
+/* Subgrid rows (.fu-table__row-container): indent the first cell instead of the
+   subgrid container so column tracks stay aligned with headers and the 24x14
+   wedge cursor sits cleanly in its own left gutter. */
+.projectfu .fu-table .fu-table__row-container,
+.projectfu .fu-table .fu-table__row-container:hover {
+	position: relative;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	background:
+		var(--ffx-svg-veins) 0 0 / 384px 384px,
+		linear-gradient(45deg, transparent 34%, rgba(226, 222, 255, 0.26) 50%, transparent 66%) 18px 0 / 120px 100% no-repeat,
+		linear-gradient(90deg, transparent 0%, #a8a5d0 8%, #a8a5d0 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #8e83e3 8%, #8e83e3 92%, transparent 100%) 0 calc(100% - 2px) / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #0b0a24 8%, #0b0a24 92%, transparent 100%) 0 100% / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(76, 77, 133, 0) 0%, rgba(76, 77, 133, 0.82) 7%, rgba(76, 77, 133, 0.8) 48%, rgba(85, 71, 108, 0.84) 93%, rgba(85, 71, 108, 0) 100%) !important;
+	background-blend-mode: normal !important;
+	padding-left: 2px !important;
+	box-sizing: border-box;
+	color: var(--ffx-ink-2) !important;
+	text-shadow: none !important;
+}
+
+.projectfu .fu-table .fu-table__header > .fu-table__header-cell:first-child,
+.projectfu .fu-table .fu-table__row > .fu-table__cell:first-child {
+	padding-left: 30px !important;
+}
+
+.projectfu .items-list .item,
+.projectfu .fu-table .fu-table__row-container {
+	margin-bottom: 2px;
+	transition:
+		background 0.16s ease,
+		color 0.16s ease,
+		box-shadow 0.16s ease;
+}
+
+/* Deeply nested table rows: keep the nested tint but stay in the indigo family. */
+.projectfu .fu-table .fu-table__row-container .fu-table__row--deeply-nested,
+.projectfu .fu-table .fu-table__row--deeply-nested {
+	background: rgba(11, 10, 36, 0.5) !important;
+}
+
+.projectfu .fu-table .fu-table__row-container .fu-table__row-caption,
+.projectfu .fu-table .fu-table__row-caption {
+	color: var(--ffx-ink-3) !important;
+}
+
+/* Default row body text on the glass row */
+.projectfu .items-list .item :is(.item-name, .item-name h3, .item-name h4, .item-prop, .aptitude-value, .item-controls a, .item-actions, span, label, a),
+.projectfu .fu-table .fu-table__row-container :is(.fu-table__cell, .fu-table__cell a, .cell-item-name__name, .cell-item-name__caption, .fu-table__row-caption, span, label) {
+	color: var(--ffx-ink-2);
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.projectfu .items-list .item .item-name,
+.projectfu .items-list .item .item-name h3,
+.projectfu .items-list .item .item-name h4,
+.projectfu .fu-table .fu-table__row-container .cell-item-name__name {
+	color: var(--ffx-ink);
+}
+
+.projectfu .items-list .item .item-controls a:hover {
+	color: var(--ffx-lv);
+	background: transparent !important;
+}
+
+.projectfu .items-list .item .item-controls .item-create {
+	color: var(--ffx-lv);
+	font-weight: 600;
+}
+
+/* Item thumbnail tray inside a row (pearl hairline, obsidian bed). */
+.projectfu .items-list .item .item-name .item-image,
+.projectfu .fu-table .fu-table__row-container .cell-item-name__image {
+	border: 1px solid rgba(168, 165, 208, 0.55) !important;
+	border-radius: var(--ffx-radius) !important;
+	background: #15162b !important;
+	box-shadow: 0 0 0 1px #0b0a24 !important;
+}
+
+.projectfu .items-list .item .item-name .item-image img,
+.projectfu .items-list .effect .item-name .item-image img {
+	border-radius: var(--ffx-radius) !important;
+	background-image: none !important;
+}
+
+/* Deeply-nested / sortable / tag rows keep the pearl hairline on hover. */
+.projectfu .items-list .item[data-drag-type='tag']:hover,
+.projectfu .items-list .item[data-sortable='true']:hover {
+	color: var(--ffx-ink) !important;
+}
+
+/* ---- 6.3 :hover / .active / .selected / :focus-within — saturated lit indigo ---- */
+.projectfu .items-list .item:is(:hover, .active, .selected, :focus-within),
+.projectfu .fu-table .fu-table__row-container:is(:hover, .active, .selected, :focus-within) {
+	border: none !important;
+	background:
+		var(--ffx-svg-veins) 0 0 / 384px 384px,
+		linear-gradient(45deg, transparent 26%, rgba(240, 238, 255, 0.42) 50%, transparent 74%) 18px 0 / 120px 100% no-repeat,
+		linear-gradient(90deg, transparent 0%, #c8c4ef 8%, #c8c4ef 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #b0a6ff 8%, #b0a6ff 92%, transparent 100%) 0 calc(100% - 2px) / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #0b0a24 8%, #0b0a24 92%, transparent 100%) 0 100% / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(100, 98, 180, 0) 0%, rgba(100, 98, 180, 0.92) 7%, rgba(119, 114, 204, 0.94) 50%, rgba(119, 114, 204, 0.94) 93%, rgba(100, 98, 180, 0) 100%) !important;
+	background-blend-mode: normal !important;
+	color: #ffffff !important;
+}
+
+.projectfu .items-list .item:is(:hover, .active, .selected, :focus-within) :is(.item-name, .item-name h3, .item-name h4, .item-prop, .aptitude-value, .item-controls a, .item-actions, span, label, a),
+.projectfu .fu-table .fu-table__row-container:is(:hover, .active, .selected, :focus-within) :is(.fu-table__cell, .fu-table__cell a, .cell-item-name__name, .cell-item-name__caption, .fu-table__row-caption, span, label) {
+	color: #ffffff !important;
+}
+
+.projectfu .items-list .item:is(:hover, .active, .selected, :focus-within) .item-controls a:hover {
+	color: var(--ffx-lv) !important;
+}
+
+/* ---- 6.4 FFX double-faceted silver wedge cursor (24x14) ---- */
+.projectfu .items-list .item::before,
+.projectfu .fu-table .fu-table__row-container::before {
+	content: '';
+	position: absolute;
+	left: 3px;
+	top: 50%;
+	width: 24px;
+	height: 14px;
+	transform: translateY(-50%);
+	background: var(--ffx-svg-wedge) center center / 24px 14px no-repeat;
+	opacity: 0;
+	pointer-events: none;
+	z-index: 3;
+	transition: opacity 0.12s ease;
+}
+
+.projectfu .items-list .item:is(:hover, .active, .selected, :focus-within)::before,
+.projectfu .fu-table .fu-table__row-container:is(:hover, .active, .selected, :focus-within)::before {
+	opacity: 1;
+}
+
+/* The drag-insert marker has its own ::before semantics; keep the wedge out
+   while dragging so the drop line stays visible. */
+.projectfu .items-list .item.drop-before::before,
+.projectfu .items-list .item.drop-after::before,
+.projectfu .items-list .item.drop-into::before,
+.projectfu .fu-table .fu-table__row-container.drop-before::before,
+.projectfu .fu-table .fu-table__row-container.drop-after::before,
+.projectfu .fu-table .fu-table__row-container.drop-into::before {
+	content: none !important;
+	opacity: 0 !important;
+}
+
+/* ---- 6.5 Drag & drop markers in indigo / pearl / gold (no legacy purple) ---- */
+.projectfu .items-list .item.drop-into {
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	background: linear-gradient(90deg, rgba(100, 98, 180, 0.36) 0%, rgba(100, 98, 180, 0.92) 7%, rgba(119, 114, 204, 0.94) 50%, rgba(119, 114, 204, 0.94) 93%, rgba(100, 98, 180, 0.36) 100%) !important;
+	box-shadow:
+		inset 0 0 0 1px rgba(232, 230, 248, 0.75),
+		inset 0 0 18px rgba(226, 222, 255, 0.3) !important;
+}
+
+.projectfu .items-list .item.drop-after {
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	background:
+		linear-gradient(90deg, transparent 0%, #a8a5d0 8%, #a8a5d0 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, rgba(76, 77, 133, 0) 0%, rgba(76, 77, 133, 0.82) 7%, rgba(76, 77, 133, 0.8) 48%, rgba(85, 71, 108, 0.84) 93%, rgba(85, 71, 108, 0) 100%) !important;
+	box-shadow: none !important;
+}
+
+.projectfu .items-list .item.drop-after::after {
+	background: linear-gradient(90deg, transparent 0%, #f5cd17 8%, #efeff7 50%, #f5cd17 92%, transparent 100%) !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: none !important;
+}
+
+.projectfu .items-list .item.drop-before {
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	background:
+		linear-gradient(90deg, transparent 0%, #f5cd17 8%, #efeff7 50%, #f5cd17 92%, transparent 100%) 0 0 / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(76, 77, 133, 0) 0%, rgba(76, 77, 133, 0.62) 7%, rgba(76, 77, 133, 0.6) 48%, rgba(85, 71, 108, 0.64) 93%, rgba(85, 71, 108, 0) 100%) !important;
+	box-shadow: none !important;
+}
+
+/* ==========================================================================
+   7. ACTION COMMAND MENU (left-hand 攻击 / 技能 / 法术 / 防御 / 妨碍 / 目标 …)
+   --------------------------------------------------------------------------
+   Same feathered mica row as the lists; 24px left gutter holds the wedge.
+   ========================================================================== */
+
+.projectfu .action-container .action-style.button-style,
+.projectfu .action-container .action-style.button-style.rollable {
+	position: relative;
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	padding: 2px 6px 2px 19px !important;
+	min-height: 23px !important;
+	justify-content: flex-start !important;
+	font-size: 0.84rem !important;
+	background:
+		linear-gradient(45deg, transparent 36%, rgba(226, 222, 255, 0.16) 50%, transparent 64%) 10px 0 / 90px 100% no-repeat,
+		linear-gradient(90deg, transparent 0%, #a8a5d0 8%, #a8a5d0 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #8e83e3 8%, #8e83e3 92%, transparent 100%) 0 calc(100% - 2px) / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #0b0a24 8%, #0b0a24 92%, transparent 100%) 0 100% / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(76, 77, 133, 0) 0%, rgba(76, 77, 133, 0.86) 6%, rgba(76, 77, 133, 0.84) 48%, rgba(85, 71, 108, 0.88) 94%, rgba(85, 71, 108, 0) 100%) !important;
+	background-blend-mode: normal !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: none !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	transition:
+		background 0.14s ease,
+		color 0.14s ease,
+		box-shadow 0.14s ease;
+}
+
+.projectfu .action-container .action-style.button-style i,
+.projectfu .action-container .action-style.button-style .icon {
+	color: inherit !important;
+	text-shadow: none !important;
+}
+
+/* Silver wedge cursor slot inside the action tile. */
+.projectfu .action-container .action-style.button-style::before {
+	content: '';
+	position: absolute;
+	left: 1px;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 18px;
+	height: 11px;
+	background: var(--ffx-svg-wedge) center center / 18px 11px no-repeat;
+	pointer-events: none;
+	opacity: 0;
+	z-index: 3;
+	transition: opacity 0.12s ease;
+}
+
+.projectfu .action-container .action-style.button-style:is(:hover, :focus-visible, .active),
+.projectfu .action-container .action-style.button-style.rollable:is(:hover, :focus-visible, .active) {
+	border: none !important;
+	background:
+		linear-gradient(45deg, transparent 28%, rgba(240, 238, 255, 0.30) 50%, transparent 72%) 10px 0 / 90px 100% no-repeat,
+		linear-gradient(90deg, transparent 0%, #c8c4ef 8%, #c8c4ef 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #b0a6ff 8%, #b0a6ff 92%, transparent 100%) 0 calc(100% - 2px) / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #0b0a24 8%, #0b0a24 92%, transparent 100%) 0 100% / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(100, 98, 180, 0) 0%, rgba(100, 98, 180, 0.94) 6%, rgba(119, 114, 204, 0.96) 50%, rgba(119, 114, 204, 0.94) 94%, rgba(100, 98, 180, 0) 100%) !important;
+	background-blend-mode: normal !important;
+	color: var(--ffx-lv) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+.projectfu .action-container .action-style.button-style:is(:hover, :focus-visible, .active)::before {
+	opacity: 1;
+}
+
+/* The NPC study style is a select inside an action button; keep the select
+   flat and readable without painting a second gradient. */
+.projectfu .action-container .action-style.button-style .study-button {
+	background: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
+	color: inherit !important;
+}
+
+.projectfu .action-container .action-style.button-style select {
+	background-color: rgba(22, 21, 44, 0.92) !important;
+	background-image: none !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-radius: var(--ffx-radius) !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: none !important;
+}
+
+/* ==========================================================================
+   8. LIST FILTER / SEARCH / SORT CONTROLS (opaque obsidian popovers)
+   ========================================================================== */
+
+.projectfu .items-list .items-search-input {
+	background: rgba(22, 21, 44, 0.92) !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-bottom-color: rgba(142, 131, 227, 0.68) !important;
+	border-radius: var(--ffx-radius) !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+}
+
+.projectfu .items-list .items-search-input:focus {
+	border-color: var(--ffx-rim) !important;
+	box-shadow:
+		0 2px 0 rgba(11, 10, 36, 0.85),
+		0 0 0 2px rgba(142, 131, 227, 0.35) !important;
+	outline: none !important;
+}
+
+.projectfu .items-list .items-search-input::placeholder {
+	color: var(--ffx-ink-3);
+}
+
+.projectfu .items-list .search-clear {
+	color: var(--ffx-ink-3);
+	border-radius: var(--ffx-radius) !important;
+	background: transparent;
+}
+
+.projectfu .items-list .search-clear:hover {
+	color: var(--ffx-lv);
+	background: rgba(22, 21, 44, 0.8) !important;
+}
+
+.projectfu .items-list .items-filter-btn,
+.projectfu .items-list .items-sort-btn,
+.projectfu .items-list .select-all-btn,
+.projectfu .items-list .apply-filter-btn,
+.projectfu .items-list .clear-filter-btn {
+	border-radius: var(--ffx-radius) !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	background: rgba(22, 21, 44, 0.9) !important;
+	color: var(--ffx-ink-2) !important;
+	text-shadow: none !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+}
+
+.projectfu .items-list .items-filter-btn:hover,
+.projectfu .items-list .items-sort-btn:hover,
+.projectfu .items-list .select-all-btn:hover,
+.projectfu .items-list .clear-filter-btn:hover {
+	border-color: var(--ffx-rim) !important;
+	background: linear-gradient(180deg, rgba(100, 98, 180, 0.92), rgba(119, 114, 204, 0.9)) !important;
+	color: #ffffff !important;
+}
+
+.projectfu .items-list .items-filter-btn.active,
+.projectfu .items-list .items-sort-btn.active,
+.projectfu .items-list .apply-filter-btn {
+	border-color: var(--ffx-rim) !important;
+	background: linear-gradient(180deg, rgba(34, 34, 40, 0.96), rgba(16, 16, 20, 0.96)) !important;
+	color: var(--ffx-lv) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+/* Opaque deep-obsidian indigo popovers with a three-piece violet-silver glow
+   frame so option text stays crisp over any sheet content. */
+.projectfu .items-list .items-filter-dropdown,
+.projectfu .items-list .items-sort-dropdown {
+	background: #1c1b34 !important;
+	border: 1px solid #b3b0cb !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		0 0 0 2px #8070af,
+		0 6px 18px rgba(11, 10, 36, 0.6) !important;
+	color: var(--ffx-ink) !important;
+}
+
+.projectfu .items-list .filter-header,
+.projectfu .items-list .sort-header {
+	background: linear-gradient(90deg, rgba(14, 14, 18, 0) 0%, rgba(34, 34, 40, 0.92) 9%, rgba(16, 16, 20, 0.96) 50%, rgba(34, 34, 40, 0.92) 91%, rgba(14, 14, 18, 0) 100%) !important;
+	border-bottom: 1px solid rgba(142, 131, 227, 0.6) !important;
+	color: #e8e6f8 !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-family: var(--ffx-font-display);
+}
+
+.projectfu .items-list .filter-options,
+.projectfu .items-list .sort-options {
+	background: #1c1b34 !important;
+}
+
+.projectfu .items-list .filter-option,
+.projectfu .items-list .sort-option {
+	border-radius: var(--ffx-radius) !important;
+	background: transparent !important;
+	color: var(--ffx-ink-2) !important;
+	border: 1px solid transparent !important;
+	text-shadow: none !important;
+}
+
+.projectfu .items-list .filter-option:hover,
+.projectfu .items-list .sort-option:hover,
+.projectfu .items-list .sort-option.active {
+	background: linear-gradient(180deg, rgba(100, 98, 180, 0.92), rgba(119, 114, 204, 0.9)) !important;
+	border-color: var(--ffx-rim) !important;
+	color: #ffffff !important;
+}
+
+.projectfu .items-list .filter-option span {
+	color: inherit !important;
+}
+
+.projectfu .items-list .filter-option i {
+	color: var(--ffx-lv) !important;
+}
+
+.projectfu .items-list .sort-separator {
+	background: rgba(168, 165, 208, 0.42) !important;
+}
+
+/* ==========================================================================
+   9. PARTY SHEET (overview / adversaries / codex / settings tabs)
+   ========================================================================== */
+
+.projectfu .pfu-sheet__party {
+	color: var(--ffx-ink);
+}
+
+.projectfu .pfu-sheet__party :is(h1, h2, h3, h4, h5, h6, .panel-label) {
+	color: var(--ffx-ink);
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.projectfu .pfu-sheet__party .panel {
+	background: rgba(38, 37, 74, 0.56) !important;
+	border-top: 1px solid rgba(168, 165, 208, 0.52) !important;
+	border-bottom: 1px solid rgba(142, 131, 227, 0.68) !important;
+	border-left: none !important;
+	border-right: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+}
+
+.projectfu .pfu-sheet__party .panel-label {
+	font-family: var(--ffx-font-display);
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	color: #e8e6f8 !important;
+	border-bottom: 1px solid rgba(142, 131, 227, 0.6);
+	padding-bottom: 2px;
+}
+
+.projectfu .pfu-sheet__party .widgets .tracks,
+.projectfu .pfu-sheet__party .widgets .actions {
+	color: var(--ffx-ink) !important;
+}
+
+/* Party overview plate */
+.projectfu .pfu-sheet__party .plate {
+	border-radius: var(--ffx-radius) !important;
+	border: 2px solid #dcdde8 !important;
+	border-top-color: #efeff7 !important;
+	border-bottom-color: #c3c7d6 !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		inset 0 0 0 1px #8070af !important;
+}
+
+.projectfu .pfu-sheet__party .plate .portrait {
+	border: 1px solid rgba(168, 165, 208, 0.55) !important;
+	border-radius: var(--ffx-radius) !important;
+	background: #15162b !important;
+	box-shadow: 0 0 0 1px #0b0a24 !important;
+}
+
+.projectfu .pfu-sheet__party .plate img {
+	border-radius: var(--ffx-radius) !important;
+}
+
+.projectfu .pfu-sheet__party .plate .name {
+	font-family: var(--ffx-font-display);
+	color: #f4f4ff !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.projectfu .pfu-sheet__party .plate .identity {
+	color: var(--ffx-ink-2) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+/* Adversary entries — feathered mica rows */
+.projectfu .pfu-sheet__party .adversaries .entry {
+	color: var(--ffx-ink-2);
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	background:
+		linear-gradient(90deg, transparent 0%, #a8a5d0 8%, #a8a5d0 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #8e83e3 8%, #8e83e3 92%, transparent 100%) 0 calc(100% - 2px) / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #0b0a24 8%, #0b0a24 92%, transparent 100%) 0 100% / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(76, 77, 133, 0) 0%, rgba(76, 77, 133, 0.82) 7%, rgba(76, 77, 133, 0.8) 48%, rgba(85, 71, 108, 0.84) 93%, rgba(85, 71, 108, 0) 100%) !important;
+	background-blend-mode: normal !important;
+	box-shadow: none !important;
+}
+
+.projectfu .pfu-sheet__party .adversaries .entry:hover {
+	background:
+		linear-gradient(90deg, transparent 0%, #c8c4ef 8%, #c8c4ef 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #b0a6ff 8%, #b0a6ff 92%, transparent 100%) 0 calc(100% - 2px) / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #0b0a24 8%, #0b0a24 92%, transparent 100%) 0 100% / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(100, 98, 180, 0) 0%, rgba(100, 98, 180, 0.92) 7%, rgba(119, 114, 204, 0.94) 50%, rgba(119, 114, 204, 0.94) 93%, rgba(100, 98, 180, 0) 100%) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26) !important;
+}
+
+.projectfu .pfu-sheet__party .adversaries .entry.active {
+	background:
+		linear-gradient(90deg, transparent 0%, #c8c4ef 8%, #c8c4ef 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #b0a6ff 8%, #b0a6ff 92%, transparent 100%) 0 calc(100% - 2px) / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #0b0a24 8%, #0b0a24 92%, transparent 100%) 0 100% / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(100, 98, 180, 0) 0%, rgba(100, 98, 180, 0.92) 7%, rgba(119, 114, 204, 0.94) 50%, rgba(119, 114, 204, 0.94) 93%, rgba(100, 98, 180, 0) 100%) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+.projectfu .pfu-sheet__party .adversaries .entry .portrait {
+	border: 1px solid rgba(168, 165, 208, 0.55) !important;
+	border-radius: var(--ffx-radius) !important;
+	background: #15162b !important;
+}
+
+.projectfu .pfu-sheet__party .adversaries .entry .portrait img {
+	border-radius: var(--ffx-radius) !important;
+}
+
+.projectfu .pfu-sheet__party .adversaries .entry > .data header .name {
+	font-family: var(--ffx-font-display);
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.projectfu .pfu-sheet__party .adversaries .entry > .data .blurb {
+	color: var(--ffx-ink-3) !important;
+}
+
+.projectfu .pfu-sheet__party .adversaries .entry:not(:last-child)::after {
+	background-color: transparent !important;
+}
+
+/* Codex entries */
+.projectfu .pfu-sheet__party .codex .entry {
+	color: var(--ffx-ink-2);
+	border: none !important;
+	border-radius: var(--ffx-radius) !important;
+	background:
+		linear-gradient(90deg, transparent 0%, #a8a5d0 8%, #a8a5d0 92%, transparent 100%) 0 0 / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #8e83e3 8%, #8e83e3 92%, transparent 100%) 0 calc(100% - 2px) / 100% 1px no-repeat,
+		linear-gradient(90deg, transparent 0%, #0b0a24 8%, #0b0a24 92%, transparent 100%) 0 100% / 100% 2px no-repeat,
+		linear-gradient(90deg, rgba(76, 77, 133, 0) 0%, rgba(76, 77, 133, 0.82) 7%, rgba(76, 77, 133, 0.8) 48%, rgba(85, 71, 108, 0.84) 93%, rgba(85, 71, 108, 0) 100%) !important;
+	background-blend-mode: normal !important;
+	box-shadow: none !important;
+}
+
+.projectfu .pfu-sheet__party .codex .entry .left img {
+	border: 1px solid rgba(168, 165, 208, 0.55) !important;
+	border-radius: var(--ffx-radius) !important;
+	background: #15162b !important;
+}
+
+.projectfu .pfu-sheet__party .codex .entry .right .header .name {
+	font-family: var(--ffx-font-display);
+	color: var(--ffx-ink) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+}
+
+.projectfu .pfu-sheet__party .codex .entries.show-dropzones {
+	border: 1px dashed var(--ffx-rim) !important;
+	border-radius: var(--ffx-radius) !important;
+	background: rgba(22, 21, 44, 0.72) !important;
+}
+
+.projectfu .pfu-sheet__party .codex .toolbar .search {
+	background: rgba(22, 21, 44, 0.92) !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-radius: var(--ffx-radius) !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+}
+
+/* Party / bond tracker tones stay semantic but sit on the deep-indigo base. */
+.projectfu .pfu-sheet__party .hp {
+	color: var(--ffx-crisis-2);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .pfu-sheet__party .mp {
+	color: var(--ffx-mp);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .pfu-sheet__party .ip {
+	color: var(--ffx-lv);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .pfu-sheet__party .zenit {
+	color: var(--ffx-hp);
+	text-shadow: var(--ffx-text-outline);
+}
+
+.projectfu .pfu-sheet__party .fp {
+	color: var(--ffx-mp);
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* ==========================================================================
+   10. MISC SHEET DETAILS (item header, sheet tabs, skill/class rows)
+   ========================================================================== */
+
+/* Item header summary block keeps its recessed slab but hard corners. */
+.projectfu .sheet-header .header-fields .item-header,
+.projectfu .sheet-header .header-fields .item-feature-header {
+	background: rgba(38, 37, 74, 0.56) !important;
+	border-top: 1px solid rgba(168, 165, 208, 0.52) !important;
+	border-bottom: 1px solid rgba(142, 131, 227, 0.68) !important;
+	border-left: none !important;
+	border-right: none !important;
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+	color: var(--ffx-ink) !important;
+}
+
+.projectfu .sheet-header .header-fields .item-header .resource-inputs,
+.projectfu .sheet-header .header-fields .item-feature-header .resource-inputs {
+	border-radius: var(--ffx-radius) !important;
+}
+
+/* Resource inputs inside header-fields keep the dark indigo well, no gaps. */
+.projectfu .sheet-header .header-fields .resource-inputs:not(select),
+.projectfu .sheet-header .header-fields .resource-content .resource-inputs:not(select) {
+	background: rgba(22, 21, 44, 0.92) !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-radius: var(--ffx-radius) !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: none !important;
+}
+
+/* Item / actor sheet-tab strip */
+.projectfu .sheet-header .sheet-tabs,
+.projectfu .sheet-header #item-navbar {
+	border-radius: var(--ffx-radius) !important;
+}
+
+.projectfu .sheet-header .sheet-tabs a.item,
+.projectfu .sheet-header .sheet-tabs .item {
+	border-radius: var(--ffx-radius) !important;
+}
+
+/* Class / skill "total level" chips & aligned section headers */
+.projectfu .items-main-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 34px;
+	height: auto;
+	margin: 6px 0 4px;
+	padding: 0;
+}
+
+.projectfu .items-main,
+.projectfu .items-main.total-level {
+	border-radius: var(--ffx-radius) !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-bottom-color: rgba(142, 131, 227, 0.68) !important;
+	background: rgba(38, 37, 74, 0.56) !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: none !important;
+}
+
+.projectfu .items-main:not(.zenit-container):not(.armor-hand):not(.acc-hand):not(.two-hand):not(.left-hand):not(.right-hand):not(.phantom-hand) {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 34px;
+	min-width: 148px;
+	padding: 0 12px;
+	font-size: 1.05rem;
+	line-height: 1;
+	box-sizing: border-box;
+}
+
+.projectfu .items-main.total-level {
+	display: inline-flex !important;
+	align-items: center;
+	justify-content: flex-end;
+	min-width: 88px;
+	width: auto;
+	padding: 0 12px;
+}
+
+.projectfu .items-main .items-label,
+.projectfu .items-main label {
+	display: inline-flex;
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	line-height: 1.15;
+	white-space: nowrap;
+	color: var(--ffx-ink) !important;
+	text-shadow: none !important;
+}
+
+.projectfu .items-main .total-class-levels {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	margin: 0;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	color: var(--ffx-ink-2) !important;
+}
+
+/* ==========================================================================
+   11. SLIDER / DROPDOWN / DETAIL CONTROLS INSIDE THE SHEETS
+   ========================================================================== */
+
+.projectfu .sheet-header select.resource-inputs {
+	border-radius: var(--ffx-radius) !important;
+}
+
+.projectfu .sheet-header select.resource-inputs option {
+	background-color: #16152c !important;
+	color: var(--ffx-ink) !important;
+}
+
+/* Scoped "select" inside action buttons, headers & settings */
+.projectfu :is(.section-container, .desc, .header-fields, .title-fieldset) select,
+.projectfu :is(.section-container, .desc, .header-fields, .title-fieldset) select.resource-inputs {
+	border-radius: var(--ffx-radius) !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	color: var(--ffx-ink) !important;
+	text-shadow: none !important;
+}
+
+.projectfu :is(.section-container, .desc, .header-fields, .title-fieldset) select:focus,
+.projectfu :is(.section-container, .desc, .header-fields, .title-fieldset) select.resource-inputs:focus {
+	border-color: var(--ffx-rim) !important;
+	box-shadow: 0 0 0 2px rgba(142, 131, 227, 0.3) !important;
+	outline: none !important;
+}
+
+/* ==========================================================================
+   12. PARTY SHEET GRID, TAB MENU, INSPECT VIEW & TOOLBAR
+   ========================================================================== */
+
+/* Restore CSS grid over compat-ui.css flex override on .window-content */
+html body .window-app.projectfu > .window-content.pfu-sheet__party {
+	display: grid !important;
+	overflow: hidden !important;
+	padding: 8px !important;
+	gap: 6px;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party.theme-modern {
+	grid-template-columns: minmax(0, 1fr) !important;
+	grid-template-rows: minmax(0, 1fr) auto auto !important;
+	grid-template-areas:
+		'active-tab'
+		'nav'
+		'widgets' !important;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party.theme-classic,
+html body .window-app.projectfu > .window-content.pfu-sheet__party.theme-crystal {
+	grid-template-columns: 200px minmax(0, 1fr) !important;
+	grid-template-rows: minmax(0, 1fr) auto !important;
+}
+
+/* Override compat-sheet.mjs display:contents on .part.tab so active-tab fills its grid area */
+html body .window-app.projectfu > .window-content.pfu-sheet__party > [data-application-part].part.tab:not(.active) {
+	display: none !important;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party > [data-application-part].part.tab.active {
+	grid-area: active-tab;
+	display: flex !important;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+	overflow: hidden;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party > [data-application-part].part.active > section.tab {
+	display: flex !important;
+	flex-direction: column;
+	flex: 1 1 auto;
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+	overflow: auto;
+	padding: 8px;
+}
+
+html body .window-app.projectfu > .window-content.pfu-sheet__party > [data-application-part].part.character.active > section.tab.pfu-profile__character {
+	flex-direction: row !important;
+	overflow: hidden !important;
+	padding: 0 !important;
+}
+
+.projectfu .pfu-sheet__party section.tab.overview > section.party {
+	flex: 1 1 auto;
+	min-height: 0;
+	height: 100%;
+	justify-content: center;
+	gap: 1.5rem;
+}
+
+.projectfu .pfu-sheet__party section.tab > .pfu-bond-chart {
+	flex: 1 1 auto;
+	width: 100%;
+	min-height: 360px;
+	height: 100%;
+}
+
+.projectfu .pfu-sheet__party.theme-modern .nav {
+	height: auto !important;
+	padding: 4px 8px;
+	justify-content: center;
+	align-items: center;
+}
+
+.projectfu .pfu-sheet__party.theme-modern .nav .menu {
+	justify-content: center !important;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.projectfu .pfu-sheet__party.theme-modern .nav .menu .button2 {
+	min-width: 96px;
+	height: 72px;
+	padding: 6px 10px;
+	gap: 6px;
+	font-size: 0.85rem;
+}
+
+.projectfu .pfu-sheet__party.theme-modern .nav .menu .button2 i {
+	font-size: 24px;
+}
+
+.projectfu .pfu-sheet__party.theme-modern section.widgets {
+	height: auto !important;
+	padding: 8px 14px;
+	gap: 1.5rem;
+	flex-wrap: wrap;
+	background: rgba(22, 21, 44, 0.72);
+	border-top: 1px solid rgba(168, 165, 208, 0.42);
+}
+
+.projectfu .pfu-sheet__party section.settings .flexcol {
+	gap: 6px;
+}
+
+.projectfu .pfu-sheet__party section.settings .flexcol > button {
+	min-height: 30px;
+	padding: 4px 10px;
+}
+
+.projectfu .pfu-sheet__party .nav .menu .button2.active {
+	grid-area: auto;
+}
+
+.projectfu .pfu-sheet__party .nav .menu .button2 {
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	border-radius: var(--ffx-radius) !important;
+	background: rgba(22, 21, 44, 0.9) !important;
+	color: var(--ffx-ink-2) !important;
+	text-shadow: none !important;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+}
+
+.projectfu .pfu-sheet__party .nav .menu .button2.active {
+	border: 1px solid var(--ffx-rim) !important;
+	background: linear-gradient(180deg, rgba(100, 98, 180, 0.92), rgba(119, 114, 204, 0.9)) !important;
+	color: var(--ffx-lv) !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	box-shadow:
+		0 2px 0 rgba(11, 10, 36, 0.85),
+		inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+.projectfu .pfu-sheet__party .nav .menu .button2.active i {
+	color: var(--ffx-lv) !important;
+}
+
+.projectfu .pfu-sheet__party .nav .menu .button2:hover {
+	border-color: var(--ffx-rim) !important;
+	color: var(--ffx-ink) !important;
+}
+
+.projectfu .pfu-sheet__party .pfu-party-back-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 8px;
+	padding: 4px 10px;
+	border: 1px solid rgba(168, 165, 208, 0.42);
+	border-radius: var(--ffx-radius);
+	background: rgba(22, 21, 44, 0.9);
+	color: var(--ffx-ink);
+	font-size: 0.85rem;
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85);
+}
+
+.projectfu .pfu-sheet__party .pfu-party-back-btn:hover {
+	border-color: var(--ffx-rim);
+	background: linear-gradient(180deg, rgba(100, 98, 180, 0.92), rgba(119, 114, 204, 0.9));
+	color: var(--ffx-lv);
+}
+
+.projectfu .pfu-sheet__party .pfu-profile__character .right .portrait-fade {
+	background: linear-gradient(to right, rgba(38, 37, 74, 0.92) 0%, transparent 45%) !important;
+}
+
+/* ==========================================================================
+   13. LEGACY PALE PATCH GUARD — every sheet-level rounding is forced to 0px
+   ========================================================================== */
+
+.projectfu .sheet-body,
+.projectfu .sheet-content-wrapper {
+	border-radius: var(--ffx-radius) !important;
+}
+
+.projectfu .sheet-body .desc,
+.projectfu .sheet-body .tab .desc {
+	border-radius: var(--ffx-radius) !important;
+}
+
+.projectfu .sheet-body .tab.biography,
+.projectfu .sheet-body .tab[data-tab] {
+	border-radius: var(--ffx-radius) !important;
+}
+
+/* Kill legacy roundings on sheet-level controls that would break the 0px
+   silhouette (chips, badges, small tags) without touching grid columns. */
+.projectfu .slot-style,
+.projectfu .zenit-style,
+.projectfu .study-style,
+.projectfu .icon-letter,
+.projectfu .bond-strength,
+.projectfu .aptitude-value {
+	border-radius: var(--ffx-radius) !important;
+}
+
+.projectfu .slot-style {
+	box-shadow: 0 2px 0 rgba(11, 10, 36, 0.85) !important;
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	background: rgba(22, 21, 44, 0.9) !important;
+	color: var(--ffx-ink) !important;
+}
+
+.projectfu .slot-style:hover {
+	border-color: var(--ffx-rim) !important;
+	box-shadow:
+		0 2px 0 rgba(11, 10, 36, 0.85),
+		inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+.projectfu .zenit-style,
+.projectfu .study-style {
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	background: rgba(22, 21, 44, 0.9) !important;
+	color: var(--ffx-ink) !important;
+	box-shadow: none !important;
+}
+
+.projectfu .bond-strength {
+	border: 1px solid rgba(168, 165, 208, 0.42) !important;
+	background: rgba(22, 21, 44, 0.92) !important;
+	color: var(--ffx-ink) !important;
+}
+
+/* ==========================================================================
+   14. FREEZE COMPATIBILITY — keep the sheet grid geometry exactly as the old
+   skin built it; only paint-level properties are touched above.
+   ========================================================================== */
+
+.projectfu .sheet-header .profile-img,
+.projectfu .sheet-header .item-profile-img {
+	-o-object-fit: contain !important;
+	object-fit: contain !important;
+	-o-object-position: center !important;
+	object-position: center !important;
+}
+
+/* Portrait / item portrait <img> never takes a radius or legacy oval shadows,
+   whatever container they sit in. */
+.projectfu .sheet-header img.profile-img,
+.projectfu .sheet-header img.item-profile-img {
+	border-radius: var(--ffx-radius) !important;
+	box-shadow:
+		0 0 0 1px #0b0a24,
+		inset 0 0 0 1px #8070af !important;
+}
+
+/* 0px radius sweep for sheet-level elements that still carry a legacy radius
+   on a bare class (never touching the LV medallion's 50%). */
+.projectfu .sheet-header .header-fields .resource-inputs,
+.projectfu .sheet-header .header-fields .resource-content .resource-inputs,
+.projectfu .sheet-header .charname-container .charname input,
+.projectfu .sheet-header .charname-container .pronouns input {
+	border-radius: var(--ffx-radius) !important;
+}

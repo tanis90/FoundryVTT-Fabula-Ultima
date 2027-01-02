@@ -1,0 +1,81 @@
+/* ==========================================================================
+   Resonance Design System — Shared Tokens & Pure Inline Vector SVGs
+   Inspired by FINAL FANTASY RESONANCE (HD-2D Aether-Teal Glass & Diamond UI)
+   100% Zero AI Artwork · Pure CSS + Hand-Authored Vector SVG Data URIs
+   ========================================================================== */
+
+:root {
+	/* 1. Four-Tier Abyssal Teal Surface Hierarchy (HSL ~200deg, <=40% sat) */
+	--ffr-win-1: #2b3849;      /* Window top: cool slate-navy */
+	--ffr-win-2: #22374a;      /* Window mid: deep azure-slate */
+	--ffr-win-3: #19384c;      /* Window bottom: abyssal peacock-teal */
+	--ffr-well-1: #1b2f3a;     /* Sunken section / row top */
+	--ffr-well-2: #14242d;     /* Sunken section / row bottom */
+	--ffr-well-deep: #0e1b22;  /* Deepest input / gauge track / icon socket */
+	--ffr-pop-1: #344c58;      /* Elevated popover / dropdown top */
+	--ffr-pop-2: #263944;      /* Elevated popover / dropdown bottom */
+
+	/* 2. Signature Accents (Peacock Headers & Cyan-Cerulean Selection) */
+	--ffr-peacock-1: #26757a;
+	--ffr-peacock-2: #1b595e;
+	--ffr-act-1: #2b658a;
+	--ffr-act-2: #1c506d;
+	--ffr-act-glow: rgba(110, 218, 248, 0.24);
+
+	/* 3. 1px Ice-Silver / Pale-Cyan Hairline System */
+	--ffr-line: rgba(168, 222, 235, 0.38);
+	--ffr-line-hair: rgba(168, 222, 235, 0.18);
+	--ffr-line-ice: rgba(208, 246, 255, 0.82);
+	--ffr-ice-solid: #a8e6f2;
+	--ffr-gold-accent: #e6c987; /* <5% warm accent budget */
+
+	/* 4. WCAG-Verified Text Luminance Ladder */
+	--ffr-text-1: #f2f9fc;     /* Primary text & active labels (>=11:1) */
+	--ffr-text-2: #c4d8e0;     /* Body prose & secondary values (>=8:1) */
+	--ffr-text-3: #8eaab6;     /* Section eyebrows & hints (>=5:1) */
+	--ffr-text-4: #5e7884;     /* Disabled only */
+
+	/* 5. Luminous Energy Gauges & Semantic States */
+	--ffr-hp-1: #1fcf7a;
+	--ffr-hp-2: #5cf2a8;
+	--ffr-mp-1: #1e9bd8;
+	--ffr-mp-2: #62d0ff;
+	--ffr-ip-1: #b8924a;
+	--ffr-ip-2: #e6c987;
+	--ffr-zero-1: #7b5cd6;
+	--ffr-zero-2: #b89eff;
+	--ffr-crisis-1: #d63a55;
+	--ffr-crisis-2: #ff8a8f;
+
+	/* 6. Frosted Glass Parameters */
+	--ffr-a-win: 86%;
+	--ffr-a-well: 90%;
+	--ffr-a-row: 92%;
+	--ffr-a-pop: 95%;
+	--ffr-blur: 14px;
+	--ffr-bf: blur(14px) saturate(1.22) brightness(0.74);
+
+	/* 7. Typography Trio (Zero External Network Fonts, Commercial-Safe Local Stack) */
+	--ffr-font-display: "Bodoni MT", Didot, "Palatino Linotype", Georgia, "Times New Roman", "Noto Serif SC", "Source Han Serif SC", serif;
+	--ffr-font-ui: 'PFU Sans Narrow', var(--font-cjk-sans);
+	--ffr-font-num: 'Antonio', 'PFU Sans Narrow', ui-monospace, var(--font-cjk-sans);
+
+	/* 8. Hand-Authored Pure Vector Inline SVGs */
+	/* 4-Point Needle Starlight Cross (24x32) */
+	--ffr-svg-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 0C12.5 11.5 15.4 14.5 24 16 15.4 17.5 12.5 20.5 12 32 11.5 20.5 8.6 17.5 0 16 8.6 14.5 11.5 11.5 12 0Z' fill='%23a8e6f2'/%3E%3C/svg%3E");
+
+	/* Double-Faceted Ice-Blue Diamond Cursor (28x20) */
+	--ffr-svg-cursor-diamond: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Cpath d='M14 1.2 26.8 10 14 18.8 1.2 10Z' fill='%230b2230' fill-opacity='.84' stroke='%23e9fbff' stroke-width='1.3'/%3E%3Cpath d='M14 5.4 21.2 10 14 14.6 6.8 10Z' fill='%239ee8fa'/%3E%3Cpath d='M1.2 10H6.8M21.2 10H26.8M14 1.2V5.4M14 14.6V18.8' stroke='%23e9fbff' stroke-width='.8' opacity='.78'/%3E%3C/svg%3E");
+
+	/* Classical Cyan-Silver Portrait Corner Filigree (48x48, 4 orientations) */
+	--ffr-svg-corner-tl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23a8e6f2' stroke-width='1' stroke-linecap='round' opacity='.72'%3E%3Cpath d='M3 25.83A26 26 0 0 0 25.83 3'/%3E%3Cpath d='M3 17.75A18 18 0 0 0 17.75 3'/%3E%3Cpath d='M7.5 4.5 10.5 7.5 7.5 10.5 4.5 7.5Z'/%3E%3Cpath d='M3 25.83C3 33 7 39 14 42'/%3E%3Cpath d='M25.83 3C33 3 39 7 42 14'/%3E%3Ccircle cx='14' cy='42' r='1.3'/%3E%3Ccircle cx='42' cy='14' r='1.3'/%3E%3Ccircle cx='18.38' cy='18.38' r='1.5'/%3E%3C/svg%3E");
+	--ffr-svg-corner-tr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23a8e6f2' stroke-width='1' stroke-linecap='round' opacity='.72'%3E%3Cg transform='matrix(-1 0 0 1 48 0)'%3E%3Cpath d='M3 25.83A26 26 0 0 0 25.83 3'/%3E%3Cpath d='M3 17.75A18 18 0 0 0 17.75 3'/%3E%3Cpath d='M7.5 4.5 10.5 7.5 7.5 10.5 4.5 7.5Z'/%3E%3Cpath d='M3 25.83C3 33 7 39 14 42'/%3E%3Cpath d='M25.83 3C33 3 39 7 42 14'/%3E%3Ccircle cx='14' cy='42' r='1.3'/%3E%3Ccircle cx='42' cy='14' r='1.3'/%3E%3Ccircle cx='18.38' cy='18.38' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+	--ffr-svg-corner-bl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23a8e6f2' stroke-width='1' stroke-linecap='round' opacity='.72'%3E%3Cg transform='matrix(1 0 0 -1 0 48)'%3E%3Cpath d='M3 25.83A26 26 0 0 0 25.83 3'/%3E%3Cpath d='M3 17.75A18 18 0 0 0 17.75 3'/%3E%3Cpath d='M7.5 4.5 10.5 7.5 7.5 10.5 4.5 7.5Z'/%3E%3Cpath d='M3 25.83C3 33 7 39 14 42'/%3E%3Cpath d='M25.83 3C33 3 39 7 42 14'/%3E%3Ccircle cx='14' cy='42' r='1.3'/%3E%3Ccircle cx='42' cy='14' r='1.3'/%3E%3Ccircle cx='18.38' cy='18.38' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+	--ffr-svg-corner-br: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23a8e6f2' stroke-width='1' stroke-linecap='round' opacity='.72'%3E%3Cg transform='matrix(-1 0 0 -1 48 48)'%3E%3Cpath d='M3 25.83A26 26 0 0 0 25.83 3'/%3E%3Cpath d='M3 17.75A18 18 0 0 0 17.75 3'/%3E%3Cpath d='M7.5 4.5 10.5 7.5 7.5 10.5 4.5 7.5Z'/%3E%3Cpath d='M3 25.83C3 33 7 39 14 42'/%3E%3Cpath d='M25.83 3C33 3 39 7 42 14'/%3E%3Ccircle cx='14' cy='42' r='1.3'/%3E%3Ccircle cx='42' cy='14' r='1.3'/%3E%3Ccircle cx='18.38' cy='18.38' r='1.5'/%3E%3C/g%3E%3C/svg%3E");
+
+	/* Portrait Top Elliptical 1px Arch */
+	--ffr-svg-arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100A100 100 0 0 1 200 100' fill='none' stroke='%23a8e6f2' stroke-width='1' vector-effect='non-scaling-stroke' opacity='.42'/%3E%3C/svg%3E");
+
+	/* Subtle Ice-Cyan Noise Anti-Banding Layer */
+	--ffr-svg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .78 0 0 0 0 .93 0 0 0 0 .98 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}

@@ -1,9 +1,40 @@
 import { FUActor } from '../actors/actor.mjs';
 import { SYSTEM } from '../../helpers/config.mjs';
+import { systemAssetPath } from '../../helpers/system-utils.mjs';
 import { EnablePseudoDocumentsMixin } from '../pseudo/enable-pseudo-documents-mixin.mjs';
 import { SETTINGS } from '../../settings.js';
 import { ItemBehaviourMixin } from './item-behaviour-mixin.mjs';
 import { CommonEvents } from '../../checks/common-events.mjs';
+
+const DEFAULT_ITEM_ICON_BY_TYPE = Object.freeze({
+	weapon: 'compendium/weapons/bronze-sword.png',
+	basic: 'compendium/weapons/bronze-sword.png',
+	customWeapon: 'compendium/weapons/greatsword.png',
+	shield: 'compendium/armor/bronze-shield.png',
+	armor: 'compendium/armor/brigadine.png',
+	accessory: 'compendium/consumables/elemental-shard.png',
+	consumable: 'compendium/consumables/tonic.png',
+	treasure: 'compendium/consumables/elixir.png',
+	spell: 'compendium/weapon-modules/arcane-module.png',
+	ritual: 'compendium/weapon-modules/arcane-module.png',
+	class: 'compendium/classes/arcanist/arcanist.png',
+	classFeature: 'compendium/classes/arcanist/arcanist.png',
+	optionalFeature: 'compendium/weapon-modules/esoteric-module.png',
+	skill: 'compendium/weapon-modules/esoteric-module.png',
+	heroic: 'compendium/weapon-modules/claymore-module.png',
+	miscAbility: 'compendium/consumables/elemental-shard.png',
+	rule: 'compendium/weapon-modules/esoteric-module.png',
+	behavior: 'compendium/weapon-modules/claw-module.png',
+	effect: 'compendium/consumables/remedy.png',
+	mnemosphere: 'compendium/consumables/elemental-shard.png',
+	hoplosphere: 'compendium/consumables/elemental-shard.png',
+	mnemosphereReceptacle: 'compendium/weapons/bronze-sword.png',
+});
+
+function resolveDefaultItemIcon(type) {
+	const rel = DEFAULT_ITEM_ICON_BY_TYPE[type] ?? 'compendium/consumables/elemental-shard.png';
+	return systemAssetPath(rel);
+}
 
 /**
  * @typedef Item
@@ -24,6 +55,18 @@ import { CommonEvents } from '../../checks/common-events.mjs';
  * @inheritDoc
  */
 export class FUItem extends EnablePseudoDocumentsMixin(ItemBehaviourMixin(Item)) {
+	static getDefaultArtwork(itemData = {}) {
+		const img = resolveDefaultItemIcon(itemData?.type);
+		return { img, texture: { src: img } };
+	}
+
+	prepareBaseData() {
+		super.prepareBaseData?.();
+		if (!this.img || typeof this.img !== 'string' || !this.img.trim()) {
+			this.img = resolveDefaultItemIcon(this.type);
+		}
+	}
+
 	static async createDialog(data = {}, { parent = null, pack = null, types, ...options } = {}) {
 		if (!game.settings.get(SYSTEM, SETTINGS.technospheres)) {
 			types ??= FUItem.TYPES.filter((value) => !['mnemosphere', 'hoplosphere', 'mnemosphereReceptacle'].includes(value));
@@ -65,6 +108,16 @@ Hooks.on('preCreateItem', (item, options, userId) => {
 				return false;
 			}
 		}
+	}
+
+	// Ensure newly created items always receive a crisp 32x32 JRPG pixel icon & localized default name
+	if (!item.img || typeof item.img !== 'string' || !item.img.trim()) {
+		item.updateSource({ img: resolveDefaultItemIcon(item.type) });
+	}
+	if (!item.name || item.name === 'DOCUMENT.New' || item.name.startsWith('DOCUMENT.')) {
+		const typeKey = CONFIG.Item?.typeLabels?.[item.type] ?? `TYPES.Item.${item.type}`;
+		const localizedType = game.i18n?.has?.(typeKey) ? game.i18n.localize(typeKey) : item.type;
+		item.updateSource({ name: localizedType });
 	}
 
 	// If no FUID has been generated

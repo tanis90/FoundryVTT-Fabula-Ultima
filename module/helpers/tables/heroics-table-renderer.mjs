@@ -5,6 +5,7 @@ import { ExpressionContext } from '../../expressions/expressions.mjs';
 import { FU } from '../config.mjs';
 import { systemTemplatePath } from '../system-utils.mjs';
 import { SkillLikeTableHelper } from './skill-like-table-helper.mjs';
+import { formatBilingualItemName } from '../display-names.mjs';
 
 export class HeroicsTableRenderer extends FUTableRenderer {
 	/** @type TableConfig */
@@ -30,7 +31,7 @@ export class HeroicsTableRenderer extends FUTableRenderer {
 					})[item.system.subtype.value]?.() ?? 'FU.Unknown',
 				importance: 'high',
 			}),
-			controls: CommonColumns.itemControlsColumn({ type: 'heroic', label: 'FU.Heroic' }),
+			controls: CommonColumns.itemControlsColumn({ custom: () => '' }),
 		},
 	};
 
@@ -42,7 +43,7 @@ export class HeroicsTableRenderer extends FUTableRenderer {
 
 		let mainWeapon = SkillLikeTableHelper.resolveMainWeapon(item);
 		if (mainWeapon) {
-			data.weapon = mainWeapon.name;
+			data.weapon = formatBilingualItemName(mainWeapon);
 		}
 
 		const checkData = await SkillLikeTableHelper.resolveCheckData(item, context, mainWeapon);

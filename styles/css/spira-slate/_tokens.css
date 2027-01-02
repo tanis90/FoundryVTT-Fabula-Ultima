@@ -1,0 +1,135 @@
+/* ==========================================================================
+   Final Fantasy X — Spira Slate & Pearl Design System (Scheme A)
+   Shared Tokens & Hand-Authored Pure Inline Vector SVGs
+   100% Zero AI Artwork · Zero External Fonts · Zero Raster Bitmaps
+   Inspired by Final Fantasy X HD Remaster Main Menu & Customize UI
+   ========================================================================== */
+
+:root {
+	/* 1. Luminous Periwinkle-Indigo Stone Slab (Mid-Lightness L≈35%–52%) */
+	--ffx-slate-hi: #6b7496;
+	--ffx-slate-mid: #4d5079;
+	--ffx-slate-lo: #2a2b42;
+	--ffx-stage-bg: #17192b;
+
+	/* 2. Horizontal 30° Hue-Shifting Indigo → Violet Glass */
+	--ffx-indigo: #4c4d85;
+	--ffx-indigo-hi: #6462b4;
+	--ffx-violet: #55476c;
+	--ffx-violet-hi: #7772cc;
+	--ffx-violet-deep: #362f5c;
+	--ffx-well-dark: #252444;
+	--ffx-well-deep: #16152c;
+
+	/* 3. Three-Piece Glowing Rim & Window Frame (0px Sharp Corners) */
+	--ffx-hair: #a8a5d0;          /* Top 1px pale lavender hairline */
+	--ffx-rim: #8e83e3;           /* Top/bottom 4–5px saturated violet rim glow */
+	--ffx-groove: #0b0a24;        /* Bottom 2px hard near-black recessed groove */
+	--ffx-frame-outer: #1a1530;   /* Outer 1px dark ink line */
+	--ffx-frame-mid: #b3b0cb;     /* Primary 2px pale lavender-silver frame */
+	--ffx-frame-glow: #8070af;    /* Inner saturated violet glow */
+
+	/* 4. U-Shaped Brushed Pearl-Silver Metal (Bright Ends, Deeper Mid, Lavender Tint) */
+	--ffx-pearl-0: #efeff7;
+	--ffx-pearl-1: #dcdde6;
+	--ffx-pearl-2: #c3c7d6;
+	--ffx-pearl-3: #b3b8cc;
+	--ffx-pearl-edge: #cac7e2;
+	--ffx-pearl-gradient: linear-gradient(
+		90deg,
+		#efeff7 0%,
+		#dcdde6 14%,
+		#c3c7d6 32%,
+		#b3b8cc 50%,
+		#c6c9d8 72%,
+		#e2e3ec 88%,
+		#efeff5 100%
+	);
+
+	/* 5. Obsidian Anchor (Smoky Section Headers & Double-Ring Level Medallion) */
+	--ffx-obs-0: #0c0c10;
+	--ffx-obs-1: #1c1e22;
+	--ffx-obs-2: #2c2e34;
+	--ffx-obs-ring: #7c848c;
+	--ffx-obs-ring-hi: #b8c0ca;
+
+	/* 6. Text Ladder & Crisp 1px Dark Navy Ink Outline */
+	--ffx-ink: #f4f4ff;
+	--ffx-ink-2: #dcdaf0;
+	--ffx-ink-3: #a8a6c8;
+	--ffx-ink-disabled: #6d6b8c;
+	--ffx-ink-line: #0b0b2a;
+	--ffx-ink-on-pearl: #12131f; /* NO outline on bright pearl plaques */
+	--ffx-text-outline:
+		0 1px 0 #0b0b2a,
+		1px 0 0 #0b0b2a,
+		-1px 0 0 #0b0b2a,
+		0 -1px 0 #0b0b2a,
+		1px 1px 0 #0b0b2a,
+		-1px 1px 0 #0b0b2a,
+		1px -1px 0 #0b0b2a,
+		-1px -1px 0 #0b0b2a;
+
+	/* 7. Jewel Semantic Accents */
+	--ffx-hp: #81deaf;
+	--ffx-hp-bar-1: #2ec484;
+	--ffx-hp-bar-2: #81deaf;
+	--ffx-mp: #ceb1f3;
+	--ffx-mp-bar-1: #8c62d8;
+	--ffx-mp-bar-2: #ceb1f3;
+	--ffx-lv: #f5cd17;
+	--ffx-gold: #e8a520;
+	--ffx-ember-1: #fd5400;
+	--ffx-ember-2: #fbd005;
+	--ffx-kw: #5ff4f3;
+	--ffx-crisis-1: #d92b44;
+	--ffx-crisis-2: #ff8596;
+
+	/* 8. Glass & Geometry (Single Backdrop Radius, Sharp 0px Corners) */
+	--ffx-radius: 0px;
+	--ffx-blur: 8px;
+	--ffx-bf: blur(8px) saturate(1.35) brightness(0.92);
+	--ffx-pitch: 34px;
+
+	/* 9. Smoothstep Horizontal Alpha Feathering (ONLY apply on ::before/::after!) */
+	--ffx-feather: linear-gradient(
+		90deg,
+		transparent 0%,
+		rgba(0, 0, 0, 0.08) 3%,
+		rgba(0, 0, 0, 0.34) 6.5%,
+		rgba(0, 0, 0, 0.72) 10%,
+		#000000 13.5%,
+		#000000 86.5%,
+		rgba(0, 0, 0, 0.72) 90%,
+		rgba(0, 0, 0, 0.34) 93.5%,
+		rgba(0, 0, 0, 0.08) 97%,
+		transparent 100%
+	);
+
+	/* 10. Typography Trio (Zero External Network Fonts, Commercial-Safe Local Stack) */
+	--ffx-font-ui: 'PFU Sans Narrow', var(--font-cjk-sans);
+	--ffx-font-display: "Palatino Linotype", Georgia, "Times New Roman", 'CreditValleybold', var(--font-cjk-sans);
+	--ffx-font-num: 'Antonio', 'PFU Sans Narrow', ui-monospace, var(--font-cjk-sans);
+
+	/* 11. Hand-Authored Pure Vector / Procedural Inline SVGs (Zero Raster Bitmaps) */
+	/* A. Seamless 384x384 Static White Marble-Lightning Veins (Delicate band-pass fractalNoise) */
+	--ffx-svg-veins: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='384' height='384'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.016 0.022' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .88 0 0 0 0 .86 0 0 0 0 1 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 0 0 0 0 0 0 .28 .16 0 0 0 0 0 0 0 0 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E");
+
+	/* B. Iconic FFX Double-Faceted 3D Silver Wedge Cursor (24x14) with Warm Gold Tail Glow */
+	--ffx-svg-wedge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 16'%3E%3Cdefs%3E%3CradialGradient id='g' cx='26%25' cy='50%25' r='36%25'%3E%3Cstop offset='0%25' stop-color='%23ffda66' stop-opacity='.95'/%3E%3Cstop offset='55%25' stop-color='%23e88914' stop-opacity='.65'/%3E%3Cstop offset='100%25' stop-color='%23e88914' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='7' cy='8' rx='7' ry='7.5' fill='url(%23g)'/%3E%3Cpath d='M6 3L25.5 8L6 13L8.2 8Z' fill='%231c1538' stroke='%231c1538' stroke-width='1.5' stroke-linejoin='miter'/%3E%3Cpath d='M6.8 3.6L24.2 8H8.8Z' fill='%23f2f2f8'/%3E%3Cpath d='M8.8 8H24.2L6.8 12.4Z' fill='%239698a6'/%3E%3Cpath d='M6.8 3.6L8.8 8L6.8 12.4' fill='none' stroke='%23ffe699' stroke-width='.9'/%3E%3C/svg%3E");
+
+	/* C. Subtle Yevon / Spira Concentric Astrolabe Ring Linework (260x260) */
+	--ffx-svg-astrolabe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260' fill='none' stroke='%23d8d6f5' stroke-linecap='round'%3E%3Ccircle cx='130' cy='130' r='118' stroke-width='1' stroke-opacity='.55'/%3E%3Ccircle cx='130' cy='130' r='104' stroke-width='.7' stroke-dasharray='18 8 4 8' stroke-opacity='.5'/%3E%3Ccircle cx='130' cy='130' r='82' stroke-width='1' stroke-opacity='.45'/%3E%3Ccircle cx='130' cy='130' r='58' stroke-width='.8' stroke-dasharray='6 6' stroke-opacity='.5'/%3E%3Ccircle cx='130' cy='130' r='34' stroke-width='1' stroke-opacity='.45'/%3E%3Cpath d='M130 4V256M4 130H256M41 41L219 219M219 41L41 219' stroke-width='.6' stroke-opacity='.3'/%3E%3Cpolygon points='130,48 212,130 130,212 48,130' stroke-width='.8' stroke-opacity='.35'/%3E%3Ccircle cx='130' cy='12' r='3' stroke-width='.8' stroke-opacity='.6'/%3E%3Ccircle cx='130' cy='248' r='3' stroke-width='.8' stroke-opacity='.6'/%3E%3Ccircle cx='12' cy='130' r='3' stroke-width='.8' stroke-opacity='.6'/%3E%3Ccircle cx='248' cy='130' r='3' stroke-width='.8' stroke-opacity='.6'/%3E%3C/svg%3E");
+
+	/* D. Static 22x22 Pixel-Art Spherical Materia Orbs (FF7 Classic 5-Color, Pure Procedural SVG) */
+	/* 0: Magic Emerald (翠绿·魔法) */
+	--ffx-svg-materia-0: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' shape-rendering='crispEdges'%3E%3Cpath fill='%23051c12' d='M7 1h8v1h-8zM5 2h2v1h-2zM15 2h2v1h-2zM4 3h1v1h-1zM16 3h2v1h-2zM3 4h1v1h-1zM17 4h2v1h-2zM2 5h1v1h-1zM18 5h2v1h-2zM2 6h1v1h-1zM18 6h2v1h-2zM1 7h1v1h-1zM19 7h2v1h-2zM1 8h1v1h-1zM19 8h2v1h-2zM1 9h1v1h-1zM19 9h2v1h-2zM1 10h1v1h-1zM20 10h1v1h-1zM1 11h1v1h-1zM20 11h1v1h-1zM1 12h1v1h-1zM19 12h2v1h-2zM1 13h1v1h-1zM19 13h2v1h-2zM1 14h2v1h-2zM19 14h2v1h-2zM2 15h1v1h-1zM18 15h2v1h-2zM2 16h2v1h-2zM18 16h2v1h-2zM3 17h2v1h-2zM17 17h2v1h-2zM4 18h3v1h-3zM15 18h3v1h-3zM5 19h5v1h-5zM12 19h5v1h-5zM7 20h8v1h-8z'/%3E%3Cpath fill='%23094026' d='M14 2h1v1h-1zM15 3h1v1h-1zM16 4h1v1h-1zM17 5h1v1h-1zM17 7h2v1h-2zM18 8h1v1h-1zM19 10h1v1h-1zM19 11h1v1h-1zM2 13h1v1h-1zM3 15h2v1h-2zM4 16h2v1h-2zM5 17h3v1h-3zM7 18h1v1h-1zM10 19h1v1h-1z'/%3E%3Cpath fill='%23127a44' d='M7 2h1v1h-1zM12 2h2v1h-2zM5 3h1v1h-1zM9 3h6v1h-6zM4 4h1v1h-1zM7 4h9v1h-9zM3 5h1v1h-1zM6 5h1v1h-1zM10 5h7v1h-7zM5 6h1v1h-1zM12 6h6v1h-6zM2 7h1v1h-1zM4 7h2v1h-2zM14 7h3v1h-3zM4 8h1v1h-1zM16 8h2v1h-2zM3 9h3v1h-3zM15 9h4v1h-4zM3 10h3v1h-3zM15 10h1v1h-1zM2 11h4v1h-4zM15 11h1v1h-1zM2 12h4v1h-4zM14 12h2v1h-2zM3 13h5v1h-5zM14 13h1v1h-1zM3 14h7v1h-7zM5 15h6v1h-6zM6 16h3v1h-3zM17 16h1v1h-1zM8 17h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1zM11 19h1v1h-1z'/%3E%3Cpath fill='%2324bd68' d='M8 2h4v1h-4zM6 3h3v1h-3zM5 4h2v1h-2zM4 5h2v1h-2zM3 6h2v1h-2zM11 6h1v1h-1zM3 7h1v1h-1zM11 7h3v1h-3zM2 8h2v1h-2zM5 8h1v1h-1zM11 8h5v1h-5zM2 9h1v1h-1zM13 9h2v1h-2zM2 10h1v1h-1zM6 10h3v1h-3zM12 10h3v1h-3zM16 10h3v1h-3zM6 11h3v1h-3zM12 11h3v1h-3zM16 11h1v1h-1zM6 12h1v1h-1zM9 12h5v1h-5zM8 13h6v1h-6zM15 13h1v1h-1zM10 14h5v1h-5zM11 15h3v1h-3zM9 16h1v1h-1zM9 18h1v1h-1z'/%3E%3Cpath fill='%2359eb8e' d='M10 9h3v1h-3zM9 10h3v1h-3zM9 11h3v1h-3zM7 12h2v1h-2zM10 16h1v1h-1z'/%3E%3Cpath fill='%2345e8d2' d='M17 11h2v1h-2zM16 12h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM14 15h1v1h-1zM11 16h2v1h-2zM9 17h2v1h-2zM10 18h1v1h-1zM14 18h1v1h-1z'/%3E%3Cpath fill='%23c9ff8a' d='M7 5h3v1h-3zM6 6h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM6 9h4v1h-4zM17 12h2v1h-2zM16 13h3v1h-3zM16 14h2v1h-2zM15 15h3v1h-3zM13 16h4v1h-4zM11 17h5v1h-5zM11 18h3v1h-3z'/%3E%3Cpath fill='%23f4ffea' d='M7 6h3v1h-3zM6 7h4v1h-4zM6 8h4v1h-4z'/%3E%3C/svg%3E");
+	/* 1: Support Sapphire (靛蓝·支援) */
+	--ffx-svg-materia-1: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' shape-rendering='crispEdges'%3E%3Cpath fill='%2307122e' d='M7 1h8v1h-8zM5 2h2v1h-2zM15 2h2v1h-2zM4 3h1v1h-1zM16 3h2v1h-2zM3 4h1v1h-1zM17 4h2v1h-2zM2 5h1v1h-1zM18 5h2v1h-2zM2 6h1v1h-1zM18 6h2v1h-2zM1 7h1v1h-1zM19 7h2v1h-2zM1 8h1v1h-1zM19 8h2v1h-2zM1 9h1v1h-1zM19 9h2v1h-2zM1 10h1v1h-1zM20 10h1v1h-1zM1 11h1v1h-1zM20 11h1v1h-1zM1 12h1v1h-1zM19 12h2v1h-2zM1 13h1v1h-1zM19 13h2v1h-2zM1 14h2v1h-2zM19 14h2v1h-2zM2 15h1v1h-1zM18 15h2v1h-2zM2 16h2v1h-2zM18 16h2v1h-2zM3 17h2v1h-2zM17 17h2v1h-2zM4 18h3v1h-3zM15 18h3v1h-3zM5 19h5v1h-5zM12 19h5v1h-5zM7 20h8v1h-8z'/%3E%3Cpath fill='%230d296b' d='M14 2h1v1h-1zM15 3h1v1h-1zM16 4h1v1h-1zM17 5h1v1h-1zM17 6h1v1h-1zM17 7h2v1h-2zM18 8h1v1h-1zM19 10h1v1h-1zM19 11h1v1h-1zM2 13h1v1h-1zM3 15h2v1h-2zM4 16h2v1h-2zM5 17h3v1h-3zM7 18h1v1h-1zM10 19h1v1h-1z'/%3E%3Cpath fill='%231852bd' d='M7 2h1v1h-1zM12 2h2v1h-2zM5 3h1v1h-1zM9 3h6v1h-6zM4 4h1v1h-1zM7 4h9v1h-9zM3 5h1v1h-1zM6 5h1v1h-1zM11 5h6v1h-6zM5 6h1v1h-1zM12 6h5v1h-5zM2 7h1v1h-1zM4 7h1v1h-1zM14 7h3v1h-3zM4 8h1v1h-1zM14 8h4v1h-4zM3 9h1v1h-1zM5 9h1v1h-1zM15 9h4v1h-4zM3 10h3v1h-3zM15 10h1v1h-1zM2 11h4v1h-4zM15 11h1v1h-1zM2 12h5v1h-5zM14 12h2v1h-2zM3 13h5v1h-5zM13 13h2v1h-2zM3 14h7v1h-7zM12 14h2v1h-2zM5 15h8v1h-8zM6 16h3v1h-3zM17 16h1v1h-1zM8 17h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1zM11 19h1v1h-1z'/%3E%3Cpath fill='%232d88f0' d='M8 2h4v1h-4zM6 3h3v1h-3zM5 4h2v1h-2zM4 5h2v1h-2zM10 5h1v1h-1zM3 6h2v1h-2zM11 6h1v1h-1zM3 7h1v1h-1zM5 7h1v1h-1zM11 7h3v1h-3zM2 8h2v1h-2zM5 8h1v1h-1zM11 8h3v1h-3zM2 9h1v1h-1zM4 9h1v1h-1zM12 9h3v1h-3zM2 10h1v1h-1zM6 10h3v1h-3zM12 10h3v1h-3zM16 10h3v1h-3zM6 11h3v1h-3zM12 11h3v1h-3zM16 11h1v1h-1zM7 12h7v1h-7zM8 13h5v1h-5zM10 14h2v1h-2zM14 14h1v1h-1zM13 15h1v1h-1zM9 16h2v1h-2zM9 17h1v1h-1zM9 18h1v1h-1z'/%3E%3Cpath fill='%2366ccff' d='M10 9h2v1h-2zM9 10h3v1h-3zM9 11h3v1h-3zM15 13h1v1h-1z'/%3E%3Cpath fill='%238f85ff' d='M17 11h2v1h-2zM16 12h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM14 15h1v1h-1zM11 16h2v1h-2zM10 17h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1z'/%3E%3Cpath fill='%23b8f9ff' d='M7 5h3v1h-3zM6 6h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM6 9h4v1h-4zM17 12h2v1h-2zM16 13h3v1h-3zM16 14h2v1h-2zM15 15h3v1h-3zM13 16h4v1h-4zM11 17h5v1h-5zM11 18h3v1h-3z'/%3E%3Cpath fill='%23f2fbff' d='M7 6h3v1h-3zM6 7h4v1h-4zM6 8h4v1h-4z'/%3E%3C/svg%3E");
+	/* 2: Command Topaz (明黄·指令) */
+	--ffx-svg-materia-2: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' shape-rendering='crispEdges'%3E%3Cpath fill='%23211103' d='M7 1h8v1h-8zM5 2h2v1h-2zM15 2h2v1h-2zM4 3h1v1h-1zM16 3h2v1h-2zM3 4h1v1h-1zM17 4h2v1h-2zM2 5h1v1h-1zM18 5h2v1h-2zM2 6h1v1h-1zM18 6h2v1h-2zM1 7h1v1h-1zM19 7h2v1h-2zM1 8h1v1h-1zM19 8h2v1h-2zM1 9h1v1h-1zM19 9h2v1h-2zM1 10h1v1h-1zM20 10h1v1h-1zM1 11h1v1h-1zM20 11h1v1h-1zM1 12h1v1h-1zM19 12h2v1h-2zM1 13h1v1h-1zM19 13h2v1h-2zM1 14h2v1h-2zM19 14h2v1h-2zM2 15h1v1h-1zM18 15h2v1h-2zM2 16h2v1h-2zM18 16h2v1h-2zM3 17h2v1h-2zM17 17h2v1h-2zM4 18h3v1h-3zM15 18h3v1h-3zM5 19h5v1h-5zM12 19h5v1h-5zM7 20h8v1h-8z'/%3E%3Cpath fill='%235e2f06' d='M14 2h1v1h-1zM15 3h1v1h-1zM16 4h1v1h-1zM17 5h1v1h-1zM17 6h1v1h-1zM17 7h2v1h-2zM18 8h1v1h-1zM19 10h1v1h-1zM19 11h1v1h-1zM2 13h1v1h-1zM3 15h2v1h-2zM4 16h2v1h-2zM5 17h2v1h-2zM7 18h1v1h-1zM10 19h1v1h-1z'/%3E%3Cpath fill='%23ad5d08' d='M7 2h1v1h-1zM12 2h2v1h-2zM5 3h1v1h-1zM9 3h6v1h-6zM4 4h1v1h-1zM7 4h9v1h-9zM3 5h1v1h-1zM6 5h1v1h-1zM10 5h7v1h-7zM5 6h1v1h-1zM14 6h3v1h-3zM2 7h1v1h-1zM4 7h1v1h-1zM14 7h3v1h-3zM4 8h1v1h-1zM15 8h3v1h-3zM3 9h1v1h-1zM5 9h1v1h-1zM15 9h4v1h-4zM3 10h1v1h-1zM5 10h1v1h-1zM15 10h1v1h-1zM2 11h4v1h-4zM15 11h1v1h-1zM2 12h5v1h-5zM14 12h2v1h-2zM3 13h5v1h-5zM13 13h2v1h-2zM3 14h6v1h-6zM12 14h2v1h-2zM5 15h4v1h-4zM10 15h3v1h-3zM6 16h2v1h-2zM17 16h1v1h-1zM7 17h2v1h-2zM16 17h1v1h-1zM8 18h1v1h-1zM11 19h1v1h-1z'/%3E%3Cpath fill='%23e69f12' d='M8 2h4v1h-4zM6 3h3v1h-3zM5 4h2v1h-2zM4 5h2v1h-2zM3 6h2v1h-2zM11 6h3v1h-3zM3 7h1v1h-1zM5 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM2 8h2v1h-2zM5 8h1v1h-1zM13 8h2v1h-2zM2 9h1v1h-1zM4 9h1v1h-1zM13 9h2v1h-2zM2 10h1v1h-1zM4 10h1v1h-1zM6 10h3v1h-3zM12 10h3v1h-3zM16 10h3v1h-3zM6 11h3v1h-3zM12 11h3v1h-3zM16 11h1v1h-1zM7 12h4v1h-4zM12 12h2v1h-2zM8 13h5v1h-5zM15 13h1v1h-1zM9 14h3v1h-3zM14 14h1v1h-1zM9 15h1v1h-1zM13 15h1v1h-1zM8 16h3v1h-3zM9 17h1v1h-1zM9 18h1v1h-1z'/%3E%3Cpath fill='%23ffd842' d='M12 7h1v1h-1zM11 8h2v1h-2zM10 9h3v1h-3zM9 10h3v1h-3zM9 11h3v1h-3zM11 12h1v1h-1z'/%3E%3Cpath fill='%23ff9b36' d='M17 11h2v1h-2zM16 12h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM14 15h1v1h-1zM11 16h2v1h-2zM10 17h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1z'/%3E%3Cpath fill='%23fff49c' d='M7 5h3v1h-3zM6 6h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM6 9h4v1h-4zM17 12h2v1h-2zM16 13h3v1h-3zM16 14h2v1h-2zM15 15h3v1h-3zM13 16h4v1h-4zM11 17h5v1h-5zM11 18h3v1h-3z'/%3E%3Cpath fill='%23fffded' d='M7 6h3v1h-3zM6 7h4v1h-4zM6 8h4v1h-4z'/%3E%3C/svg%3E");
+	/* 3: Independent Amethyst (紫晶·独立) */
+	--ffx-svg-materia-3: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' shape-rendering='crispEdges'%3E%3Cpath fill='%23180629' d='M7 1h8v1h-8zM5 2h2v1h-2zM15 2h2v1h-2zM4 3h1v1h-1zM16 3h2v1h-2zM3 4h1v1h-1zM17 4h2v1h-2zM2 5h1v1h-1zM18 5h2v1h-2zM2 6h1v1h-1zM18 6h2v1h-2zM1 7h1v1h-1zM19 7h2v1h-2zM1 8h1v1h-1zM19 8h2v1h-2zM1 9h1v1h-1zM19 9h2v1h-2zM1 10h1v1h-1zM20 10h1v1h-1zM1 11h1v1h-1zM20 11h1v1h-1zM1 12h1v1h-1zM19 12h2v1h-2zM1 13h1v1h-1zM19 13h2v1h-2zM1 14h2v1h-2zM19 14h2v1h-2zM2 15h1v1h-1zM18 15h2v1h-2zM2 16h2v1h-2zM18 16h2v1h-2zM3 17h2v1h-2zM17 17h2v1h-2zM4 18h3v1h-3zM15 18h3v1h-3zM5 19h5v1h-5zM12 19h5v1h-5zM7 20h8v1h-8z'/%3E%3Cpath fill='%233e126b' d='M14 2h1v1h-1zM15 3h1v1h-1zM16 4h1v1h-1zM17 5h1v1h-1zM17 6h1v1h-1zM17 7h2v1h-2zM18 8h1v1h-1zM19 10h1v1h-1zM19 11h1v1h-1zM3 15h2v1h-2zM4 16h2v1h-2zM5 17h3v1h-3zM7 18h1v1h-1zM10 19h1v1h-1z'/%3E%3Cpath fill='%237323b5' d='M7 2h1v1h-1zM12 2h2v1h-2zM5 3h1v1h-1zM9 3h6v1h-6zM4 4h1v1h-1zM7 4h9v1h-9zM3 5h1v1h-1zM6 5h1v1h-1zM10 5h2v1h-2zM13 5h4v1h-4zM5 6h1v1h-1zM12 6h5v1h-5zM2 7h1v1h-1zM4 7h2v1h-2zM14 7h3v1h-3zM4 8h1v1h-1zM14 8h4v1h-4zM3 9h3v1h-3zM15 9h4v1h-4zM3 10h3v1h-3zM15 10h1v1h-1zM2 11h4v1h-4zM15 11h1v1h-1zM2 12h5v1h-5zM14 12h2v1h-2zM2 13h4v1h-4zM14 13h1v1h-1zM3 14h7v1h-7zM13 14h1v1h-1zM5 15h8v1h-8zM6 16h3v1h-3zM17 16h1v1h-1zM8 17h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1zM11 19h1v1h-1z'/%3E%3Cpath fill='%23ad47eb' d='M8 2h4v1h-4zM6 3h3v1h-3zM5 4h2v1h-2zM4 5h2v1h-2zM12 5h1v1h-1zM3 6h2v1h-2zM11 6h1v1h-1zM3 7h1v1h-1zM11 7h3v1h-3zM2 8h2v1h-2zM5 8h1v1h-1zM11 8h3v1h-3zM2 9h1v1h-1zM12 9h3v1h-3zM2 10h1v1h-1zM6 10h3v1h-3zM12 10h3v1h-3zM16 10h3v1h-3zM6 11h2v1h-2zM12 11h3v1h-3zM16 11h1v1h-1zM7 12h7v1h-7zM6 13h8v1h-8zM15 13h1v1h-1zM10 14h3v1h-3zM14 14h1v1h-1zM13 15h1v1h-1zM9 16h2v1h-2zM9 17h1v1h-1zM9 18h1v1h-1z'/%3E%3Cpath fill='%23d88eff' d='M10 9h2v1h-2zM9 10h3v1h-3zM8 11h4v1h-4z'/%3E%3Cpath fill='%23ff66c7' d='M17 11h2v1h-2zM16 12h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM14 15h1v1h-1zM11 16h2v1h-2zM10 17h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1z'/%3E%3Cpath fill='%23f4ccff' d='M7 5h3v1h-3zM6 6h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM6 9h4v1h-4zM17 12h2v1h-2zM16 13h3v1h-3zM16 14h2v1h-2zM15 15h3v1h-3zM13 16h4v1h-4zM11 17h5v1h-5zM11 18h3v1h-3z'/%3E%3Cpath fill='%23fdf4ff' d='M7 6h3v1h-3zM6 7h4v1h-4zM6 8h4v1h-4z'/%3E%3C/svg%3E");
+	/* 4: Summon Ruby (绯红·召唤) */
+	--ffx-svg-materia-4: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' shape-rendering='crispEdges'%3E%3Cpath fill='%2326060d' d='M7 1h8v1h-8zM5 2h2v1h-2zM15 2h2v1h-2zM4 3h1v1h-1zM16 3h2v1h-2zM3 4h1v1h-1zM17 4h2v1h-2zM2 5h1v1h-1zM18 5h2v1h-2zM2 6h1v1h-1zM18 6h2v1h-2zM1 7h1v1h-1zM19 7h2v1h-2zM1 8h1v1h-1zM19 8h2v1h-2zM1 9h1v1h-1zM19 9h2v1h-2zM1 10h1v1h-1zM20 10h1v1h-1zM1 11h1v1h-1zM20 11h1v1h-1zM1 12h1v1h-1zM19 12h2v1h-2zM1 13h1v1h-1zM19 13h2v1h-2zM1 14h2v1h-2zM19 14h2v1h-2zM2 15h1v1h-1zM18 15h2v1h-2zM2 16h2v1h-2zM18 16h2v1h-2zM3 17h2v1h-2zM17 17h2v1h-2zM4 18h3v1h-3zM15 18h3v1h-3zM5 19h5v1h-5zM12 19h5v1h-5zM7 20h8v1h-8z'/%3E%3Cpath fill='%23630a20' d='M14 2h1v1h-1zM15 3h1v1h-1zM16 4h1v1h-1zM17 5h1v1h-1zM17 6h1v1h-1zM17 7h2v1h-2zM18 8h1v1h-1zM19 10h1v1h-1zM19 11h1v1h-1zM2 13h1v1h-1zM3 15h1v1h-1zM4 16h2v1h-2zM5 17h3v1h-3zM7 18h1v1h-1zM10 19h1v1h-1z'/%3E%3Cpath fill='%23b01438' d='M7 2h1v1h-1zM12 2h2v1h-2zM5 3h1v1h-1zM9 3h6v1h-6zM4 4h1v1h-1zM7 4h9v1h-9zM3 5h1v1h-1zM6 5h1v1h-1zM10 5h1v1h-1zM12 5h5v1h-5zM5 6h1v1h-1zM12 6h5v1h-5zM2 7h1v1h-1zM4 7h2v1h-2zM14 7h3v1h-3zM4 8h1v1h-1zM14 8h4v1h-4zM3 9h3v1h-3zM15 9h4v1h-4zM3 10h3v1h-3zM15 10h1v1h-1zM2 11h4v1h-4zM15 11h1v1h-1zM2 12h5v1h-5zM14 12h2v1h-2zM3 13h5v1h-5zM13 13h2v1h-2zM3 14h4v1h-4zM8 14h2v1h-2zM12 14h2v1h-2zM4 15h9v1h-9zM6 16h3v1h-3zM17 16h1v1h-1zM8 17h1v1h-1zM16 17h1v1h-1zM8 18h1v1h-1zM11 19h1v1h-1z'/%3E%3Cpath fill='%23eb2d52' d='M8 2h4v1h-4zM6 3h3v1h-3zM5 4h2v1h-2zM4 5h2v1h-2zM11 5h1v1h-1zM3 6h2v1h-2zM11 6h1v1h-1zM3 7h1v1h-1zM11 7h3v1h-3zM2 8h2v1h-2zM5 8h1v1h-1zM11 8h3v1h-3zM2 9h1v1h-1zM12 9h3v1h-3zM2 10h1v1h-1zM6 10h3v1h-3zM12 10h3v1h-3zM16 10h3v1h-3zM6 11h3v1h-3zM12 11h3v1h-3zM16 11h1v1h-1zM7 12h3v1h-3zM11 12h3v1h-3zM8 13h1v1h-1zM10 13h3v1h-3zM15 13h1v1h-1zM7 14h1v1h-1zM10 14h2v1h-2zM14 14h1v1h-1zM13 15h1v1h-1zM9 16h2v1h-2zM9 17h1v1h-1zM9 18h1v1h-1z'/%3E%3Cpath fill='%23ff6b84' d='M10 9h2v1h-2zM9 10h3v1h-3zM9 11h3v1h-3zM10 12h1v1h-1zM9 13h1v1h-1z'/%3E%3Cpath fill='%23cc4dff' d='M17 11h2v1h-2zM16 12h1v1h-1zM15 14h1v1h-1zM18 14h1v1h-1zM14 15h1v1h-1zM11 16h2v1h-2zM10 17h1v1h-1zM10 18h1v1h-1zM14 18h1v1h-1z'/%3E%3Cpath fill='%23ffc78c' d='M7 5h3v1h-3zM6 6h1v1h-1zM10 6h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM6 9h4v1h-4zM17 12h2v1h-2zM16 13h3v1h-3zM16 14h2v1h-2zM15 15h3v1h-3zM13 16h4v1h-4zM11 17h5v1h-5zM11 18h3v1h-3z'/%3E%3Cpath fill='%23fff2ec' d='M7 6h3v1h-3zM6 7h4v1h-4zM6 8h4v1h-4z'/%3E%3C/svg%3E");
+}

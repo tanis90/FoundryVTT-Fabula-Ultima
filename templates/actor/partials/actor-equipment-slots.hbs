@@ -10,9 +10,9 @@
         <!-- Vehicle Armor Module -->
 		{{#with actor.system.vehicle.armor as |item|}}
 			<div class="item vehicle-armor-slot button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}">
-				<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.ClassFeatureArmorModule'}}<br>{{item.name}}">
+				<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.ClassFeatureArmorModule'}}<br>{{pfuDisplayName item}}">
 					<i class="ra ra-helmet ra-1xh"></i>
-					<span class="equipped-item-content">{{item.name}}</span>
+					<span class="equipped-item-content">{{pfuDisplayName item}}</span>
 				</div>
 			</div>
         {{else}}
@@ -28,9 +28,9 @@
         <!-- Regular Armor Slot -->
 		{{#with (pfuLookupById actor.items actor.system.equipped.armor) as |item|}}
 			<div class="armor-hand button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}">
-				<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.Armor'}}<br>{{ item.name }}">
+				<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.Armor'}}<br>{{pfuDisplayName item}}">
 					<i class="{{ pfuEquipmentIconClass item @root.actor.system.equipped }}"></i>
-					<span class="equipped-item-content">{{ item.name }}</span>
+					<span class="equipped-item-content">{{pfuDisplayName item}}</span>
 				</div>
 			</div>
 		{{else}}
@@ -46,20 +46,20 @@
         <!-- Vehicle Weapon Modules -->
         {{#each actor.system.vehicle.weapons as |item|}}
             <div class="item vehicle-weapon-slot button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}">
-                <div class="equipped-item gap-5" data-tooltip="{{localize 'FU.ClassFeatureWeaponModule'}}<br>{{item.name}}">
+                <div class="equipped-item gap-5" data-tooltip="{{localize 'FU.ClassFeatureWeaponModule'}}<br>{{pfuDisplayName item}}">
                     {{#if item.system.data.isShield}}
                     <i class="ra ra-shield ra-1x"></i>
                     {{else}}
                     <i class="ra ra-crossed-swords ra-1x"></i>
                     {{/if}}
-                    <span class="equipped-item-content">{{item.name}}</span>
+                    <span class="equipped-item-content">{{pfuDisplayName item}}</span>
                 </div>
             </div>
         {{/each}}
         <!-- Phantom Hand Slot -->
 		{{#with (pfuLookupById actor.items actor.system.equipped.phantom) as |item|}}
 			<div class="phantom-hand button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}" style="flex: none;">
-				<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.PhantomHand'}}<br>{{item.name}}"
+				<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.PhantomHand'}}<br>{{pfuDisplayName item}}"
 					style="margin:-1px;">
 					<i class="ra ra-daggers ra-1x"></i>
 				</div>
@@ -70,18 +70,18 @@
         {{#if (and actor.system.equipped.mainHand actor.system.equipped.offHand (eq actor.system.equipped.mainHand actor.system.equipped.offHand))}}
 			{{#with (pfuLookupById actor.items actor.system.equipped.mainHand) as |item|}}
 				<div class="two-hand button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}"
-					data-tooltip="{{localize 'FU.TwoHanded'}}<br>{{ item.name }}">
+					data-tooltip="{{localize 'FU.TwoHanded'}}<br>{{pfuDisplayName item}}">
 					<div class="equipped-item gap-5">
 						<i class="{{ pfuEquipmentIconClass item @root.actor.system.equipped }}"
 							style="color: inherit !important; font-size: 1.25rem; -webkit-text-stroke: transparent;"></i>
-						<span class="equipped-item-content">{{ item.name }}</span>
+						<span class="equipped-item-content">{{pfuDisplayName item}}</span>
 					</div>
 				</div>
         	{{/with}}
         <!-- Phantom Hand Slot -->
 			{{#with (pfuLookupById actor.items actor.system.equipped.phantom) as |item|}}
 				<div class="phantom-hand button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}" style="flex: none;">
-					<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.PhantomHand'}}<br>{{item.name}}"
+					<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.PhantomHand'}}<br>{{pfuDisplayName item}}"
 						style="margin: -1px;">
 						<i class="ra ra-daggers ra-1x"></i>
 					</div>
@@ -91,9 +91,9 @@
         <!-- Main Hand Slot -->
 			{{#with (pfuLookupById actor.items actor.system.equipped.mainHand) as |item|}}
 				<div class="left-hand button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}">
-					<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.MainHand'}}<br>{{ item.name }}">
+					<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.MainHand'}}<br>{{pfuDisplayName item}}">
 						<i class="{{ pfuEquipmentIconClass item @root.actor.system.equipped }}"></i>
-						<span class="equipped-item-content">{{ item.name }}</span>
+						<span class="equipped-item-content">{{pfuDisplayName item}}</span>
 					</div>
 				</div>
             {{else}}
@@ -107,7 +107,7 @@
         <!-- Phantom Hand Slot -->
 			{{#with (pfuLookupById actor.items actor.system.equipped.phantom) as |item|}}
 				<div class="phantom-hand button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}" style="flex: none;">
-					<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.PhantomHand'}}<br>{{item.name}}"
+					<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.PhantomHand'}}<br>{{pfuDisplayName item}}"
 						style="margin:-1px;">
 						<i class="ra ra-daggers ra-1x"></i>
 					</div>
@@ -116,13 +116,13 @@
         <!-- Off Hand Slot -->
 			{{#with (pfuLookupById actor.items actor.system.equipped.offHand) as |item|}}
 				<div class="right-hand button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}">
-					<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.OffHand'}}<br>{{ item.name }}">
+					<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.OffHand'}}<br>{{pfuDisplayName item}}">
 						{{#if (eq item.type "shield")}}
 						<i class="ra ra-shield ra-1x"></i>
 						{{else if (eq item.type "weapon")}}
 						<i class="ra ra-plain-dagger ra-1xh ra-rotate-180"></i>
 						{{/if}}
-						<span class="equipped-item-content">{{ item.name }}</span>
+						<span class="equipped-item-content">{{pfuDisplayName item}}</span>
 					</div>
 				</div>
 					{{else}}
@@ -138,9 +138,9 @@
     <!-- Accessory Slot -->
 	{{#with (pfuLookupById actor.items actor.system.equipped.accessory) as |item|}}
 		<div class="acc-hand button-style slot-style rollable" data-action="roll" data-roll-type="item" data-item-id="{{item.id}}">
-			<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.Accessory'}}<br>{{ item.name }}">
+			<div class="equipped-item gap-5" data-tooltip="{{localize 'FU.Accessory'}}<br>{{pfuDisplayName item}}">
 				<i class="{{ pfuEquipmentIconClass item @root.actor.system.equipped }}"></i>
-				<span class="equipped-item-content">{{ item.name }}</span>
+				<span class="equipped-item-content">{{pfuDisplayName item}}</span>
 			</div>
 		</div>
 	{{else}}

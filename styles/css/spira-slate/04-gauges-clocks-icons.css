@@ -1,0 +1,902 @@
+/* ==========================================================================
+   Final Fantasy X — Spira Slate & Pearl Design System (Scheme A) · Module 04
+   Slim Obsidian Energy Gauges · `\` 45° Slash Pearl Value Plaques
+   · Astrolabe Progress Clocks · 32x32 Pixel Icon Sharpness
+   --------------------------------------------------------------------------
+   Loaded from spira-slate/index.css after modules 01-03, so every rule here
+   outranks the legacy component stylesheets (barmeter.css / resource.css /
+   progress.css / tags.css / icons.css) without touching them.
+
+   Design language: FF10 HD Remaster main menu + Customize screen.
+     - 8px obsidian track, violet-silver frame, warm gold -> sunset orange fill
+     - Zero-radius brushed pearl `\`-slash plaques with deep-ink numerals
+     - Obsidian clock disc, double pearl ring, astral gold-amber slices
+     - Nearest-neighbour 32x32 sprites on a deep-obsidian indigo tray
+   Owner: module 04. Only this file is edited.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. SLIM OBSIDIAN ENERGY GAUGES (HP / MP / IP / XP / Level / Zero Power)
+   --------------------------------------------------------------------------
+   The legacy barmeter.css paints a horizontal 90deg fade to 50% white (the
+   "dirty white fade") plus an engraved black inner bevel and a 16px height.
+   Here the bar becomes a fixed 8px obsidian register window: hard 1px
+   near-black well, 1px violet-silver frame, and a luminous hue-shifted fill
+   whose only shading is a 1px top-edge light strip.
+   ========================================================================== */
+
+/* ---- Shared track ------------------------------------------------------- */
+.projectfu .bar-progress {
+	height: 8px !important;
+	min-height: 8px !important;
+	max-height: 8px !important;
+	background: #080812 !important;
+	background-image: none !important;
+	border: 1px solid #6f6a9e !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 2px 0 #050510,
+		inset 0 1px 0 rgba(0, 0, 0, 0.85) !important;
+	overflow: hidden !important;
+	position: relative;
+	font-size: 0;
+	line-height: 0;
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+/* The legacy .diag clipping is purely decorative and would shear the frame */
+.projectfu .bar-progress.diag {
+	-webkit-clip-path: none !important;
+	clip-path: none !important;
+	margin-left: 0 !important;
+}
+
+/* Keep the 8px window legible in an OS-forced high-contrast palette */
+@media (forced-colors: active) {
+	.projectfu .bar-progress,
+	.projectfu .bar-progress-segmented,
+	.projectfu .pfu-progress__bar,
+	.projectfu .cell-progress-bar .cell-progress-bar__track {
+		border: 1px solid CanvasText !important;
+	}
+}
+
+/* ---- Shared fill -------------------------------------------------------- */
+.projectfu .bar-progress-bar {
+	height: 100%;
+	max-width: 100%;
+	border: none !important;
+	border-radius: 0 !important;
+	background-repeat: no-repeat !important;
+	background-size: 100% 100% !important;
+	box-shadow: none !important;
+	position: relative;
+	-webkit-transition: width 500ms ease-in-out;
+	transition: width 500ms ease-in-out;
+}
+
+/* 1px soft inner edge so the fill never bleeds into the frame */
+.projectfu .bar-progress-bar::before {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	pointer-events: none;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.22);
+}
+
+/* 1px bright top-edge strip: the polished glass sheen on the energy fill */
+.projectfu .bar-progress-bar::after {
+	content: '';
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	height: 1px;
+	background: rgba(255, 255, 255, 0.62);
+	pointer-events: none;
+}
+
+.projectfu .bar-progress-bar.diag {
+	-webkit-clip-path: none !important;
+	clip-path: none !important;
+	margin-left: 0 !important;
+}
+
+/* ---- Per-resource luminous fills ---------------------------------------- */
+/* HP — clear mint emerald */
+.projectfu .bar-hp {
+	background-color: #2ec484 !important;
+	background-image: linear-gradient(90deg, #2ec484 0%, #81deaf 100%) !important;
+	box-shadow: none !important;
+}
+
+/* Crisis HP — crimson rose */
+.projectfu .bar-hp-crisis {
+	background-color: #d92b44 !important;
+	background-image: linear-gradient(90deg, #d92b44 0%, #ff8596 100%) !important;
+	box-shadow: none !important;
+}
+
+/* MP — phantom violet */
+.projectfu .bar-mp {
+	background-color: #7d56d6 !important;
+	background-image: linear-gradient(90deg, #7d56d6 0%, #ceb1f3 100%) !important;
+	box-shadow: none !important;
+}
+
+/* IP / XP (project) / Level — iconic FF10 warm gold -> sunset orange */
+.projectfu .bar-ip,
+.projectfu .bar-project,
+.projectfu .bar-level {
+	background-color: #fbd005 !important;
+	background-image: linear-gradient(90deg, #fbd005 0%, #ff7a2a 55%, #fd5400 100%) !important;
+	box-shadow: none !important;
+}
+
+/* Zero Power — starlight ice cyan -> phantom violet */
+.projectfu .bar-zeropower {
+	background-color: #5ff4f3 !important;
+	background-image: linear-gradient(90deg, #5ff4f3 0%, #8e83e3 100%) !important;
+	box-shadow: none !important;
+}
+
+/* Any untyped gauge (LV / track bars) falls back to the golden-orange fill */
+.projectfu .bar-progress-bar:not(.bar-hp):not(.bar-mp):not(.bar-ip):not(.bar-project):not(.bar-level):not(.bar-hp-crisis):not(.bar-zeropower) {
+	background-color: #fbd005 !important;
+	background-image: linear-gradient(90deg, #fbd005 0%, #ff7a2a 55%, #fd5400 100%) !important;
+}
+
+/* ---- Segmented gauge (IP pips, .bar-progress-segmented) ----------------- */
+.projectfu .bar-progress-segmented {
+	height: 8px !important;
+	min-height: 8px !important;
+	max-height: 8px !important;
+	display: flex;
+	justify-content: space-between;
+	align-items: stretch;
+	gap: 2px !important;
+	padding: 1px !important;
+	background: #080812 !important;
+	background-image: none !important;
+	border: 1px solid #6f6a9e !important;
+	border-radius: 0 !important;
+	box-shadow:
+		0 2px 0 #050510,
+		inset 0 1px 0 rgba(0, 0, 0, 0.85) !important;
+	overflow: hidden !important;
+	position: relative;
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+.projectfu .bar-progress-segmented .bar-progress-segmented__segment {
+	flex: 1 1 0;
+	min-width: 0;
+	height: 100%;
+	border-radius: 0 !important;
+	background-color: #fbd005 !important;
+	background-image: linear-gradient(90deg, #fbd005 0%, #ff7a2a 55%, #fd5400 100%) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
+}
+
+/* Inactive pip: deep indigo, keeps the notch readable against the obsidian well */
+.projectfu .bar-progress-segmented .bar-progress-segmented__segment.bar-progress-segmented__segment--inactive {
+	background-color: #1b1a30 !important;
+	background-image: none !important;
+	box-shadow: none !important;
+}
+
+/* ---- Crisis threshold hairline ------------------------------------------ */
+.projectfu .center-line {
+	width: 1px !important;
+	background: #b3b0cb !important;
+	background-color: #b3b0cb !important;
+	box-shadow: none !important;
+}
+
+.projectfu .center-line.diag {
+	-webkit-transform: translateX(-50%) !important;
+	-ms-transform: translateX(-50%) !important;
+	transform: translateX(-50%) !important;
+	margin-left: 0 !important;
+}
+
+/* The dashboard crisis carets keep the floating ink outline */
+.projectfu .crisis-restore i {
+	text-shadow: var(--ffx-text-outline);
+}
+
+/* ---- Inline numeric readout that sits on top of gauges ------------------ */
+.projectfu .bar-value {
+	color: var(--ffx-ink);
+	text-shadow: var(--ffx-text-outline);
+	font-family: var(--ffx-font-num);
+	font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ==========================================================================
+   2. SOUL COMPONENT — `\` 45° SLASH PEARL VALUE PLAQUE
+   --------------------------------------------------------------------------
+   Replaces the legacy 999px capsule with a brushed pearl-silver name-plate:
+   the ::before draws an identical `\` top-left -> bottom-right slash to the
+   header name plate (clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%)),
+   leaving a zero-radius U-shaped plaque with a polished top hairline and a
+   2px near-black recessed bottom groove. Numerals are deep ink with NO
+   outline so "25/45" and "6/6" stay crisp and never clip.
+   ========================================================================== */
+
+.projectfu .resource-value-wrapper {
+	position: relative;
+	isolation: isolate;
+	display: inline-flex;
+	align-items: center;
+	flex: 0 0 auto;
+	height: 24px;
+	min-width: 60px;
+	width: auto !important;
+	padding: 0 0.55rem 0 0.9rem;
+	border: none !important;
+	border-radius: 0 !important;
+	background: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	color: var(--ffx-ink-on-pearl) !important;
+	font-family: var(--ffx-font-num) !important;
+	font-variant-numeric: tabular-nums lining-nums;
+	font-size: 0.95rem;
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: 0.01em;
+	white-space: nowrap;
+	text-shadow: none !important;
+	-webkit-appearance: none;
+	appearance: none;
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
+	place-self: flex-end;
+}
+
+/* The `\` 45° brushed-pearl U-shaped backing */
+.projectfu .resource-value-wrapper::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background:
+		linear-gradient(180deg, #cac7e2 0 1px, transparent 1px 40%, rgba(205, 197, 234, 0.4) 100%),
+		linear-gradient(0deg, #0b0a24 0 2px, transparent 2px),
+		var(--ffx-pearl-gradient);
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%);
+}
+
+.projectfu .resource-value-wrapper input.resource-value-current {
+	position: static;
+	width: 2.6ch;
+	min-width: 2.6ch;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	border: none !important;
+	border-radius: 0 !important;
+	outline: none !important;
+	background: transparent !important;
+	background-image: none !important;
+	box-shadow: none !important;
+	color: #12131f !important;
+	text-shadow: none !important;
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: 700;
+	line-height: 1;
+	text-align: right;
+	-moz-appearance: textfield;
+	appearance: textfield;
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+/* Strip the number spinner so a 3-digit value keeps its full cell width */
+.projectfu .resource-value-wrapper input.resource-value-current::-webkit-outer-spin-button,
+.projectfu .resource-value-wrapper input.resource-value-current::-webkit-inner-spin-button {
+	-webkit-appearance: none !important;
+	appearance: none !important;
+	display: none !important;
+	margin: 0 !important;
+	width: 0 !important;
+	height: 0 !important;
+}
+
+/* Focus: the well deepens slightly under the editable numeral, no ring glow */
+.projectfu .resource-value-wrapper input.resource-value-current:focus-visible {
+	outline: none !important;
+	background: rgba(110, 104, 196, 0.2) !important;
+	box-shadow: inset 0 -1px 0 rgba(110, 104, 196, 0.45) !important;
+}
+
+.projectfu .resource-value-wrapper input.resource-value-current:focus {
+	outline: none !important;
+	background: rgba(110, 104, 196, 0.2) !important;
+	box-shadow: inset 0 -1px 0 rgba(110, 104, 196, 0.45) !important;
+}
+
+.projectfu .resource-value-wrapper .resource-value-divider {
+	position: static;
+	height: auto;
+	width: auto;
+	margin: 0 0.12rem;
+	padding: 0;
+	color: #4a4e68 !important;
+	font-family: inherit;
+	font-size: 0.9em;
+	font-weight: 700;
+	line-height: 1;
+	text-shadow: none !important;
+	pointer-events: none;
+}
+
+.projectfu .resource-value-wrapper .resource-value-max {
+	position: static;
+	height: auto;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	color: #12131f !important;
+	text-shadow: none !important;
+	font-family: inherit;
+	font-size: inherit;
+	font-weight: 700;
+	line-height: 1;
+	pointer-events: none;
+}
+
+/* Small IP variant: generous left rest so "6/6" never crowds the slash bevel */
+.projectfu .resource-value-wrapper.value-small {
+	height: 24px;
+	width: auto !important;
+	min-width: 56px;
+	padding: 0 0.5rem 0 0.85rem;
+	font-size: 0.88rem;
+}
+
+.projectfu .resource-value-wrapper.value-small input.resource-value-current {
+	width: 2.4ch;
+	min-width: 2.4ch;
+}
+
+/* ---- Tag chips (fu-tag / tag): 0-radius indigo-violet glass label ------- */
+.projectfu .pfu-tags .fu-tag,
+.projectfu .fu-tag {
+	border-radius: 0 !important;
+	background: linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	background-color: #4c4d85 !important;
+	background-image: linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	border: 1px solid #a8a5d0 !important;
+	border-bottom: 2px solid #0b0a24 !important;
+	color: #f4f4ff !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	box-shadow: inset 0 1px 0 rgba(168, 165, 208, 0.35) !important;
+	filter: none !important;
+	font-variant: normal;
+	letter-spacing: 0.04em;
+	line-height: 1.35;
+	padding: 0.08rem 0.5rem;
+}
+
+.projectfu .pfu-tags .fu-tag:hover,
+.projectfu .fu-tag:hover {
+	background: linear-gradient(90deg, #5c5da0 0%, #66557f 100%) !important;
+	background-color: #5c5da0 !important;
+	background-image: linear-gradient(90deg, #5c5da0 0%, #66557f 100%) !important;
+	border-color: #cac7e2 !important;
+	border-bottom-color: #0b0a24 !important;
+	color: #ffffff !important;
+}
+
+.projectfu .pfu-tags .fu-tag i,
+.projectfu .fu-tag i {
+	color: #dcdaf0 !important;
+}
+
+.projectfu .pfu-tags .fu-tag:hover i,
+.projectfu .fu-tag:hover i {
+	color: #ffffff !important;
+}
+
+/* Rank chips keep their semantic jewel tint inside the 0-radius frame */
+.projectfu .pfu-tags .fu-tag.soldier {
+	background: linear-gradient(90deg, #7a6500 0%, #a37a10 100%) !important;
+	background-color: #7a6500 !important;
+	background-image: linear-gradient(90deg, #7a6500 0%, #a37a10 100%) !important;
+	border-color: #f5cd17 !important;
+	border-bottom-color: #0b0a24 !important;
+	filter: none !important;
+}
+
+.projectfu .pfu-tags .fu-tag.elite {
+	background: linear-gradient(90deg, #a04400 0%, #c95a12 100%) !important;
+	background-color: #a04400 !important;
+	background-image: linear-gradient(90deg, #a04400 0%, #c95a12 100%) !important;
+	border-color: #ffb46e !important;
+	border-bottom-color: #0b0a24 !important;
+	filter: none !important;
+}
+
+.projectfu .pfu-tags .fu-tag.champion {
+	background: linear-gradient(90deg, #7d1620 0%, #a52433 100%) !important;
+	background-color: #7d1620 !important;
+	background-image: linear-gradient(90deg, #7d1620 0%, #a52433 100%) !important;
+	border-color: var(--ffx-crisis-2) !important;
+	border-bottom-color: #0b0a24 !important;
+	filter: none !important;
+}
+
+/* Generic .tag (item names / inline labels) — same family, ink-outlined text */
+.projectfu .tag {
+	border-radius: 0 !important;
+	background: linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	background-image: linear-gradient(90deg, #4c4d85 0%, #55476c 100%) !important;
+	border: 1px solid #a8a5d0 !important;
+	border-bottom: 2px solid #0b0a24 !important;
+	box-shadow: none !important;
+	color: #f4f4ff !important;
+	text-shadow: var(--ffx-text-outline) !important;
+	font-weight: 500;
+}
+
+/* ==========================================================================
+   3. ASTROLABE PROGRESS CLOCKS (.pfu-progress__segments)
+   --------------------------------------------------------------------------
+   Strips progress.css's mix-blend-mode: multiply (which destroys the dial on
+   the slate window) and its black blur shadows, then re-lays the clock as an
+   obsidian disc with a double pearl-silver ring, fine silver radial hairlines
+   and FF10 aurora-gold radial slices.
+   ========================================================================== */
+
+/* Remove the multiply wash entirely */
+.projectfu .pfu-progress__chat .pfu-progress__segments__container::after,
+.chat-message .pfu-progress__chat .pfu-progress__segments__container::after {
+	content: none !important;
+	background: none !important;
+	-webkit-mix-blend-mode: normal !important;
+	mix-blend-mode: normal !important;
+	opacity: 0 !important;
+	display: none !important;
+}
+
+.projectfu .pfu-progress__chat .pfu-progress__segments__container,
+.chat-message .pfu-progress__chat .pfu-progress__segments__container {
+	background-color: #0d0d18 !important;
+	border-radius: 50%;
+	-webkit-box-shadow: inset 0 0 0 1px #07070f;
+	box-shadow: inset 0 0 0 1px #07070f;
+}
+
+/* Clock disc: obsidian, the single circle-radius exception in the system */
+.projectfu .pfu-progress__segments,
+.chat-message .pfu-progress__segments {
+	border-radius: 50%;
+	background: #0d0d18 !important;
+	background-clip: padding-box;
+}
+
+/* Double pearl-silver ring: 2px pearl band + dark outer hairline + inner silver */
+.projectfu .pfu-progress__segments .foreground,
+.chat-message .pfu-progress__segments .foreground {
+	border: 2px solid #efeff7 !important;
+	border-radius: 50%;
+	-webkit-box-shadow:
+		0 0 0 1px #0a0b12,
+		inset 0 0 0 1px #7c848c !important;
+	box-shadow:
+		0 0 0 1px #0a0b12,
+		inset 0 0 0 1px #7c848c !important;
+}
+
+/* Radial separators between slices: fine silver hairlines, no glow */
+.projectfu .pfu-progress__segments .divider,
+.chat-message .pfu-progress__segments .divider {
+	background: #b3b0cb !important;
+	background-color: #b3b0cb !important;
+	-webkit-box-shadow: none !important;
+	box-shadow: none !important;
+}
+
+/* Slice inputs: unfilled = obsidian, filled = FF10 aurora gold-amber */
+.projectfu .pfu-progress__segments input[type='radio'].pie,
+.chat-message .pfu-progress__segments input[type='radio'].pie {
+	background-color: #0d0d18 !important;
+	background-image: none !important;
+	opacity: 1 !important;
+	-webkit-box-shadow: none !important;
+	box-shadow: none !important;
+	-webkit-transition: background-color 180ms ease, opacity 180ms ease;
+	transition: background-color 180ms ease, opacity 180ms ease;
+}
+
+.projectfu .pfu-progress__segments .pie:checked,
+.projectfu .pfu-progress__segments .pie:checked ~ .pie,
+.chat-message .pfu-progress__segments .pie:checked,
+.chat-message .pfu-progress__segments .pie:checked ~ .pie {
+	background-color: #e8a520 !important;
+	background-image: radial-gradient(circle at 50% 34%, #fff099 0%, #e8a520 58%, #9c5a14 100%) !important;
+	opacity: 1 !important;
+	-webkit-box-shadow: inset 0 0 0 1px rgba(255, 240, 153, 0.28) !important;
+	box-shadow: inset 0 0 0 1px rgba(255, 240, 153, 0.28) !important;
+}
+
+/* Hover preview: show the candidate fill dimmed without muddying the settled look */
+.projectfu .pfu-progress__segments .pie:hover,
+.projectfu .pfu-progress__segments .pie:hover ~ .pie,
+.chat-message .pfu-progress__segments .pie:hover,
+.chat-message .pfu-progress__segments .pie:hover ~ .pie {
+	background-color: #c98a22 !important;
+	background-image: radial-gradient(circle at 50% 34%, #fff099 0%, #c98a22 70%, #7a4410 100%) !important;
+	opacity: 0.8 !important;
+}
+
+/* Keep checked + hover solid so the resulting state is never ambiguous */
+.projectfu .pfu-progress__segments .pie:checked:hover,
+.projectfu .pfu-progress__segments .pie:checked:hover ~ .pie,
+.projectfu .pfu-progress__segments .pie:checked ~ .pie:hover,
+.projectfu .pfu-progress__segments .pie:checked ~ .pie:hover ~ .pie,
+.projectfu .pfu-progress__segments .pie:hover ~ .pie:checked,
+.projectfu .pfu-progress__segments .pie:hover ~ .pie:checked ~ .pie,
+.chat-message .pfu-progress__segments .pie:checked:hover,
+.chat-message .pfu-progress__segments .pie:checked:hover ~ .pie,
+.chat-message .pfu-progress__segments .pie:checked ~ .pie:hover,
+.chat-message .pfu-progress__segments .pie:checked ~ .pie:hover ~ .pie,
+.chat-message .pfu-progress__segments .pie:hover ~ .pie:checked,
+.chat-message .pfu-progress__segments .pie:hover ~ .pie:checked ~ .pie {
+	background-color: #e8a520 !important;
+	background-image: radial-gradient(circle at 50% 34%, #fff099 0%, #e8a520 58%, #9c5a14 100%) !important;
+	opacity: 1 !important;
+}
+
+/* ---- Linear clock bar (.pfu-progress__bar): 8px obsidian well + gold-orange fill */
+.projectfu .pfu-progress__bar,
+.chat-message .pfu-progress__bar {
+	height: 8px !important;
+	min-height: 8px !important;
+	max-height: 8px !important;
+	border: 1px solid #6f6a9e !important;
+	border-radius: 0 !important;
+	background: #080812 !important;
+	background-image: none !important;
+	-webkit-box-shadow:
+		0 2px 0 #050510,
+		inset 0 1px 0 rgba(0, 0, 0, 0.85) !important;
+	box-shadow:
+		0 2px 0 #050510,
+		inset 0 1px 0 rgba(0, 0, 0, 0.85) !important;
+	overflow: hidden !important;
+	font-size: 0;
+	line-height: 0;
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+.projectfu .pfu-progress__bar .bar,
+.chat-message .pfu-progress__bar .bar {
+	float: none;
+	position: relative;
+	height: 100%;
+	max-width: 100%;
+	border: none !important;
+	border-radius: 0 !important;
+	background-color: #fbd005 !important;
+	background-image: linear-gradient(90deg, #fbd005 0%, #ff7a2a 55%, #fd5400 100%) !important;
+	-webkit-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+	-webkit-transition: width 500ms ease-in-out;
+	transition: width 500ms ease-in-out;
+}
+
+/* Small numeric clock plaque: same `\` 0-radius pearl U-shape + deep ink numerals */
+.projectfu .pfu-progress__basic,
+.chat-message .pfu-progress__basic {
+	display: inline-block;
+	position: relative;
+	isolation: isolate;
+	z-index: 0;
+	border: none !important;
+	border-radius: 0 !important;
+	padding: 0 0.55rem 0 0.9rem;
+	background: transparent !important;
+	background-image: none !important;
+	color: #12131f !important;
+	text-shadow: none !important;
+	font-family: var(--ffx-font-num) !important;
+	font-variant-numeric: tabular-nums lining-nums;
+	font-weight: 700;
+	-webkit-box-shadow: none !important;
+	box-shadow: none !important;
+}
+
+.projectfu .pfu-progress__basic::before,
+.chat-message .pfu-progress__basic::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	background:
+		linear-gradient(180deg, #cac7e2 0 1px, transparent 1px 40%, rgba(205, 197, 234, 0.4) 100%),
+		linear-gradient(0deg, #0b0a24 0 2px, transparent 2px),
+		var(--ffx-pearl-gradient);
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 8px 100%);
+}
+
+/* ---- Table cell progress bar (shared 8px track language) ---------------- */
+.projectfu .cell-progress-bar .cell-progress-bar__track {
+	height: 8px !important;
+	min-height: 8px !important;
+	max-height: 8px !important;
+	border: 1px solid #6f6a9e !important;
+	border-radius: 0 !important;
+	background: #080812 !important;
+	background-image: none !important;
+	-webkit-box-shadow:
+		0 2px 0 #050510,
+		inset 0 1px 0 rgba(0, 0, 0, 0.85) !important;
+	box-shadow:
+		0 2px 0 #050510,
+		inset 0 1px 0 rgba(0, 0, 0, 0.85) !important;
+	overflow: hidden !important;
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+.projectfu .cell-progress-bar .cell-progress-bar__bar {
+	background-color: #fbd005 !important;
+	background-image: linear-gradient(90deg, #fbd005 0%, #ff7a2a 55%, #fd5400 100%) !important;
+	-webkit-box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+}
+
+/* ==========================================================================
+   4. 32x32 PIXEL ICON SHARPNESS & STATE SEPARATION
+   --------------------------------------------------------------------------
+   Sprites stay on a deep-obsidian indigo tray with 0-radius corners and
+   nearest-neighbour scaling; large artwork keeps smooth rendering. Dormant
+   vs active states are separated by opacity, saturation, gold frame and a
+   violet-glass active socket so a live effect reads at a glance.
+   ========================================================================== */
+
+/* ---- Crisp nearest-neighbour scaling for the 32x32 pixel sprites -------- */
+.projectfu .items-list .item .item-name .item-image img,
+.projectfu .items-list .effect .item-name .item-image img,
+.projectfu .fu-table img,
+.projectfu .fu-table .fu-table__cell img,
+.projectfu .combat-effects img,
+.projectfu .effect-icon-image,
+.projectfu .effect-icon-wrapper img,
+.projectfu .status-effect-toggle img,
+.projectfu .cell-effect-name .cell-effect-name__image {
+	image-rendering: -moz-crisp-edges;
+	image-rendering: -webkit-optimize-contrast;
+	image-rendering: crisp-edges;
+	image-rendering: pixelated !important;
+	-ms-interpolation-mode: nearest-neighbor;
+}
+
+/* Hardened variant: force crisp pixels even where a component wins on order */
+.projectfu .items-list .item .item-name .item-image img,
+.projectfu .items-list .effect .item-name .item-image img,
+.projectfu .status-effect-toggle img {
+	image-rendering: pixelated !important;
+}
+
+/* The large profile artwork is not a 32x32 sprite — keep it smooth so it
+   never turns into stair-stepped blocks (outranks candidates above). */
+.projectfu .sheet-header .item-profile-img,
+.projectfu .inline-effect-config .effect-icon {
+	image-rendering: auto !important;
+}
+
+.projectfu .profile-img,
+.projectfu .sheet-header .profile-img,
+.projectfu .item-profile-img {
+	image-rendering: auto !important;
+}
+
+/* Fallback for arbitrary png sprites rendered inside the sheet */
+.projectfu img[src*='.png'] {
+	image-rendering: -moz-crisp-edges;
+	image-rendering: -webkit-optimize-contrast;
+	image-rendering: crisp-edges;
+	image-rendering: pixelated;
+}
+
+/* ---- Sprite tray: deep-obsidian indigo well + 0-radius + pale violet hairline */
+.projectfu .items-list .item .item-name .item-image img,
+.projectfu .items-list .effect .item-name .item-image img,
+.projectfu .combat-effects img,
+.projectfu .fu-table img,
+.projectfu .fu-table .fu-table__cell img,
+.projectfu .effect-icon-image,
+.projectfu .effect-icon-wrapper img,
+.projectfu .cell-effect-name .cell-effect-name__image,
+.projectfu .status-effect-toggle img {
+	border-radius: 0 !important;
+	background: #121226 !important;
+	background-image: none !important;
+	border: 1px solid rgba(168, 165, 208, 0.55);
+	-webkit-box-shadow: none;
+	box-shadow: none;
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+/* ---- Item list thumbnails: kill the legacy green gradient + hover zoom -- */
+.projectfu .items-list .item .item-name .item-image img,
+.projectfu .items-list .effect .item-name .item-image img {
+	overflow: hidden;
+	-webkit-transition: opacity 140ms ease, border-color 140ms ease;
+	transition: opacity 140ms ease, border-color 140ms ease;
+}
+
+.projectfu .items-list .item .item-name .item-image:hover img,
+.projectfu .items-list .effect .item-name .item-image:hover img {
+	-webkit-transform: none !important;
+	-ms-transform: none !important;
+	transform: none !important;
+	opacity: 1 !important;
+	border-color: #cac7e2;
+	-webkit-box-shadow: 0 0 0 1px #050510;
+	box-shadow: 0 0 0 1px #050510;
+}
+
+/* ---- Sheet header / item profile image (large art, square pearl frame) - */
+.projectfu .sheet-header .item-profile-img {
+	border: 1px solid #a8a5d0 !important;
+	border-radius: 0 !important;
+	background: #121226 !important;
+	background-image: none !important;
+	-webkit-box-shadow: 0 0 0 1px #0b0a24 !important;
+	box-shadow: 0 0 0 1px #0b0a24 !important;
+	-o-object-fit: contain;
+	object-fit: contain;
+}
+
+/* ---- Combat HUD effect strip ------------------------------------------- */
+.projectfu .combat-effects img {
+	-o-object-fit: contain;
+	object-fit: contain;
+}
+
+/* ---- Inline effect configuration icon (large art, square frame) -------- */
+.projectfu .inline-effect-config .effect-icon {
+	border: 1px solid #a8a5d0 !important;
+	border-radius: 0 !important;
+	background-color: #121226 !important;
+	background-image: none !important;
+}
+
+/* ---- Effect table icon + count badge ----------------------------------- */
+.projectfu .cell-effect-name .cell-effect-name__main .cell-effect-name__image {
+	border: 1px solid rgba(168, 165, 208, 0.55) !important;
+	border-radius: 0 !important;
+	background: #121226 !important;
+	background-image: none !important;
+	-webkit-transition: border-color 140ms ease;
+	transition: border-color 140ms ease;
+}
+
+.projectfu .cell-effect-name .cell-effect-name__main .cell-effect-name__image:hover {
+	-webkit-transform: none !important;
+	-ms-transform: none !important;
+	transform: none !important;
+	opacity: 1 !important;
+	border-color: #cac7e2 !important;
+}
+
+.projectfu .effect-icon-label {
+	background: #121226 !important;
+	border: 1px solid rgba(168, 165, 208, 0.55) !important;
+	border-radius: 0 !important;
+	color: #f5cd17 !important;
+	text-shadow: var(--ffx-text-outline);
+	font-family: var(--ffx-font-num);
+	font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ---- Status effect toggles: DIM = dormant, LIT = active ------------------ */
+.projectfu .status-effect-toggle {
+	border-radius: 0 !important;
+	-webkit-box-sizing: border-box;
+	box-sizing: border-box;
+}
+
+.projectfu .status-effect-toggle img {
+	opacity: 0.4;
+	-webkit-filter: saturate(0.45);
+	filter: saturate(0.45);
+	border: 1px solid rgba(168, 165, 208, 0.55) !important;
+	border-radius: 0 !important;
+	background: #121226 !important;
+	-webkit-transition: opacity 140ms ease, -webkit-filter 140ms ease, border-color 140ms ease;
+	transition: opacity 140ms ease, filter 140ms ease, border-color 140ms ease;
+}
+
+.projectfu .status-effect-toggle:hover img {
+	opacity: 0.74;
+	-webkit-filter: saturate(0.85) brightness(1.04);
+	filter: saturate(0.85) brightness(1.04);
+	border-color: #cac7e2 !important;
+}
+
+.projectfu .status-effect-toggle.active img {
+	opacity: 1 !important;
+	-webkit-filter: saturate(1.12) brightness(1.05) !important;
+	filter: saturate(1.12) brightness(1.05) !important;
+	border: 1px solid #f5cd17 !important;
+	border-radius: 0 !important;
+	background: rgba(100, 98, 180, 0.65) !important;
+	-webkit-box-shadow: 0 0 0 1px #050510;
+	box-shadow: 0 0 0 1px #050510;
+}
+
+/* Active + hover keeps the gold frame, only the hover lift changes opacity */
+.projectfu .status-effect-toggle.active:hover img {
+	opacity: 1 !important;
+	-webkit-filter: saturate(1.12) brightness(1.05) !important;
+	filter: saturate(1.12) brightness(1.05) !important;
+	border: 1px solid #f5cd17 !important;
+	background: rgba(100, 98, 180, 0.78) !important;
+}
+
+/* Immune status keeps its hard ✘ marker and its full-contrast silhouette */
+.projectfu .status-effect-toggle.immune img {
+	opacity: 1;
+	-webkit-filter: grayscale(100%) contrast(100%) brightness(100%) !important;
+	filter: grayscale(100%) contrast(100%) brightness(100%) !important;
+	border: 1px solid #8e83e3 !important;
+	border-radius: 0 !important;
+	background: #121226 !important;
+}
+
+/* ---- fu-icon radio group (attribute picker): selected = lit, rest = dim - */
+.projectfu .fu-icon__radio__label,
+.chat-message .fu-icon__radio__label,
+.fu-icon__radio__label {
+	-webkit-filter: saturate(0.45) brightness(0.9);
+	filter: saturate(0.45) brightness(0.9);
+	opacity: 0.55;
+	border: 1px solid transparent;
+	border-radius: 0;
+	-webkit-transition: filter 120ms ease, opacity 120ms ease, border-color 120ms ease;
+	transition: filter 120ms ease, opacity 120ms ease, border-color 120ms ease;
+}
+
+.fu-icon__radio__label:hover {
+	-webkit-filter: saturate(0.85) brightness(1.02);
+	filter: saturate(0.85) brightness(1.02);
+	opacity: 0.85;
+	border-color: rgba(168, 165, 208, 0.55);
+}
+
+.fu-icon__radio__label.selected,
+.fu-icon__radio-group input:checked + .fu-icon__radio__label,
+.fu-icon__radio-group input:checked + .fu-icon__radio__label.selected {
+	-webkit-filter: saturate(1.12) brightness(1.05) !important;
+	filter: saturate(1.12) brightness(1.05) !important;
+	opacity: 1 !important;
+	border-color: #f5cd17;
+	border-radius: 0;
+	background: rgba(100, 98, 180, 0.65);
+	-webkit-box-shadow: 0 0 0 1px #050510;
+	box-shadow: 0 0 0 1px #050510;
+}
+
+/* ---- Guard against empty-src images ever showing broken alt text -------- */
+.projectfu img[src=''],
+.projectfu img:not([src]) {
+	font-size: 0 !important;
+	color: transparent !important;
+	overflow: hidden !important;
+}

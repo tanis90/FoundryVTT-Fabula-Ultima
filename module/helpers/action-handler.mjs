@@ -15,13 +15,37 @@ import { EquipmentHandlerDialog } from './equipment-handler.mjs';
 
 const actionKey = 'ruleDefinedAction';
 
+const EFFECT_TOKEN_FALLBACK_LABELS = Object.freeze({
+	cover: '掩护',
+	dazed: '晕眩',
+	shaken: '动摇',
+	slow: '迟缓',
+	weak: '虚弱',
+});
+
+/**
+ * Strip residual `@EFFECT[...]` tags when a host does not run custom enrichers.
+ * @param {string} text
+ * @returns {string}
+ */
+export function cleanEffectTokens(text) {
+	return String(text ?? '').replace(/@EFFECT\[\s*([^\]]+?)\s*\]/gi, (_, raw) => {
+		const key = String(raw).trim().toLowerCase();
+		if (EFFECT_TOKEN_FALLBACK_LABELS[key]) return EFFECT_TOKEN_FALLBACK_LABELS[key];
+		const i18nKey = `FU.${key.charAt(0).toUpperCase()}${key.slice(1)}`;
+		if (game?.i18n?.has?.(i18nKey)) return game.i18n.localize(i18nKey);
+		return `[${String(raw).trim()}]`;
+	});
+}
+
 /**
  * @type {RenderCheckHook}
  */
 const onRenderCheck = (data, check, actor) => {
 	const action = check.additionalData[actionKey];
 	if (action) {
-		const description = game.i18n.localize(FU.actionRule[action]);
+		const rawDescription = game.i18n.localize(FU.actionRule[action]);
+		const description = rawDescription ? cleanEffectTokens(rawDescription) : rawDescription;
 		if (description) {
 			data.sections.push(
 				foundry.applications.handlebars
@@ -181,18 +205,18 @@ export class ActionHandler {
 	async toggleGuardEffect(actor) {
 		if (!actor || !actor.effects) {
 			console.error('Actor or actor.effects is undefined.');
-			ui.notifications.error('Unable to toggle Guard: Actor is not properly initialized.');
+			ui.notifications.error(game?.i18n?.has?.('FU.GuardToggleError') ? game.i18n.localize('FU.GuardToggleError') : '无法切换「防御」姿态：角色尚未初始化。');
 			return;
 		}
 
 		const GUARD_EFFECT_ID = 'guard';
 		const guardActive = await toggleStatusEffect(actor, GUARD_EFFECT_ID, InlineSourceInfo.fromInstance(this));
 		if (!guardActive) {
-			// Delete existing guard effects
-			ui.notifications.info('Guard is deactivated.');
+			const msg = game?.i18n?.has?.('FU.GuardDeactivated') ? game.i18n.localize('FU.GuardDeactivated') : '已取消「防御」姿态';
+			ui.notifications.info(msg);
 		} else {
-			// Create a new guard effect
-			ui.notifications.info('Guard is activated.');
+			const msg = game?.i18n?.has?.('FU.GuardActivated') ? game.i18n.localize('FU.GuardActivated') : '已激活「防御」姿态';
+			ui.notifications.info(msg);
 			await this.createActionMessage('guard');
 		}
 	}

@@ -76,7 +76,7 @@ export class FUPartySheet extends FUActorSheet {
 			browseUploadDirectory: this.onBrowseUploadDirectory,
 			inspectBondNode: { handler: this.#onInspectBondNode, buttons: [2] },
 		},
-		position: { width: 920, height: 1000 },
+		position: { width: 960, height: 760 },
 		window: {
 			contentClasses: ['pfu-sheet__party'],
 			resizable: true,
@@ -339,6 +339,7 @@ export class FUPartySheet extends FUActorSheet {
 			case 'bonds':
 				{
 					context.bondData = await this.party.computeBondData();
+					this.#bondData = context.bondData;
 				}
 				break;
 			case 'adversaries':
@@ -539,6 +540,8 @@ export class FUPartySheet extends FUActorSheet {
 
 	/** @type FUBondChart **/
 	#bondChart;
+	/** @type BondChartData | null **/
+	#bondData = null;
 
 	/** @inheritDoc */
 	async _onRender(context, options) {
@@ -566,9 +569,10 @@ export class FUPartySheet extends FUActorSheet {
 
 		// Update bond chart
 		const bondChartContainer = this.element.querySelector('.pfu-bond-chart');
-		if (bondChartContainer) {
+		const bondData = context?.bondData ?? this.#bondData;
+		if (bondChartContainer && bondData) {
 			this.#bondChart?.destroy();
-			this.#bondChart = new FUBondChart(bondChartContainer, context.bondData);
+			this.#bondChart = new FUBondChart(bondChartContainer, bondData);
 			this.#bondChart.render();
 		}
 
@@ -1070,9 +1074,8 @@ export class FUPartySheet extends FUActorSheet {
 		const character = this.party.constructCharacterData(actor);
 		if (character) {
 			this.inspectedCharacter = character;
-			this.render(true, {
-				tab: 'character',
-			});
+			this.tabGroups.primary = 'character';
+			await this.render({ force: true });
 		}
 	}
 

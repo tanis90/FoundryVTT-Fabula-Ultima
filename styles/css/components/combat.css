@@ -1011,7 +1011,7 @@
 }
 
 .projectfu#combat-hud.mother .faction-list .bar-container {
-	font-family: 'Press Start 2P', cursive;
+	font-family: var(--font-primary), monospace;
 	display: -webkit-box;
 	display: -ms-flexbox;
 	display: flex;
@@ -1174,7 +1174,7 @@
 	position: absolute;
 	right: 0;
 	bottom: 0;
-	font-family: 'Press Start 2P', cursive;
+	font-family: var(--font-primary), monospace;
 }
 
 .projectfu#combat-hud.mother .faction-list .combat-row img {

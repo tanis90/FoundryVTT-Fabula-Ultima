@@ -2,13 +2,6 @@
    Typography
    ========================= */
 @charset "UTF-8";
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap');
-/* @import url('https://fonts.googleapis.com/css2?family=PT+Sans+Narrow:wght@400;700&display=swap'); */
-@import url('https://fonts.googleapis.com/css2?family=PT+Sans+Caption:wght@400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P:wght@400;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
 
 /* We use a slightly modified version of PT Sans Narrow */
 @font-face {
@@ -36,15 +29,15 @@
 
 @font-face {
 	font-family: 'CreditValley';
-	src: url('../../fonts/credit-valley/CreditValley.ttf') format('truetype');
+	src: url('../../fonts/antonio/Antonio-VariableFont_wght.ttf') format('truetype');
 	font-weight: normal;
 	font-style: normal;
 }
 
 @font-face {
 	font-family: 'CreditValleybold';
-	src: url('../../fonts/credit-valley/CreditValleybold.ttf') format('truetype');
-	font-weight: normal;
+	src: url('../../fonts/antonio/Antonio-VariableFont_wght.ttf') format('truetype');
+	font-weight: 700;
 	font-style: normal;
 }
 
@@ -57,33 +50,33 @@
 
 @font-face {
 	font-family: 'Evilz';
-	src: url('../../fonts/evil-font/Evilz.ttf') format('truetype');
-	font-weight: normal;
+	src: url('../../fonts/antonio/Antonio-VariableFont_wght.ttf') format('truetype');
+	font-weight: 700;
 	font-style: normal;
 }
 
 @font-face {
 	font-family: 'FnT_BasicShapes1';
-	src: url('../../fonts/fnt-bs/FNT_BS.ttf') format('truetype');
+	src: url('../../fonts/PFUSans-Narrow.ttf') format('truetype');
 	font-weight: normal;
 	font-style: normal;
 }
 
 @font-face {
 	font-family: 'old retro labels tfb';
-	src: url('../../fonts/old-retro-labels-tfb/old_retro_labels_tfb.ttf') format('truetype');
+	src: url('../../fonts/PFUSans-Narrow.ttf') format('truetype');
 	font-weight: normal;
 	font-style: normal;
 }
 @font-face {
 	font-family: 'ChronoType';
-	src: url('../../fonts/chronotype/ChronoType.ttf') format('truetype');
+	src: url('../../fonts/PFUSans-Narrow.ttf') format('truetype');
 	font-weight: normal;
 	font-style: normal;
 }
 @font-face {
 	font-family: 'Reactor7';
-	src: url('../../fonts/reactor7/Reactor7.ttf') format('truetype');
+	src: url('../../fonts/PFUSans-Narrow.ttf') format('truetype');
 	font-weight: normal;
 	font-style: normal;
 }
@@ -112,18 +105,6 @@
 }
 
 @font-face {
-	font-family: 'Silkscreen', sans-serif;
-	font-weight: 400;
-	font-style: normal;
-}
-
-@font-face {
-	font-family: 'Silkscreen', sans-serif;
-	font-weight: 700;
-	font-style: normal;
-}
-
-@font-face {
 	font-family: 'BabelStoneShapes';
 	src:
 		url('../../fonts/babel-stone-shapes/BabelStoneShapes.woff2') format('woff2'),
@@ -135,11 +116,12 @@
    Typography Variables
    ========================= */
 :root {
-	--font-primary: 'PFU Sans Narrow', sans-serif;
-	--font-secondary: 'Yanone Kaffeesatz', sans-serif;
-	--font-title: 'CreditValleybold';
-	--font-fancy: 'Playfair Display', 'Bodoni Moda', serif;
-	--font-quote: 'EB Garamond', sans-serif;
+	--font-cjk-sans: 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', sans-serif;
+	--font-primary: 'PFU Sans Narrow', var(--font-cjk-sans);
+	--font-secondary: 'Yanone Kaffeesatz', var(--font-cjk-sans);
+	--font-title: 'CreditValleybold', var(--font-cjk-sans);
+	--font-fancy: 'Georgia', 'Times New Roman', serif;
+	--font-quote: 'Georgia', 'Times New Roman', var(--font-cjk-sans);
 
 	/* Font sizes */
 	--font-size-xs: 0.7rem;

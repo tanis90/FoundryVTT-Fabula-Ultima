@@ -1,6 +1,5 @@
 import { SETTINGS } from '../settings.js';
 import { MESSAGES } from '../socket.mjs';
-import { CombatHUD } from './combat-hud.mjs';
 import { FU, SYSTEM } from '../helpers/config.mjs';
 import { FUHooks } from '../hooks.mjs';
 import { systemTemplatePath } from '../helpers/system-utils.mjs';
@@ -105,7 +104,8 @@ export class FUCombat extends foundry.documents.Combat {
 	constructor(data, context) {
 		super(data, context);
 		console.debug('Constructed combat');
-		if (this.isActive && game.settings.get(SYSTEM, SETTINGS.experimentalCombatHud)) CombatHUD.init();
+		// Legacy CombatHUD is no longer auto-launched: the Final Fantasy X Spira Slate top battle bar
+		// (`module/combat-ui/battle-bar.mjs`, initialized in `projectfu.mjs`) owns the combat HUD layer.
 	}
 
 	/**

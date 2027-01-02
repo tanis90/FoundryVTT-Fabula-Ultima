@@ -1,0 +1,284 @@
+{{!--
+	Final Fantasy X — Spira Slate × Octopath Traveler · Top Battle Bar
+	3-zone JRPG layout: 敌方战列 (left) · 轮次 + 主操作 CTA + 命刻 (center) · 我方战列 (right)
+	Collapsed pill mode is rendered when `collapsed` is true.
+--}}
+{{#if visible}}
+	{{#if collapsed}}
+		<div class="ff-battle-bar is-collapsed" data-collapsed="true" role="region" aria-label="FinalFall 战斗条">
+			<button type="button" class="ff-bb-expand" data-action="toggle-collapse" title="展开战斗条">
+				<span class="ff-bb-expand-sigil" aria-hidden="true">⚔</span>
+				<span class="ff-bb-expand-round">{{labels.round}}</span>
+				<span class="ff-bb-expand-sep" aria-hidden="true">·</span>
+				<span class="ff-bb-expand-turn {{#if currentTurn}}is-{{currentTurn}}{{/if}}">{{#if currentTurnLabel}}{{currentTurnLabel}}{{else}}{{labels.preparing}}{{/if}}</span>
+				<span class="ff-bb-expand-chevron" aria-hidden="true">▾</span>
+			</button>
+		</div>
+	{{else}}
+		<div class="ff-battle-bar {{#if isGM}}is-gm{{/if}} {{#if started}}is-started{{/if}} is-{{currentTurn}}" data-collapsed="false" data-round="{{round}}" role="region" aria-label="FinalFall 战斗条">
+			{{!-- ============================================================ --}}
+			{{!-- LEFT: ENEMY BATTLE LINE (crimson top trim, 2-line rows)     --}}
+			{{!-- ============================================================ --}}
+			<section class="ff-bb-zone ff-bb-zone-enemies">
+				<header class="ff-bb-zone-head">
+					<span class="ff-bb-zone-title">{{labels.enemies}}</span>
+					<span class="ff-bb-zone-count">{{enemies.length}}</span>
+				</header>
+				<div class="ff-bb-list">
+					{{#each enemies as |enemy|}}
+						<div class="ff-bb-row ff-bb-row-enemy {{#if enemy.isActive}}is-active{{/if}} {{#if enemy.inCrisis}}is-crisis{{/if}} {{#if enemy.isKO}}is-ko{{/if}} {{#if enemy.isDefeated}}is-done{{/if}} {{#if enemy.isTargeted}}is-targeted{{/if}}"
+							data-combatant-id="{{enemy.id}}" data-token-id="{{enemy.tokenId}}" data-type="enemy" data-action="enemy-row">
+							<div class="ff-bb-portrait">
+								<img class="ff-bb-img" src="{{enemy.img}}" alt="{{enemy.name}}" loading="lazy"
+									onerror="this.onerror=null;this.src='icons/svg/mystery-man.svg';">
+								{{#if enemy.isActive}}<span class="ff-bb-turn-mark" aria-hidden="true">✦</span>{{/if}}
+							</div>
+							<div class="ff-bb-body">
+								<div class="ff-bb-line1">
+									<span class="ff-bb-name" title="{{enemy.name}}">{{enemy.name}}</span>
+									{{#if enemy.isTargeted}}<span class="ff-bb-target" title="已锁定目标">◎</span>{{/if}}
+									{{#if enemy.inCrisis}}<span class="ff-bb-badge ff-bb-badge-crisis">{{@root.labels.crisis}}</span>{{/if}}
+									{{#if enemy.isKO}}<span class="ff-bb-badge ff-bb-badge-ko">{{@root.labels.ko}}</span>{{/if}}
+									{{#if enemy.statuses.length}}
+										<span class="ff-bb-statuses">
+											{{#each enemy.statuses as |status|}}
+												<img class="ff-bb-status" src="{{status.img}}" alt="{{status.name}}" title="{{status.name}}" loading="lazy"
+													onerror="this.style.display='none';">
+											{{/each}}
+										</span>
+									{{/if}}
+									<button type="button" class="ff-bb-sheet-btn" data-action="open-sheet" data-combatant-id="{{enemy.id}}" data-type="enemy" title="查看资料 / 图鉴" aria-label="查看 {{enemy.name}}">
+										<i class="fa-solid fa-book-open" aria-hidden="true"></i>
+									</button>
+								</div>
+								{{#if (or enemy.affinities.length enemy.showsMystery)}}
+									<div class="ff-bb-affinities">
+										{{#each enemy.affinities as |aff|}}
+											<span class="ff-bb-aff ff-bb-aff-{{aff.code}}{{#unless aff.revealed}} is-unrevealed{{/unless}} {{#if (eq aff.type 'physical')}}is-physical{{/if}}"
+												title="{{aff.label}} · {{aff.labelShort}}{{#unless aff.revealed}}（未揭露，仅 GM 可见）{{/unless}}">
+												<i class="ff-bb-aff-icon {{aff.icon}}" aria-hidden="true"></i>
+												<span class="ff-bb-aff-code">{{aff.labelShort}}</span>
+											</span>
+										{{/each}}
+										{{#if enemy.showsMystery}}
+											<span class="ff-bb-aff ff-bb-aff-unknown is-mystery" title="{{@root.labels.unknownAffinity}}">
+												<span class="ff-bb-aff-code">?×{{enemy.mysteryCount}}</span>
+											</span>
+										{{/if}}
+									</div>
+								{{/if}}
+							</div>
+							<div class="ff-bb-act-col">
+								{{#if enemy.turnBadge.isButton}}
+									<button type="button" class="ff-bb-act ff-bb-act-{{enemy.turnBadgeState}} is-button"
+										data-action="turn-badge" data-combatant-id="{{enemy.id}}"
+										title="{{#if enemy.turnBadge.canEnd}}点击结束回合{{else}}点击开始行动{{/if}}{{#if enemy.turnBadge.pips.length}}（本轮剩 {{enemy.turnsLeft}}/{{enemy.totalTurns}} 动）{{/if}}">
+										<span class="ff-bb-act-text">{{enemy.turnBadge.label}}</span>
+										{{#if enemy.turnBadge.pips.length}}
+											<span class="ff-bb-pips" aria-label="剩 {{enemy.turnsLeft}}/{{enemy.totalTurns}} 动">
+												{{#each enemy.turnBadge.pips as |pip|}}<i class="{{#if pip.filled}}is-on{{/if}}"></i>{{/each}}
+											</span>
+										{{/if}}
+									</button>
+								{{else}}
+									<span class="ff-bb-act ff-bb-act-{{enemy.turnBadgeState}} is-chip"
+										{{#if enemy.turnBadge.canStartOutOfTurn}}data-action="turn-badge" data-combatant-id="{{enemy.id}}" title="非当前阵营；Shift+点击可强行插队开始回合"{{else}}title="{{enemy.turnBadge.label}}{{#if enemy.turnBadge.pips.length}}（本轮剩 {{enemy.turnsLeft}}/{{enemy.totalTurns}} 动）{{/if}}"{{/if}}>
+										<span class="ff-bb-act-text">{{enemy.turnBadge.label}}</span>
+										{{#if enemy.turnBadge.pips.length}}
+											<span class="ff-bb-pips" aria-label="剩 {{enemy.turnsLeft}}/{{enemy.totalTurns}} 动">
+												{{#each enemy.turnBadge.pips as |pip|}}<i class="{{#if pip.filled}}is-on{{/if}}"></i>{{/each}}
+											</span>
+										{{/if}}
+									</span>
+								{{/if}}
+							</div>
+						</div>
+					{{/each}}
+					{{#unless enemies.length}}
+						<div class="ff-bb-empty">无敌人</div>
+					{{/unless}}
+				</div>
+			</section>
+
+			{{!-- ============================================================ --}}
+			{{!-- CENTER: ROUND + COLLAPSE + PHASE + PRIMARY CTA + CLOCKS     --}}
+			{{!-- ============================================================ --}}
+			<section class="ff-bb-zone ff-bb-zone-center">
+				<header class="ff-bb-center-head">
+					<span class="ff-bb-crest-round">{{labels.round}}</span>
+					<button type="button" class="ff-bb-collapse" data-action="toggle-collapse" title="收起整条战斗栏" aria-label="收起战斗栏">
+						<i class="fa-solid fa-angle-up" aria-hidden="true"></i>
+						<span>收起</span>
+					</button>
+				</header>
+
+				<div class="ff-bb-crest">
+					<div class="ff-bb-crest-turn {{#if currentTurn}}is-{{currentTurn}}{{else}}is-preparing{{/if}}">
+						<i class="ff-bb-crest-icon fa-solid {{#if (eq currentTurn 'friendly')}}fa-shield-halved{{else if (eq currentTurn 'hostile')}}fa-skull{{else}}fa-hourglass-half{{/if}}" aria-hidden="true"></i>
+						<span class="ff-bb-crest-turn-text">{{#if currentTurnLabel}}{{currentTurnLabel}}{{else}}{{labels.preparing}}{{/if}}</span>
+					</div>
+					{{#if phaseSubLabel}}
+						<div class="ff-bb-crest-sub">{{phaseSubLabel}}</div>
+					{{/if}}
+				</div>
+
+				{{#if centerCta}}
+					<div class="ff-bb-cta-wrap">
+						{{#if centerCta.isButton}}
+							<button type="button" class="ff-bb-cta ff-bb-cta-{{centerCta.tone}}"
+								data-action="{{centerCta.action}}" data-combatant-id="{{centerCta.combatantId}}">
+								{{centerCta.label}}
+							</button>
+						{{else}}
+							<div class="ff-bb-cta ff-bb-cta-chip">{{centerCta.label}}</div>
+						{{/if}}
+					</div>
+				{{/if}}
+
+				{{#if tracks.length}}
+					<div class="ff-bb-clocks">
+						{{#each tracks as |track|}}
+							<div class="ff-bb-clock {{#if track.isComplete}}is-complete{{/if}}">
+								<button type="button" class="ff-bb-clock-svg" data-action="track-prompt" data-index="{{track.index}}"
+									title="{{track.name}} ({{track.current}}/{{track.max}}) — 点击掷检定"
+									aria-label="{{track.name}} {{track.current}}/{{track.max}}">
+									<svg viewBox="0 0 {{track.size}} {{track.size}}" width="{{track.size}}" height="{{track.size}}" aria-hidden="true">
+										<circle cx="{{track.cx}}" cy="{{track.cy}}" r="{{track.radius}}" class="ff-bb-clock-well"></circle>
+										{{#each track.segments as |seg|}}
+											<path d="{{seg.pathData}}" class="ff-bb-clock-seg {{#if seg.filled}}is-filled{{/if}}"></path>
+										{{/each}}
+									</svg>
+								</button>
+								<div class="ff-bb-clock-meta">
+									<button type="button" class="ff-bb-clock-name" data-action="track-prompt" data-index="{{track.index}}" title="点击掷检定">{{track.name}}</button>
+									<span class="ff-bb-clock-count">{{track.current}}/{{track.max}}</span>
+								</div>
+								{{#if track.canEdit}}
+									<div class="ff-bb-clock-controls">
+										<button type="button" class="ff-bb-mini ff-bb-minus" data-action="track-update" data-index="{{track.index}}" data-increment="-1" title="减少一格" aria-label="减少一格">−</button>
+										<button type="button" class="ff-bb-mini ff-bb-plus" data-action="track-update" data-index="{{track.index}}" data-increment="1" title="增加一格" aria-label="增加一格">+</button>
+										<button type="button" class="ff-bb-mini ff-bb-remove" data-action="track-remove" data-index="{{track.index}}" title="删除命刻" aria-label="删除命刻">×</button>
+									</div>
+								{{/if}}
+							</div>
+						{{/each}}
+					</div>
+				{{/if}}
+
+				{{#if isGM}}
+					<div class="ff-bb-actions">
+						<button type="button" class="ff-bb-btn" data-action="roll-team-init" title="选择领队并发动团队先攻检定">
+							<i class="fa-solid fa-users" aria-hidden="true"></i>
+							<span>{{labels.rollTeamInit}}</span>
+						</button>
+						<button type="button" class="ff-bb-btn" data-action="add-track" title="添加冲突命刻">
+							<span>{{labels.addTrack}}</span>
+						</button>
+						{{#if started}}
+							<button type="button" class="ff-bb-btn ff-bb-btn-danger" data-action="end-combat" title="结束整场战斗">
+								<i class="fa-solid fa-stop" aria-hidden="true"></i>
+								<span>{{labels.endCombat}}</span>
+							</button>
+						{{/if}}
+					</div>
+				{{/if}}
+			</section>
+
+			{{!-- ============================================================ --}}
+			{{!-- RIGHT: ALLY BATTLE LINE (emerald top trim)                  --}}
+			{{!-- ============================================================ --}}
+			<section class="ff-bb-zone ff-bb-zone-allies">
+				<header class="ff-bb-zone-head">
+					<span class="ff-bb-zone-title">{{labels.allies}}</span>
+					<span class="ff-bb-zone-count">{{allies.length}}</span>
+				</header>
+				<div class="ff-bb-list">
+					{{#each allies as |ally|}}
+						<div class="ff-bb-row ff-bb-row-ally {{#if ally.isActive}}is-active{{/if}} {{#if ally.inCrisis}}is-crisis{{/if}} {{#if ally.isKO}}is-ko{{/if}} {{#if ally.isDefeated}}is-done{{/if}}"
+							data-combatant-id="{{ally.id}}" data-token-id="{{ally.tokenId}}" data-type="ally" data-action="ally-row">
+							<div class="ff-bb-portrait">
+								<img class="ff-bb-img" src="{{ally.img}}" alt="{{ally.name}}" loading="lazy"
+									onerror="this.onerror=null;this.src='icons/svg/mystery-man.svg';">
+								{{#if ally.isActive}}<span class="ff-bb-turn-mark" aria-hidden="true">✦</span>{{/if}}
+							</div>
+							<div class="ff-bb-body">
+								<div class="ff-bb-line1">
+									<span class="ff-bb-name" title="{{ally.name}}">{{ally.name}}</span>
+									{{#if ally.isKO}}<span class="ff-bb-badge ff-bb-badge-ko">{{@root.labels.ko}}</span>{{/if}}
+									{{#if ally.hp.inCrisis}}{{#unless ally.isKO}}<span class="ff-bb-badge ff-bb-badge-crisis">{{@root.labels.crisis}}</span>{{/unless}}{{/if}}
+									{{#if ally.statuses.length}}
+										<span class="ff-bb-statuses">
+											{{#each ally.statuses as |status|}}
+												<img class="ff-bb-status" src="{{status.img}}" alt="{{status.name}}" title="{{status.name}}" loading="lazy"
+													onerror="this.style.display='none';">
+											{{/each}}
+										</span>
+									{{/if}}
+									<button type="button" class="ff-bb-sheet-btn" data-action="open-sheet" data-combatant-id="{{ally.id}}" data-type="ally" title="打开角色卡" aria-label="打开 {{ally.name}} 角色卡">
+										<i class="fa-solid fa-id-card" aria-hidden="true"></i>
+									</button>
+								</div>
+								<div class="ff-bb-bars">
+									<div class="ff-bb-bar-item ff-bb-bar-hp {{#if ally.hp.inCrisis}}is-crisis{{/if}}" title="HP {{ally.hp.value}}/{{ally.hp.max}}">
+										<div class="ff-bb-bar-head">
+											<span class="ff-bb-bar-label">HP</span>
+											<span class="ff-bb-bar-value">{{ally.hp.value}}/{{ally.hp.max}}</span>
+										</div>
+										<div class="ff-bb-bar">
+											<span class="ff-bb-bar-fill" style="width: {{ally.hp.pct}}%"></span>
+										</div>
+									</div>
+									<div class="ff-bb-bar-item ff-bb-bar-mp" title="MP {{ally.mp.value}}/{{ally.mp.max}}">
+										<div class="ff-bb-bar-head">
+											<span class="ff-bb-bar-label">MP</span>
+											<span class="ff-bb-bar-value">{{ally.mp.value}}/{{ally.mp.max}}</span>
+										</div>
+										<div class="ff-bb-bar">
+											<span class="ff-bb-bar-fill" style="width: {{ally.mp.pct}}%"></span>
+										</div>
+									</div>
+									<div class="ff-bb-bar-item ff-bb-bar-ip" title="IP {{ally.ip.value}}/{{ally.ip.max}}">
+										<div class="ff-bb-bar-head">
+											<span class="ff-bb-bar-label">IP</span>
+											<span class="ff-bb-bar-value">{{ally.ip.value}}/{{ally.ip.max}}</span>
+										</div>
+										<div class="ff-bb-bar">
+											<span class="ff-bb-bar-fill" style="width: {{ally.ip.pct}}%"></span>
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="ff-bb-act-col">
+								{{#if ally.turnBadge.isButton}}
+									<button type="button" class="ff-bb-act ff-bb-act-{{ally.turnBadgeState}} is-button"
+										data-action="turn-badge" data-combatant-id="{{ally.id}}"
+										title="{{#if ally.turnBadge.canEnd}}点击结束回合{{else}}点击开始行动{{/if}}{{#if ally.turnBadge.pips.length}}（本轮剩 {{ally.turnsLeft}}/{{ally.totalTurns}} 动）{{/if}}">
+										<span class="ff-bb-act-text">{{ally.turnBadge.label}}</span>
+										{{#if ally.turnBadge.pips.length}}
+											<span class="ff-bb-pips" aria-label="剩 {{ally.turnsLeft}}/{{ally.totalTurns}} 动">
+												{{#each ally.turnBadge.pips as |pip|}}<i class="{{#if pip.filled}}is-on{{/if}}"></i>{{/each}}
+											</span>
+										{{/if}}
+									</button>
+								{{else}}
+									<span class="ff-bb-act ff-bb-act-{{ally.turnBadgeState}} is-chip"
+										{{#if ally.turnBadge.canStartOutOfTurn}}data-action="turn-badge" data-combatant-id="{{ally.id}}" title="非当前阵营；Shift+点击可强行插队开始回合"{{else}}title="{{ally.turnBadge.label}}{{#if ally.turnBadge.pips.length}}（本轮剩 {{ally.turnsLeft}}/{{ally.totalTurns}} 动）{{/if}}"{{/if}}>
+										<span class="ff-bb-act-text">{{ally.turnBadge.label}}</span>
+										{{#if ally.turnBadge.pips.length}}
+											<span class="ff-bb-pips" aria-label="剩 {{ally.turnsLeft}}/{{ally.totalTurns}} 动">
+												{{#each ally.turnBadge.pips as |pip|}}<i class="{{#if pip.filled}}is-on{{/if}}"></i>{{/each}}
+											</span>
+										{{/if}}
+									</span>
+								{{/if}}
+							</div>
+						</div>
+					{{/each}}
+					{{#unless allies.length}}
+						<div class="ff-bb-empty">无我方</div>
+					{{/unless}}
+				</div>
+			</section>
+		</div>
+	{{/if}}
+{{/if}}

@@ -1,0 +1,1205 @@
+/* ==========================================================================
+   Final Fantasy X — Spira Slate & Pearl Design System (Scheme A) · Module 06
+   Nik's Action HUD skin (`#nah-dock` / `#nah-action-menu` / `#nah-submenu-container`
+   / `#nah-tooltip`) · FF10 Battle Command Window × Octopath Traveler
+   --------------------------------------------------------------------------
+   Loaded from spira-slate/index.css after modules 01-05 and before 07-battle-bar.
+   Consumes only the shared `--ffx-*` tokens from `_tokens.css`.
+
+   DOM CONTRACT (vendor niks-action-hud 14.17.0, styles/module.css → hud-base.css):
+     #nah-dock
+       ├─ #nah-submenu-container (.active)
+       │    └─ .nah-sub-menu-wrapper[data-category]
+       │         ├─ .nah-sub-menu.layout-sidebar                 (tabs/sidebar variant)
+       │         │    ├─ .nah-sidebar-panel > .nah-side-tab
+       │         │    └─ .nah-main-panel
+       │         │         ├─ .nah-menu-header > .nah-menu-header-group
+       │         │         ├─ .nah-search-container > .nah-search-input
+       │         │         ├─ #nah-tabs-container > .nah-magic-tabs > .nah-tab-btn
+       │         │         └─ .nah-scroll-area > .nah-list-item …
+       │         └─ .nah-sub-menu (plain list variant)
+       │              ├─ .nah-menu-header
+       │              ├─ .nah-search-container
+       │              ├─ #nah-tabs-container
+       │              └─ .nah-scroll-area > .nah-list-item …
+       └─ #nah-action-menu
+            ├─ .nah-top-stack
+            │    ├─ .nah-identity-header (.nah-identity-name / .nah-identity-sub /
+            │    │                         .nah-identity-img-box / .nah-end-turn-btn)
+            │    └─ .nah-quick-slot-container > .nah-quick-slot
+            └─ .nah-action-btn > .nah-btn-content > span + icon
+     (outside dock, appended to #interface / body)
+     #nah-tooltip (.active) > .nah-tooltip-content … .nah-tt-*
+     #ff-nah-target-pill (our adapter's target-lock readout, anchored in #nah-dock)
+
+   Notes:
+     • `#nah-action-menu` and `#nah-submenu-container` are single ID-scoped
+       elements (no `.theme-*` class on all paths), so this skin keys off
+       `#nah-dock :is(#nah-action-menu, #nah-submenu-container) ...` rather than a
+       vendor theme class.
+     • Vendor styles load as `styles/module.css` after the system sheet, hence
+       `!important` on structural corners/frames/backgrounds to win the cascade.
+     • All rules are scoped to `#nah-*` (plus the small `#ff-nah-target-pill`
+       pill inside `#nah-dock`); nothing leaks to native Foundry UI.
+     Owner: module 06. Only this file is edited.
+   ========================================================================== */
+
+/* ==========================================================================
+   0. LOCAL TOKENS (aliases of the shared Spira Slate palette)
+   ========================================================================== */
+
+#nah-dock,
+#nah-tooltip {
+	--nah-ffx-ink: var(--ffx-ink, #f4f4ff);
+	--nah-ffx-ink-2: var(--ffx-ink-2, #dcdaf0);
+	--nah-ffx-ink-3: var(--ffx-ink-3, #a8a6c8);
+	--nah-ffx-frame: var(--ffx-frame-mid, #b3b0cb);
+	--nah-ffx-outer: var(--ffx-frame-outer, #1a1530);
+	--nah-ffx-glow: var(--ffx-frame-glow, #8070af);
+	--nah-ffx-groove: var(--ffx-groove, #0b0a24);
+	--nah-ffx-hair: var(--ffx-hair, #a8a5d0);
+	--nah-ffx-gold: var(--ffx-lv, #f5cd17);
+	--nah-ffx-gold-deep: var(--ffx-gold, #e8a520);
+	--nah-ffx-pearl: #efeff7;
+	--nah-ffx-pearl-2: #c3c7d6;
+	--nah-ffx-surface-a: rgba(42, 41, 84, 0.92);
+	--nah-ffx-surface-b: rgba(61, 52, 100, 0.94);
+	--nah-ffx-surface-deep: rgba(20, 19, 44, 0.96);
+	/* FF10 black command-window interior with the classic bevel. */
+	--nah-ffx-cmd-bg: linear-gradient(180deg, rgba(42, 41, 84, 0.92) 0%, rgba(61, 52, 100, 0.94) 100%);
+	--nah-ffx-cmd-bg-hover: linear-gradient(180deg, rgba(96, 92, 168, 0.96) 0%, rgba(74, 64, 128, 0.96) 100%);
+	--nah-ffx-cmd-row-select: linear-gradient(90deg, rgba(239, 239, 247, 0.96) 0%, rgba(220, 221, 230, 0.9) 62%, rgba(202, 199, 226, 0.72) 100%);
+	--nah-ffx-text-outline: var(--ffx-text-outline, 0 1px 0 #0b0b2a, 1px 0 0 #0b0b2a, -1px 0 0 #0b0b2a, 0 -1px 0 #0b0b2a);
+	--nah-ffx-font: var(--ffx-font-ui, 'PFU Sans Narrow', var(--font-cjk-sans, sans-serif));
+	--nah-ffx-font-display: var(--ffx-font-display, 'Palatino Linotype', Georgia, serif);
+	--nah-ffx-font-num: var(--ffx-font-num, 'Antonio', 'PFU Sans Narrow', ui-monospace, monospace);
+	--nah-ffx-radius: 0px;
+	--nah-ffx-shadow: 0 10px 26px rgba(5, 5, 16, 0.62);
+	/* Vendor theme tokens consumed by hud-base.css internals. */
+	--tooltip-bg: var(--nah-ffx-surface-deep);
+	--tooltip-border: var(--nah-ffx-frame);
+	--tooltip-text: var(--nah-ffx-ink-2);
+	--tooltip-header: var(--nah-ffx-ink);
+	--g-accent: var(--nah-ffx-gold);
+}
+
+/* Sharp 0px corners everywhere inside the HUD + tooltip (vendor rounds them). */
+#nah-dock,
+#nah-dock *,
+#nah-dock *::before,
+#nah-dock *::after,
+#nah-tooltip,
+#nah-tooltip *,
+#nah-tooltip *::before,
+#nah-tooltip *::after {
+	border-radius: 0 !important;
+	box-sizing: border-box;
+}
+
+/* ==========================================================================
+   1. DOCK SHELL
+   ========================================================================== */
+
+#nah-dock {
+	font-family: var(--nah-ffx-font);
+	color: var(--nah-ffx-ink);
+	/* Keep overflow visible so the horizontal `#nah-submenu-container` flyout is NEVER clipped. */
+	overflow: visible !important;
+}
+
+#nah-dock::-webkit-scrollbar {
+	display: none;
+}
+
+/* Octopath-style lightweight select pointer (▶) on the command window. */
+#nah-dock .nah-action-btn::before,
+#nah-dock .nah-list-item::before,
+#nah-dock .nah-quick-slot::before {
+	content: "";
+	display: block;
+	flex-shrink: 0;
+	width: 0;
+	height: 0;
+	border-top: 5px solid transparent;
+	border-bottom: 5px solid transparent;
+	border-left: 7px solid var(--nah-ffx-gold);
+	opacity: 0;
+	transform: translateX(-4px);
+	transition: opacity 120ms ease, transform 120ms ease;
+	pointer-events: none;
+}
+
+#nah-dock .nah-action-btn:hover::before,
+#nah-dock .nah-action-btn:focus-visible::before,
+#nah-dock .nah-list-item:hover::before,
+#nah-dock .nah-quick-slot:hover::before {
+	opacity: 1;
+	transform: translateX(0);
+}
+
+#nah-dock .nah-action-btn::before,
+#nah-dock .nah-list-item::before {
+	position: absolute;
+	left: 5px;
+	top: 50%;
+	margin-top: -5px;
+}
+
+/* ==========================================================================
+   2. CATEGORY BUTTONS (FF10 command window buttons)
+   ========================================================================== */
+
+#nah-dock .nah-action-btn {
+	position: relative;
+	width: 216px;
+	height: 42px;
+	margin-bottom: 4px;
+	padding: 0 16px 0 20px;
+	display: flex;
+	align-items: center;
+	justify-content: flex-start;
+	background: var(--nah-ffx-cmd-bg) !important;
+	border: 2px solid var(--nah-ffx-frame) !important;
+	color: var(--nah-ffx-ink) !important;
+	font-family: var(--nah-ffx-font);
+	font-weight: 700;
+	font-size: 17px;
+	letter-spacing: 0.06em;
+	text-shadow: var(--nah-ffx-text-outline);
+	box-shadow:
+		0 0 0 1px var(--nah-ffx-outer),
+		inset 0 1px 0 rgba(239, 239, 247, 0.4),
+		inset 0 0 14px rgba(128, 112, 175, 0.32),
+		0 2px 0 var(--nah-ffx-groove),
+		0 5px 12px rgba(5, 5, 16, 0.5) !important;
+	clip-path: none !important;
+	transition: background 140ms ease, border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+#nah-dock .nah-action-btn .nah-btn-content {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	width: 100%;
+	min-width: 0;
+}
+
+#nah-dock .nah-action-btn .nah-btn-content > span {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: calc(17px * var(--nah-label-scale, 1)) !important;
+	line-height: 1.05;
+}
+
+#nah-dock .nah-action-btn .nah-btn-content > :is(i, img, svg, .nah-cat-btn-img, .nah-icon-glyph) {
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	font-size: 18px;
+	color: var(--nah-ffx-gold);
+	image-rendering: pixelated;
+	filter: drop-shadow(0 1px 0 var(--nah-ffx-outer));
+}
+
+#nah-dock .nah-action-btn .nah-btn-content > i.ra,
+#nah-dock .nah-action-btn .nah-btn-content > i[class*="ra-"] {
+	font-family: RPGAwesome, var(--font-awesome, sans-serif) !important;
+}
+
+#nah-dock .nah-action-btn:hover,
+#nah-dock .nah-action-btn:focus-visible {
+	background: var(--nah-ffx-cmd-bg-hover) !important;
+	border-color: var(--nah-ffx-gold) !important;
+	transform: translateX(4px);
+	box-shadow:
+		0 0 0 1px var(--nah-ffx-outer),
+		inset 0 1px 0 rgba(255, 255, 255, 0.5),
+		inset 0 0 16px rgba(128, 112, 175, 0.5),
+		0 0 14px rgba(245, 205, 23, 0.45),
+		0 3px 0 var(--nah-ffx-groove) !important;
+	outline: none;
+}
+
+#nah-dock .nah-action-btn:hover .nah-cat-btn-img,
+#nah-dock .nah-action-btn:focus-visible .nah-cat-btn-img {
+	transform: scale(1.1);
+}
+
+/* HUD dock active submenu: the open category button turns pearl-lavender. */
+#nah-dock.has-active-submenu .nah-action-btn:hover {
+	background: var(--nah-ffx-cmd-row-select) !important;
+	color: var(--ffx-ink-on-pearl, #12131f) !important;
+	text-shadow: none;
+}
+
+/* Vendor "custom button background" never overrides the Spira Slate skin. */
+#nah-dock .nah-action-btn.is-custom-btn {
+	background: var(--nah-ffx-cmd-bg) !important;
+	color: var(--nah-ffx-ink) !important;
+	text-shadow: var(--nah-ffx-text-outline) !important;
+}
+
+#nah-dock .nah-action-btn.is-custom-btn .nah-custom-bg {
+	display: none !important;
+}
+
+/* ==========================================================================
+   3. QUICK SLOTS (favourites)
+   ========================================================================== */
+
+#nah-dock .nah-quick-slot-container {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	margin-bottom: 8px;
+	padding: 4px 4px 4px 0;
+	max-height: 92px;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+#nah-dock .nah-quick-slot {
+	position: relative;
+	width: 36px;
+	height: 36px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: linear-gradient(180deg, rgba(42, 41, 84, 0.94), rgba(30, 29, 56, 0.94));
+	border: 2px solid var(--nah-ffx-frame);
+	box-shadow:
+		0 0 0 1px var(--nah-ffx-outer),
+		inset 0 0 8px rgba(128, 112, 175, 0.35),
+		0 2px 0 var(--nah-ffx-groove) !important;
+	transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+	cursor: grab;
+}
+
+#nah-dock .nah-quick-slot img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	image-rendering: pixelated;
+	display: block;
+}
+
+#nah-dock .nah-quick-slot:hover {
+	border-color: var(--nah-ffx-gold) !important;
+	transform: translateY(-2px);
+	box-shadow:
+		0 0 0 1px var(--nah-ffx-outer),
+		0 0 12px rgba(245, 205, 23, 0.45),
+		0 3px 0 var(--nah-ffx-groove) !important;
+}
+
+#nah-dock .nah-quick-slot-uses {
+	position: absolute;
+	right: -3px;
+	bottom: -3px;
+	padding: 1px 3px;
+	font-family: var(--nah-ffx-font-num);
+	font-size: 9px;
+	font-weight: 700;
+	line-height: 1;
+	background: var(--nah-ffx-surface-deep);
+	color: var(--nah-ffx-ink);
+	border: 1px solid var(--nah-ffx-frame);
+	box-shadow: 0 0 0 1px var(--nah-ffx-outer) !important;
+	pointer-events: none;
+}
+
+#nah-dock .nah-quick-slot-uses.is-exhausted {
+	color: var(--ffx-crisis-2, #ff8596);
+	border-color: var(--ffx-crisis-1, #d92b44);
+}
+
+/* ==========================================================================
+   4. IDENTITY HEADER + END TURN
+   ========================================================================== */
+
+#nah-dock .nah-top-stack {
+	gap: 4px;
+	pointer-events: none;
+}
+
+#nah-dock .nah-identity-header {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	width: max-content;
+	max-width: 300px;
+	padding: 4px 8px 4px 12px;
+	background: linear-gradient(90deg, rgba(12, 12, 16, 0.92), rgba(28, 30, 34, 0.86));
+	border: 1px solid var(--nah-ffx-frame);
+	border-right: 3px solid var(--nah-ffx-gold);
+	box-shadow:
+		0 0 0 1px var(--nah-ffx-outer),
+		inset 0 1px 0 rgba(239, 239, 247, 0.16),
+		0 4px 12px rgba(5, 5, 16, 0.5) !important;
+}
+
+#nah-dock .nah-identity-text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	min-width: 0;
+}
+
+#nah-dock .nah-identity-name {
+	font-family: var(--nah-ffx-font-display);
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.1;
+	letter-spacing: 0.04em;
+	color: var(--nah-ffx-ink);
+	text-shadow: var(--nah-ffx-text-outline);
+	text-transform: none;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 200px;
+}
+
+#nah-dock .nah-identity-sub {
+	display: none !important;
+}
+
+#nah-dock .nah-identity-img-box {
+	width: 40px;
+	height: 40px;
+	flex-shrink: 0;
+	overflow: hidden;
+	background: var(--nah-ffx-surface-deep);
+	border: 2px solid var(--nah-ffx-frame);
+	box-shadow: 0 0 0 1px var(--nah-ffx-outer), inset 0 0 8px rgba(128, 112, 175, 0.4) !important;
+	cursor: pointer;
+}
+
+#nah-dock .nah-identity-img-box img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	image-rendering: pixelated;
+}
+
+#nah-dock .nah-end-turn-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	margin-left: 6px;
+	background: linear-gradient(180deg, var(--ffx-crisis-1, #d92b44), #8f1a2c) !important;
+	color: #fff !important;
+	border: 1px solid var(--nah-ffx-frame) !important;
+	box-shadow: 0 0 0 1px var(--nah-ffx-outer), 0 0 10px rgba(217, 43, 68, 0.45) !important;
+	font-size: 13px;
+	cursor: pointer;
+	transition: filter 120ms ease, transform 120ms ease;
+}
+
+#nah-dock .nah-end-turn-btn:hover {
+	filter: brightness(1.2);
+	transform: scale(1.06);
+}
+
+/* ==========================================================================
+   5. SUBMENU WINDOW (FF10 command-list panel)
+   ========================================================================== */
+
+#nah-submenu-container {
+	filter: drop-shadow(0 10px 22px rgba(5, 5, 16, 0.55));
+}
+
+#nah-dock .nah-sub-menu {
+	width: 400px;
+	max-width: min(400px, calc(100vw - 48px));
+	display: flex;
+	flex-direction: column;
+	background: linear-gradient(180deg, var(--nah-ffx-surface-a) 0%, var(--nah-ffx-surface-b) 100%) !important;
+	border: 2px solid var(--nah-ffx-frame) !important;
+	color: var(--nah-ffx-ink);
+	font-family: var(--nah-ffx-font);
+	box-shadow:
+		0 0 0 1px var(--nah-ffx-outer),
+		inset 0 0 0 1px var(--nah-ffx-glow),
+		inset 0 1px 0 rgba(239, 239, 247, 0.5),
+		inset 0 0 24px rgba(128, 112, 175, 0.3),
+		0 4px 0 var(--nah-ffx-groove),
+		var(--nah-ffx-shadow) !important;
+	overflow: hidden;
+}
+
+#nah-dock .nah-sub-menu.layout-sidebar {
+	display: flex !important;
+	flex-direction: row !important;
+	padding: 0 !important;
+}
+
+/* ---- Header --------------------------------------------------------------- */
+#nah-dock .nah-menu-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 8px 14px;
+	min-height: 34px;
+	flex-shrink: 0;
+	background: linear-gradient(90deg, rgba(12, 12, 16, 0.96) 0%, rgba(28, 30, 34, 0.9) 70%, rgba(28, 30, 34, 0.6) 100%) !important;
+	border-bottom: 1px solid var(--nah-ffx-frame) !important;
+	box-shadow: inset 0 1px 0 rgba(239, 239, 247, 0.16) !important;
+}
+
+#nah-dock .nah-menu-header-group {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+#nah-dock .nah-menu-header .nah-font-hero {
+	font-family: var(--nah-ffx-font-display);
+	font-size: 15px !important;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	color: var(--nah-ffx-ink) !important;
+	text-shadow: var(--nah-ffx-text-outline);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+#nah-dock .nah-header-stat-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 1px 6px;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--nah-ffx-ink-2);
+	background: rgba(128, 112, 175, 0.28);
+	border: 1px solid var(--nah-ffx-frame);
+	box-shadow: 0 0 0 1px var(--nah-ffx-outer) !important;
+}
+
+#nah-dock .nah-header-stat-badge.nah-spell-atk {
+	color: var(--ffx-mp, #ceb1f3);
+	background: rgba(142, 131, 227, 0.24);
+	border-color: var(--ffx-rim, #8e83e3);
+}
+
+#nah-dock .nah-header-stat-badge.nah-spell-dc {
+	color: var(--nah-ffx-gold);
+	background: rgba(245, 205, 23, 0.14);
+	border-color: var(--nah-ffx-gold-deep);
+}
+
+/* ---- Search + favourite view buttons -------------------------------------- */
+#nah-dock .nah-search-container {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 10px;
+	flex-shrink: 0;
+	background: rgba(11, 10, 36, 0.5) !important;
+	border-bottom: 1px solid rgba(179, 176, 203, 0.35) !important;
+}
+
+#nah-dock .nah-search-container > i {
+	color: var(--nah-ffx-ink-3);
+	font-size: 12px;
+}
+
+#nah-dock .nah-search-input {
+	flex: 1;
+	min-width: 0;
+	background: transparent !important;
+	border: none !important;
+	outline: none;
+	color: var(--nah-ffx-ink) !important;
+	font-family: var(--nah-ffx-font);
+	font-size: 14px;
+}
+
+#nah-dock .nah-search-input::placeholder {
+	color: var(--nah-ffx-ink-3);
+	opacity: 0.8;
+}
+
+#nah-dock .nah-favorite-view-controls {
+	display: flex;
+	align-items: center;
+	gap: 3px;
+	flex-shrink: 0;
+}
+
+#nah-dock .nah-favorite-view-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 22px;
+	padding: 0;
+	background: rgba(255, 255, 255, 0.06);
+	border: 1px solid rgba(179, 176, 203, 0.35);
+	color: var(--nah-ffx-ink-3);
+	cursor: pointer;
+	transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+#nah-dock .nah-favorite-view-btn:hover,
+#nah-dock .nah-favorite-view-btn:focus-visible {
+	color: var(--nah-ffx-ink);
+	background: rgba(128, 112, 175, 0.3);
+	border-color: var(--nah-ffx-frame);
+	outline: none;
+}
+
+#nah-dock .nah-favorite-view-btn.active {
+	color: var(--nah-ffx-gold);
+	background: rgba(245, 205, 23, 0.12);
+	border-color: var(--nah-ffx-gold-deep);
+}
+
+/* ---- Tabs (magic tabs / sidebar tabs) ------------------------------------- */
+#nah-dock .nah-magic-tabs {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: 4px;
+	padding: 6px 10px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	background: rgba(11, 10, 36, 0.42) !important;
+	border-bottom: 1px solid rgba(179, 176, 203, 0.35) !important;
+	scrollbar-width: thin;
+	scrollbar-color: var(--nah-ffx-glow) transparent;
+}
+
+#nah-dock .nah-tab-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 4px 10px;
+	flex-shrink: 0;
+	background: rgba(42, 41, 84, 0.85) !important;
+	border: 1px solid rgba(179, 176, 203, 0.45) !important;
+	color: var(--nah-ffx-ink-2);
+	font-family: var(--nah-ffx-font);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+#nah-dock .nah-tab-btn:hover {
+	color: var(--nah-ffx-ink);
+	background: rgba(96, 92, 168, 0.9) !important;
+	border-color: var(--nah-ffx-frame) !important;
+}
+
+#nah-dock .nah-tab-btn.active {
+	color: var(--ffx-ink-on-pearl, #12131f) !important;
+	background: linear-gradient(180deg, var(--ffx-pearl-0, #efeff7), var(--ffx-pearl-2, #c3c7d6)) !important;
+	border-color: var(--nah-ffx-gold) !important;
+	box-shadow: 0 0 0 1px var(--nah-ffx-outer), 0 0 10px rgba(245, 205, 23, 0.35) !important;
+	font-weight: 700;
+}
+
+#nah-dock .nah-sidebar-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+	width: 92px;
+	min-width: 92px;
+	flex-shrink: 0;
+	padding: 8px 6px;
+	background: rgba(16, 15, 40, 0.6) !important;
+	border-right: 1px solid rgba(179, 176, 203, 0.35) !important;
+}
+
+#nah-dock .nah-side-tab {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 7px 5px;
+	background: transparent !important;
+	border-left: 2px solid transparent;
+	color: var(--nah-ffx-ink-2);
+	font-family: var(--nah-ffx-font);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.15;
+	white-space: nowrap;
+	text-align: center;
+	cursor: pointer;
+	transition: color 120ms ease, background 120ms ease, border-color 120ms ease;
+}
+
+#nah-dock .nah-side-tab:hover {
+	color: var(--nah-ffx-ink);
+	background: rgba(128, 112, 175, 0.25) !important;
+}
+
+#nah-dock .nah-side-tab.active {
+	color: var(--nah-ffx-gold) !important;
+	background: rgba(128, 112, 175, 0.3) !important;
+	border-left-color: var(--nah-ffx-gold) !important;
+}
+
+#nah-dock .nah-main-panel {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	max-height: 480px;
+	background: transparent !important;
+}
+
+#nah-dock .nah-scroll-area {
+	flex: 1;
+	overflow-y: auto;
+	overflow-x: hidden;
+	padding: 4px 0;
+	scrollbar-width: thin;
+	scrollbar-color: var(--nah-ffx-glow) transparent;
+}
+
+#nah-dock .nah-scroll-area::-webkit-scrollbar {
+	width: 6px;
+}
+
+#nah-dock .nah-scroll-area::-webkit-scrollbar-thumb {
+	background: var(--nah-ffx-glow);
+}
+
+#nah-dock .nah-scroll-area::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+/* ---- List headers / rows -------------------------------------------------- */
+#nah-dock .nah-list-header {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 6px 0 2px;
+	padding: 4px 12px;
+	background: rgba(245, 205, 23, 0.1) !important;
+	color: var(--nah-ffx-gold) !important;
+	border-left: 3px solid var(--nah-ffx-gold) !important;
+	font-family: var(--nah-ffx-font);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	pointer-events: none;
+}
+
+#nah-dock .nah-list-item {
+	position: relative;
+	cursor: pointer;
+	padding: 7px 12px 7px 20px;
+	background: transparent !important;
+	border-left: 2px solid transparent !important;
+	color: var(--nah-ffx-ink);
+	font-family: var(--nah-ffx-font);
+	transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+#nah-dock .nah-list-item:hover {
+	background: var(--nah-ffx-cmd-row-select) !important;
+	border-left-color: var(--nah-ffx-gold) !important;
+	transform: translateX(2px);
+}
+
+#nah-dock .nah-list-item:hover .nah-font-hero,
+#nah-dock .nah-list-item:hover .text-sm,
+#nah-dock .nah-list-item:hover .nah-roll-mod,
+#nah-dock .nah-list-item:hover .nah-item-uses,
+#nah-dock .nah-list-item:hover .nah-tt-subtitle {
+	color: var(--ffx-ink-on-pearl, #12131f) !important;
+	text-shadow: none !important;
+}
+
+#nah-dock .nah-list-item .nah-font-hero {
+	font-family: var(--nah-ffx-font);
+	font-size: 15px !important;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	color: var(--nah-ffx-ink);
+	text-shadow: var(--nah-ffx-text-outline);
+}
+
+#nah-dock .nah-list-item .text-sm,
+#nah-dock .nah-list-item .nah-item-uses {
+	font-family: var(--nah-ffx-font-num);
+	font-size: 11px !important;
+	font-weight: 600;
+	color: var(--nah-ffx-ink-3);
+	text-shadow: none;
+}
+
+#nah-dock .nah-list-item .nah-roll-mod {
+	font-family: var(--nah-ffx-font-num);
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--nah-ffx-gold);
+}
+
+#nah-dock .nah-list-item img,
+#nah-dock .nah-list-img {
+	width: 26px;
+	height: 26px;
+	flex-shrink: 0;
+	object-fit: cover;
+	image-rendering: pixelated;
+	border: 1px solid var(--nah-ffx-frame) !important;
+	box-shadow: 0 0 0 1px var(--nah-ffx-outer) !important;
+}
+
+#nah-dock .nah-list-item .nah-act-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 20px;
+	padding: 0 5px;
+	background: rgba(128, 112, 175, 0.28);
+	border: 1px solid var(--nah-ffx-frame);
+	color: var(--nah-ffx-gold);
+	font-size: 12px;
+	line-height: 1;
+}
+
+#nah-dock .nah-list-item .nah-fav-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 2px;
+	color: var(--nah-ffx-ink-3);
+	cursor: pointer;
+}
+
+#nah-dock .nah-list-item .nah-fav-btn.active {
+	color: var(--nah-ffx-gold);
+}
+
+#nah-dock .nah-list-item .nah-fav-btn:hover {
+	color: var(--nah-ffx-gold);
+	background: rgba(245, 205, 23, 0.16);
+}
+
+#nah-dock .nah-list-item.nah-item-missing,
+#nah-dock .nah-list-item.nah-item-missing .nah-font-hero {
+	--nah-item-missing-color: var(--ffx-crisis-2, #ff8596);
+	--nah-missing-badge-color: var(--ffx-crisis-2, #ff8596);
+	text-decoration: line-through;
+}
+
+/* Insufficient MP / IP: the vendor marks the row `style="opacity: 0.6; filter: grayscale(60%)"`
+   from `isExhausted`; we keep it readable and hand the warning to the red `⚠` badge colour. */
+#nah-dock .nah-list-item[style*="grayscale"] {
+	opacity: 0.78 !important;
+	filter: grayscale(45%) !important;
+}
+
+#nah-dock .nah-list-item[style*="grayscale"] .nah-font-hero {
+	color: var(--ffx-crisis-2, #ff8596) !important;
+}
+
+#nah-dock .nah-list-item .nah-missing-badge {
+	color: var(--ffx-crisis-2, #ff8596);
+}
+
+#nah-dock .nah-list-item .nah-missing-badge::after {
+	content: "\26A0";
+	margin-left: 2px;
+}
+
+#nah-dock .nah-list-item[style*="justify-content:center"] {
+	color: var(--nah-ffx-ink-3) !important;
+	font-style: italic;
+}
+
+/* Search hit highlighting (vendor adds .nah-search-highlight if present). */
+#nah-dock .nah-search-highlight {
+	color: var(--nah-ffx-gold) !important;
+	background: rgba(245, 205, 23, 0.16);
+}
+
+/* ==========================================================================
+   6. TOOLTIP (FF10 help window + Octopath stat plate)
+   ========================================================================== */
+
+#nah-tooltip {
+	width: 340px;
+	max-width: min(340px, calc(100vw - 24px));
+	max-height: min(500px, calc(100vh - 24px));
+	padding: 12px 14px;
+	background: linear-gradient(180deg, var(--nah-ffx-surface-a) 0%, var(--nah-ffx-surface-b) 100%) !important;
+	border: 2px solid var(--nah-ffx-frame) !important;
+	color: var(--nah-ffx-ink-2) !important;
+	font-family: var(--nah-ffx-font);
+	font-size: 13px;
+	line-height: 1.45;
+	box-shadow:
+		0 0 0 1px var(--nah-ffx-outer),
+		inset 0 0 0 1px var(--nah-ffx-glow),
+		inset 0 0 20px rgba(128, 112, 175, 0.3),
+		0 4px 0 var(--nah-ffx-groove),
+		var(--nah-ffx-shadow) !important;
+	--tt-surface-bg: rgba(11, 10, 36, 0.5);
+	--tt-surface-border: rgba(179, 176, 203, 0.4);
+	--tt-badge-bg: rgba(128, 112, 175, 0.28);
+	--tt-badge-border: rgba(179, 176, 203, 0.5);
+	--tt-tac-bg: rgba(11, 10, 36, 0.4);
+}
+
+#nah-tooltip .nah-tooltip-header {
+	padding-bottom: 6px;
+	margin-bottom: 8px;
+	border-bottom: 2px solid var(--nah-ffx-frame) !important;
+	box-shadow: inset 0 -1px 0 rgba(128, 112, 175, 0.5);
+}
+
+#nah-tooltip .nah-tooltip-header img {
+	border: 1px solid var(--nah-ffx-frame) !important;
+	box-shadow: 0 0 0 1px var(--nah-ffx-outer);
+	image-rendering: pixelated;
+	object-fit: cover !important;
+}
+
+#nah-tooltip .nah-tooltip-title {
+	font-family: var(--nah-ffx-font-display);
+	font-size: 17px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	color: var(--nah-ffx-ink) !important;
+	text-shadow: var(--nah-ffx-text-outline);
+}
+
+#nah-tooltip .nah-tt-subtitle,
+#nah-tooltip .nah-tooltip-meta {
+	font-family: var(--nah-ffx-font);
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	color: var(--nah-ffx-ink-3) !important;
+	opacity: 1;
+	text-transform: none;
+}
+
+#nah-tooltip .nah-tt-badges {
+	gap: 4px;
+}
+
+#nah-tooltip .nah-tt-badge {
+	padding: 2px 6px;
+	font-family: var(--nah-ffx-font);
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	color: var(--nah-ffx-ink) !important;
+	background: var(--tt-badge-bg) !important;
+	border: 1px solid var(--tt-badge-border) !important;
+}
+
+#nah-tooltip .nah-tt-badge.prepared,
+#nah-tooltip .nah-tt-badge.atwill {
+	color: var(--ffx-hp, #81deaf) !important;
+	border-color: var(--ffx-hp-bar-1, #2ec484) !important;
+	background: rgba(46, 196, 132, 0.16) !important;
+}
+
+#nah-tooltip .nah-tt-badge.concentration {
+	color: var(--nah-ffx-gold) !important;
+	border-color: var(--nah-ffx-gold-deep) !important;
+	background: rgba(245, 205, 23, 0.14) !important;
+}
+
+#nah-tooltip .nah-tt-badge.ritual,
+#nah-tooltip .nah-tt-badge.unprepared-ritual {
+	color: var(--ffx-kw, #5ff4f3) !important;
+	border-color: var(--ffx-kw, #5ff4f3) !important;
+	background: rgba(95, 244, 243, 0.12) !important;
+}
+
+#nah-tooltip .nah-tt-specs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 5px 10px;
+	margin-bottom: 8px;
+	padding: 6px 8px;
+	background: var(--tt-surface-bg) !important;
+	border: 1px solid var(--tt-surface-border) !important;
+	box-shadow: inset 0 0 0 1px rgba(128, 112, 175, 0.25);
+}
+
+#nah-tooltip .nah-tt-spec {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	min-width: 0;
+}
+
+#nah-tooltip .nah-tt-spec-icon {
+	width: 13px;
+	margin-top: 2px;
+	color: var(--nah-ffx-gold) !important;
+	font-size: 11px;
+	text-align: center;
+	flex-shrink: 0;
+}
+
+#nah-tooltip .nah-tt-spec-label {
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	color: var(--nah-ffx-ink-3);
+	opacity: 1;
+	text-transform: uppercase;
+}
+
+#nah-tooltip .nah-tt-spec-value {
+	font-family: var(--nah-ffx-font-num);
+	font-size: 12px;
+	font-weight: 700;
+	color: var(--nah-ffx-ink);
+	word-break: break-word;
+}
+
+#nah-tooltip .nah-tt-spec-detail {
+	font-size: 11px;
+	font-style: normal;
+	color: var(--nah-ffx-ink-3);
+	opacity: 0.9;
+}
+
+#nah-tooltip .nah-tt-tactical {
+	margin-bottom: 8px;
+	padding: 5px 8px;
+	background: var(--tt-tac-bg) !important;
+	border-left: 3px solid var(--nah-ffx-gold) !important;
+}
+
+#nah-tooltip .nah-tt-pill {
+	padding: 2px 6px;
+	font-size: 10px;
+	color: var(--nah-ffx-ink-2) !important;
+	background: var(--tt-badge-bg) !important;
+	border: 1px solid var(--tt-badge-border) !important;
+}
+
+#nah-tooltip .editor-content {
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--nah-ffx-ink-2);
+}
+
+#nah-tooltip .editor-content strong {
+	color: var(--nah-ffx-ink);
+}
+
+#nah-tooltip .nah-tooltip-footer {
+	margin-top: 8px;
+	padding-top: 6px;
+	border-top: 1px solid rgba(179, 176, 203, 0.35) !important;
+	font-size: 11px;
+	color: var(--nah-ffx-ink-3);
+	opacity: 1;
+}
+
+/* ==========================================================================
+   7. DRAG & DROP + EDIT MODE + COLLAPSE
+   ========================================================================== */
+
+#nah-dock.drag-hover {
+	border: 2px dashed var(--nah-ffx-gold) !important;
+	background: rgba(245, 205, 23, 0.1) !important;
+	box-shadow: 0 0 16px rgba(245, 205, 23, 0.35) !important;
+}
+
+#nah-dock .nah-action-btn.drag-target {
+	outline: 2px dashed var(--nah-ffx-gold) !important;
+	outline-offset: -2px;
+	background: rgba(245, 205, 23, 0.18) !important;
+}
+
+#nah-dock .nah-sub-menu.drag-hover {
+	outline: 2px dashed var(--nah-ffx-gold) !important;
+	outline-offset: -3px;
+}
+
+#nah-dock.edit-mode {
+	border: 2px dashed var(--nah-ffx-gold) !important;
+	background: rgba(16, 15, 40, 0.4) !important;
+}
+
+#nah-dock .nah-collapse-btn {
+	color: var(--nah-ffx-gold);
+}
+
+#nah-dock .nah-scale-indicator,
+#nah-dock .niks-scale-indicator {
+	color: var(--nah-ffx-ink);
+	background: var(--nah-ffx-surface-deep);
+	border: 1px solid var(--nah-ffx-frame);
+	font-family: var(--nah-ffx-font-num);
+}
+
+#nah-dock .nah-resize-handle,
+#nah-dock #niks-resize-handle,
+#nah-dock #nah-resize-handle {
+	color: var(--nah-ffx-ink-3);
+}
+
+/* ==========================================================================
+   8. ACTOR IDENTITY HEADER + LABELED TURN ACTION BAR (`#ff-nah-turn-bar`)
+   ========================================================================== */
+
+body:has(#ff-battle-bar:not(.is-empty)) #nah-dock .nah-identity-header {
+	padding: 4px 8px 4px 10px;
+	gap: 8px;
+	max-width: 240px;
+}
+
+body:has(#ff-battle-bar:not(.is-empty)) #nah-dock .nah-identity-img-box {
+	display: flex !important;
+	width: 34px;
+	height: 34px;
+}
+
+body:has(#ff-battle-bar:not(.is-empty)) #nah-dock .nah-identity-name {
+	font-size: 14px;
+	max-width: 170px;
+}
+
+/* Hide vendor's unmarked icon-only end-turn square when our labeled bar is present. */
+#nah-dock:has(#ff-nah-turn-bar) .nah-end-turn-btn {
+	display: none !important;
+}
+
+#nah-dock #ff-nah-turn-bar {
+	width: 216px;
+	align-self: flex-end;
+	margin-top: 4px;
+	pointer-events: auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+#nah-dock #ff-nah-turn-bar[data-state="status"] {
+	padding: 5px 10px;
+	background: rgba(12, 12, 20, 0.72);
+	border: 1px dashed rgba(168, 165, 208, 0.52);
+	color: var(--nah-ffx-ink-3);
+	font-family: var(--nah-ffx-font);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+}
+
+#nah-dock #ff-nah-turn-bar .ff-nah-turn-btn {
+	width: 100%;
+	height: 36px;
+	padding: 0 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: var(--nah-ffx-font);
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	cursor: pointer;
+	box-shadow:
+		0 0 0 1px var(--nah-ffx-outer),
+		0 2px 0 var(--nah-ffx-groove),
+		inset 0 1px 0 rgba(255, 255, 255, 0.42);
+	transition: transform 120ms ease, filter 120ms ease;
+}
+
+#nah-dock #ff-nah-turn-bar .ff-nah-turn-btn:hover {
+	transform: translateY(-1px);
+	filter: brightness(1.12);
+}
+
+#nah-dock #ff-nah-turn-bar .ff-nah-turn-btn.is-end {
+	color: #1a1530;
+	border: 2px solid #fff2a8;
+	background: linear-gradient(180deg, #f5cd17 0%, #d99a10 100%);
+	box-shadow:
+		0 0 0 1px var(--nah-ffx-outer),
+		0 2px 0 var(--nah-ffx-groove),
+		0 0 12px rgba(245, 205, 23, 0.55);
+}
+
+#nah-dock #ff-nah-turn-bar .ff-nah-turn-btn.is-start {
+	color: #f4fff9;
+	border: 2px solid #aef5d4;
+	background: linear-gradient(180deg, #2ec484 0%, #1c8559 100%);
+	text-shadow: 0 1px 0 #050510;
+}
+
+/* ==========================================================================
+   9. TARGET LOCK PILL (our adapter's readout inside #nah-dock)
+   ========================================================================== */
+
+#ff-nah-target-pill {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 3px 10px;
+	background: linear-gradient(90deg, rgba(12, 12, 16, 0.94), rgba(28, 30, 34, 0.88));
+	border: 1px solid var(--nah-ffx-frame, #b3b0cb);
+	border-left: 3px solid var(--nah-ffx-gold, #f5cd17);
+	color: var(--nah-ffx-ink, #f4f4ff);
+	font-family: var(--nah-ffx-font, 'PFU Sans Narrow', sans-serif);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	white-space: nowrap;
+	text-shadow: var(--ffx-text-outline, 0 1px 0 #0b0b2a, 1px 0 0 #0b0b2a, -1px 0 0 #0b0b2a, 0 -1px 0 #0b0b2a);
+	box-shadow: 0 0 0 1px var(--nah-ffx-outer, #1a1530), 0 3px 10px rgba(5, 5, 16, 0.55);
+	pointer-events: none;
+}
+
+#ff-nah-target-pill[data-revealed="false"] {
+	border-left-color: var(--ffx-ink-disabled, #6d6b8c);
+	color: var(--nah-ffx-ink-3, #a8a6c8);
+}
+
+/* ==========================================================================
+   10. SCROLLBARS (vendor `.custom-scrollbar`)
+   ========================================================================== */
+
+#nah-dock .custom-scrollbar::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
+}
+
+#nah-dock .custom-scrollbar::-webkit-scrollbar-thumb {
+	background: var(--nah-ffx-glow);
+}
+
+#nah-dock .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+	background: var(--nah-ffx-frame);
+}
+
+#nah-dock .custom-scrollbar::-webkit-scrollbar-track {
+	background: transparent;
+}

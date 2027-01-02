@@ -5,6 +5,7 @@ import { FU } from '../config.mjs';
 import { systemTemplatePath } from '../system-utils.mjs';
 import { ExpressionContext } from '../../expressions/expressions.mjs';
 import { SkillLikeTableHelper } from './skill-like-table-helper.mjs';
+import { formatBilingualClassName, formatBilingualItemName } from '../display-names.mjs';
 
 export class SkillsTableRenderer extends FUTableRenderer {
 	/** @type TableConfig */
@@ -25,7 +26,7 @@ export class SkillsTableRenderer extends FUTableRenderer {
 				renderHeader: () => game.i18n.localize('FU.SkillLevel'),
 				renderCell: SkillsTableRenderer.#renderLevelCell,
 			},
-			controls: CommonColumns.itemControlsColumn({ type: 'skill', label: 'FU.Skill' }),
+			controls: CommonColumns.itemControlsColumn({ custom: () => '' }),
 		},
 	};
 
@@ -33,17 +34,17 @@ export class SkillsTableRenderer extends FUTableRenderer {
 		const context = new ExpressionContext(item.actor, item, []);
 		const data = {
 			FU,
-			class: item.system.class.value,
+			class: formatBilingualClassName(item.system.class.value),
 		};
 
 		const clazz = await SkillLikeTableHelper.findMatchingClass(item);
 		if (clazz) {
-			data.class = clazz.name;
+			data.class = formatBilingualClassName(clazz);
 		}
 
 		let mainWeapon = SkillLikeTableHelper.resolveMainWeapon(item);
 		if (mainWeapon) {
-			data.weapon = mainWeapon.name;
+			data.weapon = formatBilingualItemName(mainWeapon);
 		}
 
 		const checkData = await SkillLikeTableHelper.resolveCheckData(item, context, mainWeapon);

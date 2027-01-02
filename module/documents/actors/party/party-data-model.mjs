@@ -151,8 +151,9 @@ export class PartyDataModel extends foundry.abstract.TypeDataModel {
 
 		// If any actors were deleted, we must remove them from here as well
 		if (deletedActorIds.length > 0) {
-			deletedActorIds.forEach((id) => actorIds.delete(id));
-			this.parent.update({ [`system.${propertyPath}`]: actorIds });
+			const next = new Set(actorIds);
+			deletedActorIds.forEach((id) => next.delete(id));
+			this.parent.update({ [`system.${propertyPath}`]: [...next] });
 			actors = actors.filter(Boolean);
 		}
 
@@ -169,9 +170,9 @@ export class PartyDataModel extends foundry.abstract.TypeDataModel {
 			return;
 		}
 
-		const characters = this.characters;
+		const characters = new Set(this.characters);
 		characters.add(actor.uuid);
-		await this.parent.update({ ['system.characters']: characters });
+		await this.parent.update({ ['system.characters']: [...characters] });
 		console.debug(`${actor.name} was added to the party`);
 	}
 
@@ -179,10 +180,11 @@ export class PartyDataModel extends foundry.abstract.TypeDataModel {
 	 * @param {String} id
 	 */
 	removeCharacter(id) {
-		const current = this.characters;
+		const current = new Set(this.characters);
 		current.delete(id);
-		this.parent.update({ [`system.characters`]: current });
+		const updatePromise = this.parent.update({ [`system.characters`]: [...current] });
 		console.debug(`${id} was removed from the party sheet`);
+		return updatePromise;
 	}
 
 	/**
@@ -366,9 +368,9 @@ export class PartyDataModel extends foundry.abstract.TypeDataModel {
 	 * @returns {Promise<void>}
 	 */
 	async addCompanion(actor) {
-		const companions = this.companions;
+		const companions = new Set(this.companions);
 		companions.add(actor.uuid);
-		await this.parent.update({ ['system.companions']: companions });
+		await this.parent.update({ ['system.companions']: [...companions] });
 		console.debug(`${actor.name} was added to the party`);
 	}
 
@@ -377,10 +379,11 @@ export class PartyDataModel extends foundry.abstract.TypeDataModel {
 	 * @returns {Promise<void>}
 	 */
 	removeCompanion(id) {
-		const companions = this.companions;
+		const companions = new Set(this.companions);
 		companions.delete(id);
-		this.parent.update({ [`system.companions`]: companions });
+		const updatePromise = this.parent.update({ [`system.companions`]: [...companions] });
 		console.debug(`${id} was removed from the party sheet`);
+		return updatePromise;
 	}
 
 	/**
@@ -478,8 +481,9 @@ export class PartyDataModel extends foundry.abstract.TypeDataModel {
 
 		for (const character of characters) {
 			const source = entries.get(character.name);
+			if (!source) continue;
 			/** @type BondDataModel[] **/
-			const bonds = character.actor.system.bonds;
+			const bonds = Array.isArray(character.actor?.system?.bonds) ? character.actor.system.bonds : [];
 			for (const bond of bonds) {
 				let target = entries.get(bond.name);
 				// If no actual character is provided for this target, make up a placeholder

@@ -1037,7 +1037,8 @@ export const registerSystemSettings = function () {
 		scope: 'world',
 		config: false,
 		type: Boolean,
-		default: false,
+		// MP/IP are auto-deducted when a skill/spell/action is used (Spira Slate battle bar build).
+		default: true,
 	});
 
 	// HOMEBREW

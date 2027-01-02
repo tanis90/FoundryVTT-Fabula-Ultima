@@ -86,13 +86,15 @@ and Chinese (moroboshikan_42246 (诸星观)).
 
 The following assets/code were used from the following projects:
 
-- **Pixeltier** - All pixel item art referenced in the system compendium are purchased from [Pixeltier](https://itch.io/s/39748/pixeltiers-complete-asset-bundle).
-- **Javier Aumente (Tarot)** (**Email:** <jaauvel@gmail.com>) - All classes/skills/heroic pixel art in the system compendium were provided by Tarot with explicit permission to use for the ProjectFU/Fultimator project.
-- **Replacement Art** - previous iron-knuckle.png icon from **RubenE** (**Social:** @/only_ruben_draw), current iron-knuckle.png from **Mildew** & magic-tent.png icon from **drak273** with explicit permission to use for ProjectFU project.
-- **Status Effect Icons**: [styles\static\icons] - default status effect icons from [@\_t3nshi](https://twitter.com/_t3nshi). Explicit permission granted by t3nshi for the use of the Status Effect Icons exclusively in Fabula Ultima games. These icons are not authorized for use in other media without obtaining additional permission from t3nshi.
-- **game-icons**: [game-icons.net](https://game-icons.net), various icons were used from here, licensed under the [CC-BY-3.0 license](https://creativecommons.org/licenses/by/3.0/).
+- **Shikashi's Fantasy Icons Pack v2** - Matt Firth (`shikashipx`) & `game-icons.net`, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) ([source](https://shikashipx.itch.io/shikashis-fantasy-icons-pack)). Primary 32×32 pixel RPG icon set for character sheet, statuses, weapons, armor, items, skills, and orbs.
+- **7Soul1's RPG Graphics — 496 Icons** - Henrique Lazarini (`7Soul1`), licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Supplemental pixel icons for DEX/WLP attributes, opposed checks, spear, firearm/pistol, equipment doll, class/archetype emblems, skills, and spells.
+- **Kyrise's Free 16×16 RPG Icon Pack v1.3** - `kyrise` ([source](https://kyrise.itch.io/kyrises-free-16x16-rpg-icon-pack)), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Supplemental 32×32 pixel icons for archetypes, runic armor, shields, spellbooks, scrolls, and crystals.
+- **FiveM Inventory Icons — Pixel Art** - [`SwisserDev`](https://github.com/SwisserDev/fivem-icons-pixel), licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). 32×32 pixel icons for firearm weapon modules.
+- **Need Games — Fabula Ultima Third-Party Tabletop License Kit** - **Public Domain / TPL 1.0**. Base affinity vector symbols (`styles/static/affinities/*.svg`), `FabulaUltimaIcons-Regular.otf`, and compatible mod logo.
+- **game-icons.net** (Lorc, Delapouite, Skoll, sbed - [game-icons.net](https://game-icons.net)) - licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Vector system icons.
+- **Spyrella / Shourn** - **CC0 1.0**. Star icons and hoplosphere/mnemosphere slot icons.
 - **fultimator**: [fultimator](https://github.com/codeclysm/fultimator) by codeclysm, specifically project/ritual/sp counter code, licensed under the [MIT License](https://github.com/codeclysm/fultimator/blob/main/LICENSE.md)
 - **animate.css**: [animate.css](https://animate.style/) by Daniel Eden, licensed under the [Hippocratic License](https://github.com/animate-css/animate.css/blob/main/LICENSE-HIPPOCRATIC).
 - **RPG-Awesome**: [RPG-Awesome](https://nagoshiashumari.github.io/Rpg-Awesome/) by Daniela Howe and Ivan Montiel, licensed under the [BSD 2-Clause "Simplified" License](https://github.com/NagoshiAshumari/Rpg-Awesome/blob/master/LICENSE).
 
-The complete list of utilized assets and their respective licenses is available [here](https://github.com/League-of-Fabulous-Developers/FoundryVTT-Fabula-Ultima/blob/main/COPYRIGHT.md)
+The complete list of utilized assets and their respective licenses is available in [COPYRIGHT.md](COPYRIGHT.md) and [NOTICE.md](NOTICE.md).
