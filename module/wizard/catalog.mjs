@@ -195,6 +195,9 @@ function isVariantName(name) {
 	return /\(variant\)/i.test(String(name ?? ''));
 }
 
+/** Trailing `(Variant)` suffix on a trimmed display name (e.g. `Breach (Variant)`). */
+const VARIANT_SUFFIX_RE = /\(\s*variant\s*\)\s*$/i;
+
 /**
  * Resolve a raw entry's effective FUID (system fuid first, then top level).
  * @param {Object} entry
@@ -272,7 +275,10 @@ export function findEntryByFuid(list, fuid, options = {}) {
 	}
 
 	if (preferNonVariant) {
-		const nonVariant = matches.find((entry) => !isVariantName(entry?.name) && !isVariantName(entry?.doc?.name));
+		// Deterministic non-variant preference: compares the trimmed display name against
+		// a trailing `(Variant)` suffix (e.g. `Breach` vs `Breach (Variant)`), falling back
+		// to the first matching entry when every match is a variant.
+		const nonVariant = matches.find((entry) => !VARIANT_SUFFIX_RE.test(String(entry?.name ?? '').trim()));
 		if (nonVariant) return nonVariant;
 	}
 
@@ -738,6 +744,9 @@ export async function loadWizardCatalog(ctx = {}) {
 			case 'spell':
 				// Exclude heroic-only spells (from projectfu.heroic-skills) from normal spell pickers and Magisphere pool.
 				if (/(?:^|\.)heroic-skills$/i.test(String(entry.packId ?? ''))) break;
+				// Exclude GM/NPC template spells (projectfu.game-master, `NPC咒语` table) — unfinished GM
+				// templates for building NPCs, never selectable in PC creation, advancement, or Magisphere.
+				if (/(?:^|\.)game-master$/i.test(String(entry.packId ?? '')) || normalizeFuid(entry.classValue) === 'npc') break;
 				spells.push(entry);
 				break;
 			case 'heroic':
