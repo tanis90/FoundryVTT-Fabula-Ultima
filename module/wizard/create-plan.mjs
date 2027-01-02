@@ -173,24 +173,25 @@ function readActorNumber(actor, path, fallback = 0) {
 }
 
 /**
- * Read an actor's current identity / theme / origin string from either `system.traits.<key>.value`
- * or FU's `system.resources.<key>.name`.
+ * Read an actor's current identity / theme / origin string. `CharacterDataModel` stores
+ * these under `system.resources.<key>.name`; `system.traits.<key>.value` is only a legacy
+ * fallback when `resources.<key>.name` is absent.
  * @param {Object} actor
  * @param {string} key
  * @returns {string}
  */
 function readActorTraitValue(actor, key) {
-	const candidates = [
-		readActorSystem(actor, `traits.${key}.value`),
-		readActorSystem(actor, `resources.${key}.name`),
-		readActorSystem(actor, `resources.${key}.value`),
-		readActorSystem(actor, `traits.${key}`),
-	];
-	for (const raw of candidates) {
-		if (raw === null || raw === undefined) continue;
-		if (typeof raw === 'object' && 'value' in raw) return toText(raw.value);
-		if (typeof raw !== 'object') return toText(raw);
+	const resourceName = readActorSystem(actor, `resources.${key}.name`);
+	if (resourceName !== null && resourceName !== undefined) {
+		const text = toText(typeof resourceName === 'object' && 'value' in resourceName ? resourceName.value : resourceName);
+		if (text) return text;
 	}
+	const legacyTrait = readActorSystem(actor, `traits.${key}.value`);
+	if (legacyTrait !== null && legacyTrait !== undefined) return toText(legacyTrait);
+	const legacyPlain = readActorSystem(actor, `traits.${key}`);
+	if (typeof legacyPlain === 'string') return toText(legacyPlain);
+	const resourceValue = readActorSystem(actor, `resources.${key}.value`);
+	if (resourceValue !== null && resourceValue !== undefined) return toText(resourceValue);
 	return '';
 }
 
@@ -604,7 +605,7 @@ export function buildCreatePlan(rawDraft, mode, ctx, catalog) {
 			resources: {
 				hp: { value: stats.hpMax, bonus: 0 },
 				mp: { value: stats.mpMax, bonus: 0 },
-				ip: { value: 6, bonus: 0 },
+				ip: { value: stats.ipMax, bonus: 0 },
 				fp: { value: 3 },
 				zenit: { value: stats.totalZenit },
 				exp: { value: 0 },
@@ -879,15 +880,15 @@ export function buildUpdatePlan(rawDraft, mode, actor, ctx, catalog) {
 		},
 	});
 
-	// Role Arc identity / theme updates (dot-path patch keys expanded by the host commit layer).
+	// Role Arc identity / theme updates. `CharacterDataModel` stores identity/theme under
+	// `system.resources.{identity,theme}.name` (there is no `system.traits` field on actors),
+	// so only the resources namespace is written here.
 	const currentIdentity = readActorTraitValue(actor, 'identity');
 	if (draft.identity && draft.identity !== currentIdentity) {
-		actorPatch['system.traits.identity.value'] = draft.identity;
 		actorPatch.system.resources.identity = { name: draft.identity };
 	}
 	const currentTheme = readActorTraitValue(actor, 'theme');
 	if (draft.theme && draft.theme !== currentTheme) {
-		actorPatch['system.traits.theme.value'] = draft.theme;
 		actorPatch.system.resources.theme = { name: draft.theme };
 	}
 

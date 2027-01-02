@@ -690,6 +690,37 @@ function readCollection(collection) {
 }
 
 /**
+ * Read a spell's `isOffensive` flag (`isOffensive.value` on real projectFU spell items),
+ * falling back to `hasRoll.value` when the flag is absent.
+ * @param {Object} system Spell item system data.
+ * @returns {boolean}
+ */
+function readSpellOffensiveFlag(system) {
+	const raw = system?.isOffensive;
+	if (raw !== undefined && raw !== null) return readBoolField(raw);
+	return readBoolField(system?.hasRoll);
+}
+
+/**
+ * Resolve the gadget track (`alchemy` / `infusion` / `magitech`) for a gadget `classFeature` entry.
+ * Matches the normalized FUID (`gadget-alchemy`), `system.gadget.track`, or the item name
+ * (`Gadget - Alchemy`, `装置：炼金术`, ...). Returns `''` when the entry is not a gadget feature.
+ * @param {string} name
+ * @param {string} fuid Normalized FUID.
+ * @param {Object} [system]
+ * @returns {'alchemy'|'infusion'|'magitech'|''}
+ */
+function resolveGadgetTrack(name, fuid, system) {
+	const explicit = normalizeFuid(system?.gadget?.track ?? '');
+	if (GADGET_TRACKS.includes(explicit)) return explicit;
+	const fuidMatch = /^gadget-(alchemy|infusion|magitech)$/i.exec(toText(fuid));
+	if (fuidMatch) return /** @type {'alchemy'|'infusion'|'magitech'} */ (fuidMatch[1].toLowerCase());
+	const nameMatch = /gadget\s*[-:：]?\s*(alchemy|infusion|magitech)\b/i.exec(toText(name));
+	if (nameMatch) return /** @type {'alchemy'|'infusion'|'magitech'} */ (nameMatch[1].toLowerCase());
+	return '';
+}
+
+/**
  * Read a system field from either an Actor instance or its `_source`.
  * @param {Object} actor
  * @param {string} path Dot path relative to `system`.
@@ -756,7 +787,9 @@ function readActorAttribute(actor, key) {
  *   classes: Array<{ id: string, name: string, fuid: string, level: number, mastered: boolean }>,
  *   nonMasteredCount: number,
  *   skills: Array<{ id: string, name: string, fuid: string, classValue: string, level: number, max: number }>,
- *   spells: Array<{ id: string, name: string, fuid: string }>,
+ *   spells: Array<{ id: string, name: string, fuid: string, isOffensive: boolean }>,
+ *   gadgets: Array<{ track: string, tier: number }>,
+ *   level: number,
  *   wizardRevision: number,
  * }}
  */
@@ -776,6 +809,9 @@ export function extractActorAdvanceContext(actor) {
 	const skills = [];
 	const spells = [];
 	const heroics = [];
+	const gadgets = [];
+	// Track best tier per gadget track; a character may hold several gadget feature items.
+	const gadgetTiers = new Map();
 
 	for (const item of items) {
 		if (!item) continue;
@@ -798,10 +834,20 @@ export function extractActorAdvanceContext(actor) {
 				max: readNumberField(system?.level?.max, 10),
 			});
 		} else if (type === 'spell') {
-			spells.push({ id, name, fuid });
+			spells.push({ id, name, fuid, isOffensive: readSpellOffensiveFlag(system) });
 		} else if (type === 'heroic') {
 			heroics.push({ id, name, fuid });
+		} else if (type === 'classFeature') {
+			const track = resolveGadgetTrack(name, fuid, system);
+			if (track) {
+				const tier = Math.max(1, Math.min(3, readNumberField(system?.gadget?.tier ?? system?.level?.value, 1)));
+				if (!gadgetTiers.has(track) || tier > gadgetTiers.get(track)) gadgetTiers.set(track, tier);
+			}
 		}
+	}
+
+	for (const track of GADGET_TRACKS) {
+		if (gadgetTiers.has(track)) gadgets.push({ track, tier: gadgetTiers.get(track) });
 	}
 
 	const nonMasteredCount = classes.filter((cls) => !cls.mastered).length;
@@ -813,6 +859,7 @@ export function extractActorAdvanceContext(actor) {
 		name: toText(actor?.name ?? ''),
 		currentLevel,
 		nextLevel,
+		level: currentLevel,
 		exp,
 		attributes,
 		hpMax: readActorNumber(actor, 'resources.hp.max', 0),
@@ -821,6 +868,7 @@ export function extractActorAdvanceContext(actor) {
 		nonMasteredCount,
 		skills,
 		spells,
+		gadgets,
 		heroics,
 		wizardRevision: Number(wizardRevisionRaw) || 0,
 	};
@@ -1180,6 +1228,10 @@ const PREREQ_SKILL_DICTIONARY = Object.freeze([
 	{ fuid: 'drain-vigor', label: 'Drain Vigor' },
 	{ fuid: 'genoclepsis', label: 'Genoclepsis' },
 	{ fuid: 'charging-cavalry', label: 'Charging Cavalry' },
+	{ fuid: 'real-treasure', label: 'Real Treasure' },
+	{ fuid: 'winds-of-trade', label: 'Winds of Trade' },
+	{ fuid: 'symbolism', label: 'Symbolism' },
+	{ fuid: 'magic-cards', label: 'Magic Cards' },
 ]);
 
 /** Heroic skills that may be acquired more than once (FUID -> max acquisitions). */
@@ -1187,6 +1239,45 @@ const REPEATABLE_HEROIC_MAX = Object.freeze({
 	'chimeric-mastery': 2,
 	anatomist: 3,
 });
+
+/** Shared-Tier-Skill prerequisite (`"3 Skill Levels in the <name> Skill"`). */
+const SKILL_LEVEL_PREREQS = Object.freeze({
+	'forbidden-rite': Object.freeze({ fuid: 'magic-cards', label: 'Magic Cards', minSl: 3 }),
+});
+
+/** Heroic prerequisite: N or more offensive spells known (`arcane-soldier`). */
+const HEROIC_OFFENSIVE_SPELL_PREREQS = Object.freeze({
+	'arcane-soldier': 2,
+});
+
+/** `(?:the )?Aura or Barrier` spell prerequisite (`auramancers-refraction`). */
+const HEROIC_AURA_BARRIER_PREREQ_FUIDS = Object.freeze(['auramancers-refraction']);
+
+/** Heroic prerequisite: gadget track tier (`nebulization`, `quantum-magicannon`, `great-cauldrons-secret`). */
+const HEROIC_GADGET_TIER_PREREQS = Object.freeze({
+	nebulization: Object.freeze({ track: 'alchemy', tier: 2 }),
+	'quantum-magicannon': Object.freeze({ track: 'magitech', tier: 2 }),
+	'great-cauldrons-secret': Object.freeze({ track: 'alchemy', tier: 3 }),
+});
+
+/** Chinese display labels for gadget tiers. */
+const GADGET_TIER_LABELS = Object.freeze({
+	alchemy: '炼金术 Alchemy',
+	infusion: '注能 Infusion',
+	magitech: '魔科技 Magitech',
+});
+
+/** Chinese display labels for gadget tier ranks. */
+const GADGET_TIER_RANK_LABELS = Object.freeze({
+	2: '高级（Tier 2）',
+	3: '最高（Tier 3）',
+});
+
+/** Spell labels/aliases that satisfy "learned the Aura or Barrier spells". */
+const SPELL_PREREQ_DICTIONARY = Object.freeze([
+	{ fuid: 'aura', label: 'Aura', aliases: ['光环'] },
+	{ fuid: 'barrier', label: 'Barrier', aliases: ['屏障'] },
+]);
 
 /**
  * Strip HTML tags and collapse whitespace.
@@ -1269,7 +1360,7 @@ function humanizeFuid(fuid) {
  */
 function countOwnedByPredicate(actorCtx, predicate) {
 	let maxCount = 0;
-	for (const pool of [actorCtx?.heroics, actorCtx?.skills, actorCtx?.items]) {
+	for (const pool of [actorCtx?.heroics, actorCtx?.skills, actorCtx?.spells, actorCtx?.items]) {
 		const list = readCollection(pool);
 		if (!list.length) continue;
 		let count = 0;
@@ -1282,6 +1373,102 @@ function countOwnedByPredicate(actorCtx, predicate) {
 		maxCount = Math.max(maxCount, count);
 	}
 	return maxCount;
+}
+
+/**
+ * Read the highest owned Skill Level (`SL`) for a skill across `actorCtx.skills` (matching by FUID
+ * or normalized name). Falls back to `actorCtx.items` skill items when `actorCtx.skills` is absent.
+ * @param {Object} actorCtx
+ * @param {string} targetFuid Normalized FUID.
+ * @param {string} labelNorm Normalized display name.
+ * @returns {number}
+ */
+function maxOwnedSkillLevel(actorCtx, targetFuid, labelNorm) {
+	const matches = (item) => {
+		if (!item) return false;
+		const fuid = normalizeFuid(item.fuid ?? item.system?.fuid);
+		const nameNorm = normalizeName(item.name);
+		if (targetFuid && fuid === targetFuid) return true;
+		return Boolean(labelNorm) && nameNorm === labelNorm;
+	};
+	const pools = [actorCtx?.skills];
+	if (actorCtx?.skills === undefined || actorCtx?.skills === null) pools.push(actorCtx?.items);
+	let best = 0;
+	for (const pool of pools) {
+		for (const item of readCollection(pool)) {
+			if (!matches(item)) continue;
+			const level = readNumberField(item.level ?? item.system?.level, 0);
+			best = Math.max(best, level);
+		}
+	}
+	return best;
+}
+
+/**
+ * Resolve the known-spell pool for heroic spell prerequisites: `actorCtx.spells`, plus any spell
+ * items carried in `actorCtx.items` when `actorCtx.spells` is absent (legacy / synthetic mocks).
+ * @param {Object} actorCtx
+ * @returns {Object[]}
+ */
+function collectSpellEntries(actorCtx) {
+	const spells = readCollection(actorCtx?.spells).filter(Boolean);
+	const pool = spells.length ? [...spells] : [];
+	const items = readCollection(actorCtx?.items).filter(Boolean);
+	for (const item of items) {
+		const type = toText(item.type ?? item.system?.type ?? '').toLowerCase();
+		if (type === 'spell') pool.push(item);
+	}
+	return pool;
+}
+
+/**
+ * Read the gadget track tiers for a context: prefers the `actorCtx.gadgets` array produced by
+ * `extractActorAdvanceContext`, otherwise scans `actorCtx.items` for gadget `classFeature` entries.
+ * @param {Object} actorCtx
+ * @returns {Map<string, number>}
+ */
+function readGadgetTrackTiers(actorCtx) {
+	const tiers = new Map();
+	const record = (track, tierRaw) => {
+		const key = normalizeFuid(track);
+		if (!GADGET_TRACKS.includes(key)) return;
+		const tier = Math.max(1, Math.min(3, toInt(tierRaw, 1)));
+		if (!tiers.has(key) || tier > tiers.get(key)) tiers.set(key, tier);
+	};
+	if (Array.isArray(actorCtx?.gadgets)) {
+		for (const entry of actorCtx.gadgets) {
+			if (!entry) continue;
+			record(entry.track ?? entry.gadget?.track ?? entry.system?.gadget?.track, entry.tier ?? entry.system?.gadget?.tier ?? entry.level ?? 1);
+		}
+		return tiers;
+	}
+	for (const item of readCollection(actorCtx?.items)) {
+		if (!item) continue;
+		const type = toText(item.type ?? item.system?.type ?? '').toLowerCase();
+		if (type !== 'classfeature') continue;
+		const system = item.system ?? item?._source?.system ?? {};
+		const track = resolveGadgetTrack(toText(item.name ?? ''), normalizeFuid(system.fuid ?? item.fuid ?? ''), system);
+		if (!track) continue;
+		record(track, readNumberField(system?.gadget?.tier ?? system?.level, 1));
+	}
+	return tiers;
+}
+
+/**
+ * Does `text` mention `labelNorm` as a whole phrase (word-boundary aware for Latin labels)?
+ * @param {string} text
+ * @param {string} labelNorm
+ * @returns {boolean}
+ */
+function textMentionsLabel(text, labelNorm) {
+	if (!text || !labelNorm) return false;
+	const pattern = String(labelNorm)
+		.split(/\s+/)
+		.filter(Boolean)
+		.map((part) => escapeRegExp(part))
+		.join('\\s+');
+	if (!pattern) return false;
+	return new RegExp(`(?:^|[^a-zA-Z0-9])${pattern}(?=$|[^a-zA-Z0-9])`, 'i').test(text);
 }
 
 /**
@@ -1359,22 +1546,23 @@ export function checkHeroicPrerequisites(heroicEntry, actorCtx, targetClass) {
 
 	if (requiredClassFuids.length > 0) {
 		const listSource = requirementsText || classFieldText || descReqText;
-		const anyOf = !/\b(both|all of)\b/i.test(listSource);
-		const satisfied = anyOf
-			? requiredClassFuids.some((fuid) => masteredFuids.has(fuid))
-			: requiredClassFuids.every((fuid) => masteredFuids.has(fuid));
-		if (!satisfied) {
-			const labels = requiredClassFuids.map((fuid) => CLASS_PREREQ_INFO[fuid]?.zh ?? humanizeFuid(fuid));
-			reasons.push(`需精通 ${labels.join(' 或 ')}`);
+		const labels = requiredClassFuids.map((fuid) => CLASS_PREREQ_INFO[fuid]?.zh ?? humanizeFuid(fuid));
+		if (/\btwo or more\b/i.test(listSource)) {
+			const masteredCount = requiredClassFuids.filter((fuid) => masteredFuids.has(fuid)).length;
+			if (masteredCount < 2) reasons.push(`需精通至少 2 个职业（${labels.join(' / ')}）`);
+		} else {
+			const anyOf = !/\b(both|all of)\b/i.test(listSource);
+			const satisfied = anyOf
+				? requiredClassFuids.some((fuid) => masteredFuids.has(fuid))
+				: requiredClassFuids.every((fuid) => masteredFuids.has(fuid));
+			if (!satisfied) reasons.push(`需精通 ${labels.join(' 或 ')}`);
 		}
 	}
 
 	const requiredSkillFuids = new Set(HEROIC_SKILL_PREREQS[heroicFuid] ?? []);
 	const skillScanText = `${requirementsText} ${descReqText}`;
 	for (const entry of PREREQ_SKILL_DICTIONARY) {
-		const pattern = entry.label.split(/\s+/).map(escapeRegExp).join('\\s+');
-		const re = new RegExp(`(^|[^a-zA-Z])${pattern}(?=$|[^a-zA-Z])`, 'i');
-		if (re.test(skillScanText)) requiredSkillFuids.add(entry.fuid);
+		if (textMentionsLabel(skillScanText, normalizeName(entry.label))) requiredSkillFuids.add(entry.fuid);
 	}
 
 	for (const skillFuid of requiredSkillFuids) {
@@ -1386,6 +1574,94 @@ export function checkHeroicPrerequisites(heroicEntry, actorCtx, targetClass) {
 			return Boolean(name) && name === labelNorm;
 		}) > 0;
 		if (!owned) reasons.push(`需先习得 ${label}`);
+	}
+
+	// --- Skill Level (SL) prerequisites: "N Skill Levels in the X Skill" ---
+	const skillLevelPrereqs = [];
+	const explicitSl = SKILL_LEVEL_PREREQS[heroicFuid];
+	if (explicitSl) skillLevelPrereqs.push(explicitSl);
+	const slMatch = /(\d+)\s+skill\s+levels?\s+in\s+the\s+([^.,;]+?)\s+skill/i.exec(skillScanText);
+	if (slMatch) {
+		const minSl = toInt(slMatch[1], 0);
+		const labelText = toText(slMatch[2]);
+		const labelNorm = normalizeName(labelText);
+		const dictEntry = PREREQ_SKILL_DICTIONARY.find(
+			(entry) => normalizeName(entry.label) === labelNorm || normalizeFuid(entry.label) === normalizeFuid(labelText),
+		);
+		const fuid = dictEntry?.fuid ?? normalizeFuid(labelText);
+		const label = dictEntry?.label ?? humanizeFuid(fuid || labelText);
+		if (minSl > 0 && !skillLevelPrereqs.some((entry) => entry.fuid === fuid && entry.minSl === minSl)) {
+			skillLevelPrereqs.push({ fuid, label, minSl });
+		}
+	}
+	for (const prereq of skillLevelPrereqs) {
+		const labelNorm = normalizeName(prereq.label);
+		const bestSl = maxOwnedSkillLevel(actorCtx, prereq.fuid, labelNorm);
+		if (bestSl < prereq.minSl) reasons.push(`需 ${prereq.label} 达到 SL ${prereq.minSl}`);
+	}
+
+	// --- Spell prerequisites: "learned the Aura or Barrier spells" ---
+	const auraBarrierRequired =
+		HEROIC_AURA_BARRIER_PREREQ_FUIDS.includes(heroicFuid) || /\baura\b\s+or\s+\bbarrier\b/i.test(skillScanText);
+	if (auraBarrierRequired) {
+		const spellEntries = collectSpellEntries(actorCtx);
+		const hasAuraOrBarrier = SPELL_PREREQ_DICTIONARY.some((spell) => {
+			const labelNorm = normalizeName(spell.label);
+			const aliases = (spell.aliases ?? []).map(normalizeName);
+			return spellEntries.some((entry) => {
+				const fuid = normalizeFuid(entry.fuid ?? entry.system?.fuid);
+				const nameNorm = normalizeName(entry.name);
+				if (fuid && fuid === spell.fuid) return true;
+				if (nameNorm && nameNorm === labelNorm) return true;
+				return aliases.some((alias) => Boolean(alias) && nameNorm === alias);
+			});
+		});
+		if (!hasAuraOrBarrier) reasons.push('需先习得 Aura 或 Barrier 法术');
+	}
+
+	// --- Offensive spell count: "know at least two offensive spells" ---
+	let requiredOffensiveSpells = HEROIC_OFFENSIVE_SPELL_PREREQS[heroicFuid] ?? 0;
+	const offensiveMatch = /at\s+least\s+(two|2|three|3|\d+)\s+offensive\s+spells?/i.exec(skillScanText);
+	if (offensiveMatch) {
+		const wordCount = { two: 2, three: 3 }[offensiveMatch[1].toLowerCase()];
+		const parsed = wordCount ?? toInt(offensiveMatch[1], 0);
+		if (parsed > 0) requiredOffensiveSpells = Math.max(requiredOffensiveSpells, parsed);
+	}
+	if (requiredOffensiveSpells > 0) {
+		const spellEntries = collectSpellEntries(actorCtx);
+		const anyFlagged = spellEntries.some((entry) => typeof entry.isOffensive === 'boolean');
+		const offensiveCount = spellEntries.filter((entry) => {
+			const flag = entry.isOffensive;
+			if (typeof flag === 'boolean') return flag;
+			if (anyFlagged) return false;
+			if (flag === false) return false;
+			return true;
+		}).length;
+		if (offensiveCount < requiredOffensiveSpells) reasons.push(`需先习得至少 ${requiredOffensiveSpells} 个攻击性法术`);
+	}
+
+	// --- Gadget track tier prerequisites (Tinkerer: Alchemy / Magitech advanced or superior benefit) ---
+	const gadgetTierPrereq = HEROIC_GADGET_TIER_PREREQS[heroicFuid];
+	if (gadgetTierPrereq) {
+		const tiers = readGadgetTrackTiers(actorCtx);
+		const currentTier = toInt(tiers.get(gadgetTierPrereq.track), 0);
+		if (currentTier < gadgetTierPrereq.tier) {
+			const trackLabel = GADGET_TIER_LABELS[gadgetTierPrereq.track] ?? humanizeFuid(gadgetTierPrereq.track);
+			const rankLabel = GADGET_TIER_RANK_LABELS[gadgetTierPrereq.tier] ?? `Tier ${gadgetTierPrereq.tier}`;
+			reasons.push(`需工匠小发明「${trackLabel}」达到${rankLabel}`);
+		}
+	}
+
+	// --- Level threshold: "level 30 or higher" ---
+	const levelScanText = `${requirementsText} ${descReqText}`;
+	const levelMatch = /\blevel\s+(\d+)\s+or\s+higher\b/i.exec(levelScanText);
+	if (levelMatch) {
+		const minLevel = toInt(levelMatch[1], 0);
+		const effectiveLevel =
+			toInt(actorCtx?.nextLevel, 0) || toInt(actorCtx?.currentLevel, 0) || toInt(actorCtx?.level, 0);
+		if (effectiveLevel > 0 && minLevel > 0 && effectiveLevel < minLevel) {
+			reasons.push(`需角色达到 Lv.${minLevel}`);
+		}
 	}
 
 	return {

@@ -334,7 +334,12 @@ function buildMockCatalog() {
 		mockEquipment({ id: 'sh-round', type: 'shield', fuid: 'round-shield', name: '圆盾', cost: 150, isMartial: true, def: 2, mdef: 0 }),
 		mockEquipment({ id: 'sh-buckler', type: 'shield', fuid: 'buckler', name: '小盾', cost: 100, isMartial: false, def: 1, mdef: 0 }),
 	];
-	const heroics = [mockHeroic({ id: 'h-1', fuid: 'heroic-blade', name: '英雄之刃' }), mockHeroic({ id: 'h-2', fuid: 'heroic-star', name: '英雄之星' })];
+	const heroics = [
+		mockHeroic({ id: 'h-1', fuid: 'heroic-blade', name: '英雄之刃' }),
+		mockHeroic({ id: 'h-2', fuid: 'heroic-star', name: '英雄之星' }),
+		mockHeroic({ id: 'h-extra-hp', fuid: 'extra-hp', name: 'Extra HP' }),
+		mockHeroic({ id: 'h-extra-mp', fuid: 'extra-mp', name: 'Extra MP' }),
+	];
 
 	const byKey = new Map();
 	const skillsByClass = new Map();
@@ -1046,6 +1051,37 @@ describe('4. buildCreatePlan 落库载荷', () => {
 		expect(actor.system.equipped.offHand).not.toBe(shield._id);
 		expect(actor.system.equipped.armor).toBeTruthy();
 		expect(actor.system.resources.fp.value).toBe(3);
+	});
+
+	it('buildCreatePlan：IP 初始值等于 stats.ipMax（含职业免费 IP 增益）', () => {
+		const ipClass = mockClass({ id: 'c-ip', fuid: 'ip-class', name: '炼金术士', ip: true });
+		const ipCatalog = {
+			classes: [ipClass],
+			skills: [],
+			spells: [],
+			heroics: [],
+			weapons: [],
+			armors: [],
+			shields: [],
+			arcana: [],
+			gadgets: [],
+			consumables: [],
+			accessories: [],
+			byKey: new Map([[ipClass.key, ipClass]]),
+			skillsByClass: new Map(),
+			spellsByClass: new Map(),
+		};
+		const draft = normalizeCreateDraft({
+			concept: { name: '炼金术士', identity: '学者', theme: '知识', origin: '学院' },
+			classes: { [ipClass.key]: 5 },
+			attributes: { preset: 'standard', dex: 8, ins: 10, mig: 6, wlp: 10 },
+			startingRoll: 0,
+			bonds: [],
+		});
+		const stats = computeDerivedStats(draft, ipCatalog);
+		const { actor } = buildCreatePlan(draft, 'create', {}, ipCatalog);
+		expect(stats.ipMax).toBe(8);
+		expect(actor.system.resources.ip.value).toBe(stats.ipMax);
 	});
 });
 
@@ -2408,25 +2444,48 @@ describe('11. advance identity / theme 与进阶子项', () => {
 		expect(norm.magisphereSpells).toEqual(['x', 'y']);
 	});
 
-	it('buildUpdatePlan：identity / theme 非空且变化时写入 system.traits.*.value，空或相同不写', () => {
+	it('buildUpdatePlan：identity / theme 非空且变化时只写入 system.resources.{identity,theme}.name，空或相同不写', () => {
 		const { actor, draft } = validAdvActorAndBase();
 		const changed = buildUpdatePlan({ ...draft, identity: '新的身份', theme: '希望' }, 'advance', actor, {}, MOCK);
-		expect(changed.actor['system.traits.identity.value']).toBe('新的身份');
-		expect(changed.actor['system.traits.theme.value']).toBe('希望');
+		expect(changed.actor.system.resources.identity.name).toBe('新的身份');
+		expect(changed.actor.system.resources.theme.name).toBe('希望');
+		expect('system.traits.identity.value' in changed.actor).toBe(false);
+		expect('system.traits.theme.value' in changed.actor).toBe(false);
 
 		const untouched = buildUpdatePlan(draft, 'advance', actor, {}, MOCK);
 		expect('system.traits.identity.value' in untouched.actor).toBe(false);
 		expect('system.traits.theme.value' in untouched.actor).toBe(false);
+		expect('identity' in untouched.actor.system.resources).toBe(false);
+		expect('theme' in untouched.actor.system.resources).toBe(false);
 
 		const same = buildUpdatePlan({ ...draft, identity: '旧身份', theme: '旧主题' }, 'advance', actor, {}, MOCK);
 		expect('system.traits.identity.value' in same.actor).toBe(false);
 		expect('system.traits.theme.value' in same.actor).toBe(false);
+		expect('identity' in same.actor.system.resources).toBe(false);
+		expect('theme' in same.actor.system.resources).toBe(false);
 
-		// Also reads current traits.identity.value when present on actor.
+		// Reads the current identity from `resources.identity.name` first.
+		const resourceActor = mockActor({ level: 5, classes: [{ id: 'cls-rogue2', name: '游荡者', fuid: 'rogue2', level: 3 }] });
+		resourceActor.system.resources.identity = { name: '资源身份' };
+		resourceActor.system.resources.theme = { name: '资源主题' };
+		const sameResource = buildUpdatePlan(
+			{ ...draft, targetSkillId: '', skillMode: 'new', newSkillKey: keyOf(MOCK, 'skills', 'stealth'), identity: '资源身份', theme: '资源主题' },
+			'advance',
+			resourceActor,
+			{},
+			MOCK,
+		);
+		expect('system.traits.identity.value' in sameResource.actor).toBe(false);
+		expect('system.traits.theme.value' in sameResource.actor).toBe(false);
+		expect('identity' in sameResource.actor.system.resources).toBe(false);
+		expect('theme' in sameResource.actor.system.resources).toBe(false);
+
+		// Falls back to the legacy `system.traits.<key>.value` only when `resources.<key>.name` is absent.
 		const traitActor = mockActor({ level: 5, classes: [{ id: 'cls-rogue2', name: '游荡者', fuid: 'rogue2', level: 3 }] });
 		traitActor.system.traits = { identity: { value: '特质身份' } };
 		const sameTrait = buildUpdatePlan({ ...draft, targetSkillId: '', skillMode: 'new', newSkillKey: keyOf(MOCK, 'skills', 'stealth'), identity: '特质身份' }, 'advance', traitActor, {}, MOCK);
 		expect('system.traits.identity.value' in sameTrait.actor).toBe(false);
+		expect('identity' in sameTrait.actor.system.resources).toBe(false);
 	});
 
 	it('buildUpdatePlan：嵌入 magisphereSpells 与所选 gadget 分支 classFeature', () => {
@@ -2526,6 +2585,66 @@ describe('11. advance identity / theme 与进阶子项', () => {
 		// Heroic icon on advance preview.
 		const hPrev = buildPreviewDoc({ ...skillDraft, heroicSkillKey: keyOf(MOCK, 'heroics', 'heroic-blade') }, 'advance', actor, MOCK);
 		expect(hPrev.heroicSkill.icon).toBeTruthy();
+	});
+
+	it('buildPreviewDoc advance：预览读取 HP/MP 最大值并计入 Fortress / Focused / Extra HP / Extra MP 增益', () => {
+		const actor = mockActor({
+			level: 19,
+			exp: 50,
+			classes: [{ id: 'cls-guardian', name: '守护者', fuid: 'guardian', level: 10 }],
+			skills: [{ id: 'sk-fortress', name: 'Fortress', fuid: 'fortress', classValue: 'guardian', level: 1, max: 5 }],
+		});
+		actor.system.resources.hp = { value: 64, max: 67 };
+		actor.system.resources.mp = { value: 59, max: 59 };
+
+		// Fortress SL 1 -> 2 (+3 max HP) + mig d8 -> d10 (+10 max HP at Lv 20).
+		const fortressDraft = { targetClassId: 'cls-guardian', targetSkillId: 'sk-fortress', skillMode: 'existing', attributeKey: 'mig' };
+		const fortressPreview = buildPreviewDoc(fortressDraft, 'advance', actor, MOCK);
+		expect(fortressPreview.hpBefore).toBe(67);
+		expect(fortressPreview.hpAfter).toBe(67 + 1 + 10 + 3);
+		expect(fortressPreview.mpBefore).toBe(59);
+		expect(fortressPreview.mpAfter).toBe(60);
+
+		// Focused SL 1 -> 2 (+3 max MP) + wlp d8 -> d10 (+10 max MP).
+		const mageActor = mockActor({
+			level: 19,
+			exp: 50,
+			classes: [{ id: 'cls-loremaster', name: '博学者', fuid: 'loremaster', level: 10 }],
+			skills: [{ id: 'sk-focused', name: 'Focused', fuid: 'focused', classValue: 'loremaster', level: 1, max: 5 }],
+		});
+		mageActor.system.resources.hp = { value: 64, max: 67 };
+		mageActor.system.resources.mp = { value: 59, max: 59 };
+		const focusedPreview = buildPreviewDoc(
+			{ targetClassId: 'cls-loremaster', targetSkillId: 'sk-focused', skillMode: 'existing', attributeKey: 'wlp' },
+			'advance',
+			mageActor,
+			MOCK,
+		);
+		expect(focusedPreview.hpBefore).toBe(67);
+		expect(focusedPreview.hpAfter).toBe(68);
+		expect(focusedPreview.mpBefore).toBe(59);
+		expect(focusedPreview.mpAfter).toBe(59 + 1 + 10 + 3);
+
+		// Heroic Extra HP (+10 max HP) and Extra MP (+10 max MP).
+		const heroicActor = mockActor({ level: 5, exp: 30, classes: [{ id: 'cls-warrior', name: '战士', fuid: 'warrior', level: 3 }] });
+		heroicActor.system.resources.hp = { value: 30, max: 34 };
+		heroicActor.system.resources.mp = { value: 20, max: 24 };
+		const extraHp = buildPreviewDoc({ targetClassId: 'cls-warrior', heroicSkillKey: keyOf(MOCK, 'heroics', 'extra-hp') }, 'advance', heroicActor, MOCK);
+		expect(extraHp.hpBefore).toBe(34);
+		expect(extraHp.hpAfter).toBe(34 + 1 + 10);
+		const extraMp = buildPreviewDoc({ targetClassId: 'cls-warrior', heroicSkillKey: keyOf(MOCK, 'heroics', 'extra-mp') }, 'advance', heroicActor, MOCK);
+		expect(extraMp.mpBefore).toBe(24);
+		expect(extraMp.mpAfter).toBe(24 + 1 + 10);
+
+		// Legacy mock with only `.value` (no `.max`) still previews value + 1.
+		const legacyActor = mockActor({ level: 5, exp: 30, classes: [{ id: 'cls-warrior', name: '战士', fuid: 'warrior', level: 3 }] });
+		legacyActor.system.resources.hp = { value: 30 };
+		legacyActor.system.resources.mp = { value: 20 };
+		const legacyPreview = buildPreviewDoc({ targetClassId: 'cls-warrior' }, 'advance', legacyActor, MOCK);
+		expect(legacyPreview.hpBefore).toBe(30);
+		expect(legacyPreview.hpAfter).toBe(31);
+		expect(legacyPreview.mpBefore).toBe(20);
+		expect(legacyPreview.mpAfter).toBe(21);
 	});
 });
 

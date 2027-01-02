@@ -2519,13 +2519,21 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 	const target = resolveAdvanceTargetClass(actorCtx, draft, catalog);
 	const spendExp = Boolean(draft.spendExp) && actorCtx.exp >= EXP_PER_LEVEL;
 
-	const readResource = (key, fallback) => {
-		const value = actor?.system?.resources?.[key]?.value;
-		const num = Number(value);
-		return Number.isFinite(num) ? Math.trunc(num) : fallback;
+	// The preview displays `HP 最大值` / `MP 最大值`, so read `.max` first. `actorCtx.hpMax`
+	// already mirrors `actor.system.resources.hp.max` when present; legacy unit-test mocks
+	// that only provide `resources.hp.value` fall through to `.value`.
+	const readMaxResource = (key, fallback) => {
+		const resource = actor?.system?.resources?.[key];
+		const maxNum = Number(resource?.max);
+		if (resource?.max !== undefined && resource?.max !== null && Number.isFinite(maxNum)) return Math.trunc(maxNum);
+		const ctxMax = Number(actorCtx[key + 'Max']);
+		if (Number.isFinite(ctxMax) && ctxMax > 0) return Math.trunc(ctxMax);
+		const valueNum = Number(resource?.value);
+		if (resource?.value !== undefined && resource?.value !== null && Number.isFinite(valueNum)) return Math.trunc(valueNum);
+		return fallback;
 	};
-	const hpBefore = readResource('hp', actorCtx.hpMax);
-	const mpBefore = readResource('mp', actorCtx.mpMax);
+	const hpBefore = readMaxResource('hp', actorCtx.hpMax);
+	const mpBefore = readMaxResource('mp', actorCtx.mpMax);
 	const expBefore = actorCtx.exp;
 
 	const classBenefits = computeFreeBenefits(target.newClassEntry ? [target.newClassEntry] : []);
@@ -2554,8 +2562,28 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 	const attrDelta = attributeUpgrade ? attributeUpgrade.toDie - attributeUpgrade.fromDie : 0;
 	const attrHpBonus = attributeUpgrade?.key === 'mig' ? attrDelta * 5 : 0;
 	const attrMpBonus = attributeUpgrade?.key === 'wlp' ? attrDelta * 5 : 0;
-	const hpAfter = hpBefore + 1 + classHpBenefit + attrHpBonus;
-	const mpAfter = mpBefore + 1 + classMpBenefit + attrMpBonus;
+
+	// Skill / heroic max HP / MP bonuses granted by this advancement:
+	//   Guardian Fortress   (+3 max HP per gained SL)
+	//   Loremaster Focused  (+3 max MP per gained SL)
+	//   Heroic Extra HP     (+10 max HP; +20 at level 40+)
+	//   Heroic Extra MP     (+10 max MP; +20 at level 40+)
+	const resolvedSkill = resolveAdvanceSkill(actorCtx, draft, catalog);
+	const resolvedSkillEntry = resolvedSkill.entry ?? null;
+	const rawSkillFuid = resolvedSkillEntry?.fuid ?? (resolvedSkill.mode === 'existing' ? resolvedSkill.skill?.fuid : '') ?? (resolvedSkill.mode === 'new' ? draft.newSkillKey : '') ?? '';
+	const skillFuid = normalizeFuid(rawSkillFuid);
+	const skillGain = resolvedSkill.mode === 'existing' || resolvedSkill.mode === 'new' ? 1 : 0;
+	const skillHpBonus = skillFuid === 'fortress' ? 3 * skillGain : 0;
+	const skillMpBonus = skillFuid === 'focused' ? 3 * skillGain : 0;
+
+	const heroicEntry = draft.heroicSkillKey ? resolveEntry(catalog, draft.heroicSkillKey, 'heroics') ?? null : null;
+	const heroicFuid = normalizeFuid(heroicEntry?.fuid ?? (draft.heroicSkillKey && !String(draft.heroicSkillKey).includes(':') ? draft.heroicSkillKey : ''));
+	const heroicBonusScale = actorCtx.nextLevel >= 40 ? 2 : 1;
+	const heroicHpBonus = heroicFuid === 'extra-hp' ? 10 * heroicBonusScale : 0;
+	const heroicMpBonus = heroicFuid === 'extra-mp' ? 10 * heroicBonusScale : 0;
+
+	const hpAfter = hpBefore + 1 + classHpBenefit + attrHpBonus + skillHpBonus + heroicHpBonus;
+	const mpAfter = mpBefore + 1 + classMpBenefit + attrMpBonus + skillMpBonus + heroicMpBonus;
 	const expAfter = spendExp ? expBefore - EXP_PER_LEVEL : expBefore;
 	const defAfter = defBefore + (attributeUpgrade?.key === 'dex' ? attrDelta : 0);
 	const mdefAfter = mdefBefore + (attributeUpgrade?.key === 'ins' ? attrDelta : 0);
@@ -2582,7 +2610,6 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 		};
 	}
 
-	const resolvedSkill = resolveAdvanceSkill(actorCtx, draft, catalog);
 	let targetSkill = null;
 	if (resolvedSkill.mode === 'existing' && resolvedSkill.skill) {
 		targetSkill = {
@@ -2614,7 +2641,6 @@ function buildAdvancePreviewDoc(rawDraft, actor, catalog) {
 
 	let heroicSkill = null;
 	if (draft.heroicSkillKey) {
-		const heroicEntry = resolveEntry(catalog, draft.heroicSkillKey, 'heroics');
 		heroicSkill = {
 			name: heroicEntry ? displayEntryName(heroicEntry) : draft.heroicSkillKey,
 			sourceLabel: heroicEntry?.sourceLabel ?? '',
